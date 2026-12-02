@@ -2505,3 +2505,7 @@ body.e-ink :is(.w-onair.on .oa-sign, .dc-mic.on) {
   border-color: var(--text);
   box-shadow: none;
 }
+
+/* the LED board page (widgets/led-board.js) fills the screen edge to edge */
+.page:has(.scene-stack) { padding: 0; }
+.w:has(.scene-stack) { border: 0; border-radius: 0; padding: 0; }

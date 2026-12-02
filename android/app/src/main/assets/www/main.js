@@ -7,6 +7,7 @@ import './appearance.js';
 import { batteryReminder } from './battery-reminder.js';
 import { cached } from './widgets/helpers.js';
 import './widgets/basic.js';
+import './widgets/led-board.js'; // after basic.js: it wraps W.clock
 import './widgets/stack.js';
 import './widgets/time.js';
 import './widgets/pc.js';
@@ -3280,7 +3281,12 @@ export function isNight(now) {
   return a <= b ? t >= a && t < b : t >= a || t < b;
 }
 
+// a page with the LED board (a clock widget with options.led) is a screen to look at: no night screen over it and no
+// idle dim; AOD, turned on by hand, still shows
+const saverFree = () => !aodOn && !!pages[curPage]?.widgets?.some((w) => w?.type === 'clock' && w.options?.led);
+
 export function setNight(on) {
+  if (on && saverFree()) on = false;
   if (on === nightOn) return;
   nightOn = on;
   document.body.classList.toggle('night', on);
@@ -3501,7 +3507,7 @@ export function applyBurnIn() {
     root.setProperty('--night-y', `${ny}vmin`);
   }
   const after = Math.max(0, Math.floor(+d.idleDimMin || 0)) * 60_000;
-  const dim = after > 0 && !PREVIEW && !nightOn && $('approval').hidden
+  const dim = after > 0 && !PREVIEW && !nightOn && !saverFree() && $('approval').hidden
     && Date.now() - Math.max(lastTouch, lastNav, lastWake) > after;
   if (dim !== dimmed) {
     dimmed = dim;

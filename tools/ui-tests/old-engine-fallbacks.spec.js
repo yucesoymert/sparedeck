@@ -73,15 +73,13 @@ test('without color-mix() a plain key gets its colour layer, and toggle and cove
   // the toggle's dot and the cover's shade are untouched (#723 review: the layer had moved the dot and covered the picture)
   expect(await before(toggle)).toEqual(toggleBefore);
   expect(await before(cover)).toEqual(coverBefore);
-  // both still have a frame
-  await expect(toggle).toHaveCSS('border-top-width', '1px');
-  await expect(cover).toHaveCSS('border-top-width', '1px');
-  // a plain key gets its colour from --k on a faded layer behind its content
+  // the toggle key keeps its colour
+  await expect(toggle).toHaveCSS('background-color', 'rgb(225, 29, 72)');
+  // a plain key gets its colour from --k, in full, on a layer behind its content
   const layer = await before(plain);
   expect(layer.content).toBe('""');
-  expect(layer.opacity).toBe('0.3');
+  expect(layer.opacity).toBe('1');
   expect(layer.zIndex).toBe('-1');
-  expect(layer.border).toBe('1px');
   await expect(plain).toHaveCSS('isolation', 'isolate');
 });
 

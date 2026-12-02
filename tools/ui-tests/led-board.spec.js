@@ -20,7 +20,7 @@ test('draws the time, the sky, the weather and the canvas on fixed LEDs', async 
   await expect(page.locator('.w-clock .clock')).toHaveCount(0); // the board replaces the text clock
 
   const r = await page.evaluate(async () => {
-    const { _test: { FONT, SMALL, width, compose, drawSky, board, snowfall, C, COLS, ROWS, R } } = await import('/panel/widgets/led-board.js');
+    const { _test: { FONT, SMALL, SKY_X, width, compose, drawSky, board, snowfall, C, COLS, ROWS, R } } = await import('/panel/widgets/led-board.js');
     const at = (px, x, y) => px[y * COLS + x];
     const glyphs = Object.entries(FONT).filter(([, g]) => g.length !== 7 || g.some((row) => row.length !== g[0].length)).map(([k]) => k);
     const t = new Date(2026, 0, 1, 12, 34, 0), px = compose(t, null, ''), odd = compose(new Date(2026, 0, 1, 12, 34, 1), null, '');
@@ -39,6 +39,7 @@ test('draws the time, the sky, the weather and the canvas on fixed LEDs', async 
       // the small label is 5 LEDs tall: its L's foot on row 26, nothing on row 27 under it
       label: [at(wx, R - 3, 26), at(wx, R - 3, 27)],
       bigTemp: lit(wx.slice(21 * COLS, 35 * COLS).map((c, i) => (i % COLS > 28 && i % COLS < line ? c : null))),
+      skyShifted: [at(wx, 14 + SKY_X, 14), compose(t, { code: 0, day: true, temp: 12, feels: 1 }, '').slice(21 * COLS, 35 * COLS).filter((c, i) => c && i % COLS >= 29 + SKY_X && i % COLS < 60).length],
       sun: at(sky(0, true), 14, 14), moonCut: at(sky(0, false), 18, 11), moon: at(sky(0, false), 10, 16),
       rain: sky(61, true).filter((c) => c === C.rain).length, snow: sky(71, true).filter((c) => c === C.snow).length,
       // snow wraps to the top, and never covers a lit LED (the sun's centre stays sun)
@@ -58,6 +59,8 @@ test('draws the time, the sky, the weather and the canvas on fixed LEDs', async 
   expect(r.line).toEqual([r.C.line, r.C.line]);     // the blue line between the temperature and "feels"
   expect(r.label).toEqual([r.C.dim, null]);
   expect(r.bigTemp).toBeGreaterThan(30);            // "6°" at double size, between the sky and the line
+  expect(r.skyShifted[0]).toBe(r.C.sun);          // the sky sits SKY_X LEDs in from the left edge
+  expect(r.skyShifted[1]).toBeGreaterThan(60);     // "12°" still at double size beside it
   expect(r.sun).toBe(r.C.sun);
   expect(r.moon).toBe(r.C.moon);
   expect(r.moonCut).toBeNull();                     // the crescent's bite is dark
@@ -66,6 +69,15 @@ test('draws the time, the sky, the weather and the canvas on fixed LEDs', async 
   expect(r.flakeWrapped).toBe(true);
   expect(r.sunKept).toBe(r.C.sun);
   expect(r.flakesShown).toBeGreaterThan(0);
+
+  // the painted canvas (lit LEDs drawn in one path per colour over a pre-drawn unlit grid): the 4's crossbar is lit
+  const painted = await page.evaluate(async () => {
+    const { _test: { COLS, ROWS, R } } = await import('/panel/widgets/led-board.js');
+    const c = document.querySelector('canvas.led-board'), p = Math.min(c.width / COLS, c.height / ROWS);
+    const ox = (c.width - p * COLS) / 2, oy = (c.height - p * ROWS) / 2;
+    return [...c.getContext('2d').getImageData(Math.round(ox + (R - 1 + 0.5) * p), Math.round(oy + 6.5 * p), 1, 1).data];
+  });
+  expect(painted[0]).toBeGreaterThan(200);
 });
 
 // The page with the board is a screen to look at: the night screen (here scheduled all day) stays off over it, and
@@ -108,4 +120,10 @@ test('a swipe up shows the dot wave, and it draws', async ({ page }) => {
   })).toBeGreaterThan(1000);
   await page.mouse.move(400, 120); await page.mouse.down(); await page.mouse.move(400, 260, { steps: 6 }); await page.mouse.up();
   await expect(track).toHaveAttribute('style', /translateY\(0%\)/); // a swipe down goes back
+  // two swipes up: the black digital clock, the PC link green while it is connected
+  for (let i = 0; i < 2; i++) { await page.mouse.move(400, 260); await page.mouse.down(); await page.mouse.move(400, 120, { steps: 6 }); await page.mouse.up(); }
+  await expect(track).toHaveAttribute('style', /translateY\(-200%\)/);
+  await expect(page.locator('.digital-clock .dc-time')).toHaveText(/^\d{2}:\d{2}$/);
+  await expect(page.locator('.digital-clock .dc-links > span').nth(1)).toHaveClass('on');
+  await expect(page.locator('.digital-clock .dc-links > span.on .ico').last()).toHaveCSS('color', 'rgb(34, 197, 94)');
 });

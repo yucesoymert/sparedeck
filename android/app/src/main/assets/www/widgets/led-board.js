@@ -3,11 +3,14 @@
 // It wraps W.clock instead of being a widget type of its own, because the agent drops widget types it doesn't know.
 import { D, LOCALE, cfg, h, haptic, hour12, pad, safeFetch, store, wxDeg } from '../main.js';
 import { dotWave } from './dot-wave.js';
+import { digitalClock } from './digital-clock.js';
 import { W } from '../registry.js';
 
 // ponytail: one fixed layout for an 88 × 37 grid, sized for a landscape phone; on other shapes the spare room around
 // it is filled with more unlit LEDs, so the board still reaches every edge
 const COLS = 88, ROWS = 37, R = COLS - 2; // R: the right edge text lines up on
+// how far right of the board's edge the sky is drawn; at 4 a two-digit temperature still fits at double size beside it
+const SKY_X = 4;
 const C = { sun: '#ffb020', moon: '#efe6c4', cloud: '#d9dee8', rain: '#4f8dff', snow: '#ffffff', bolt: '#ffd400',
   text: '#f4f4f4', dim: '#8d939c', line: '#3b5bff', city: '#9cc8ff', flake: '#5d6977', off: '#161616' };
 
@@ -86,11 +89,12 @@ function compose(now, wx, city) {
   if (now.getSeconds() % 2) { b.set(colon, 4, C.dim); b.set(colon, 6, C.dim); } // the colon dims every other second
   if (city) b.text(city, R, 12, C.city, true);
   if (!wx) return b.px;
-  drawSky(b, wx.code, wx.day);
+  const sky = board(); drawSky(sky, wx.code, wx.day);
+  sky.px.forEach((c, i) => { if (c) b.set(i % COLS + SKY_X, Math.floor(i / COLS), c); });
   // the current temperature, big, then a blue line and what it feels like (the way the photo splits its columns)
   // the label in the small font, so the column stays narrow and the big temperature gets room
   const feels = wxDeg(wx.feels) + '°', line = R - Math.max(width('FEEL', 1, SMALL), width(feels)) - 4, temp = wxDeg(wx.temp) + '°';
-  const k = line - 4 - width(temp, 2) >= 29 ? 2 : 1; // double size unless it would run into the sky (x < 29)
+  const k = line - 4 - width(temp, 2) >= 29 + SKY_X ? 2 : 1; // double size unless it would run into the sky
   b.text(temp, line - 4, k === 2 ? 21 : 24, C.text, true, k);
   for (let y = 21; y <= 35; y++) b.set(line, y, C.line);
   b.text('FEEL', R, 22, C.dim, true, 1, SMALL);
@@ -134,22 +138,37 @@ async function sky(name) {
 }
 const fromCurrent = (c) => c && { code: c.weather_code, day: c.is_day !== 0, temp: c.temperature_2m, feels: c.apparent_temperature };
 
+// ponytail: the unlit LEDs are drawn once per canvas size, onto a canvas of their own; a repaint copies that and draws
+// the lit LEDs in one path per colour: ~20 fills instead of ~5000, so the snow no longer stutters on an old phone
+let unlit = null; // { key, canvas }
 function paint(canvas, px) {
   const r = canvas.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
   if (!r.width || !r.height) return;
   if (canvas.width !== Math.round(r.width * dpr)) { canvas.width = Math.round(r.width * dpr); canvas.height = Math.round(r.height * dpr); }
-  const g = canvas.getContext('2d'), p = Math.min(canvas.width / COLS, canvas.height / ROWS);
-  const ox = (canvas.width - p * COLS) / 2, oy = (canvas.height - p * ROWS) / 2;
-  g.clearRect(0, 0, canvas.width, canvas.height);
-  const dot = (i, rad, alpha) => { g.globalAlpha = alpha; g.beginPath(); g.arc(ox + (i % COLS + 0.5) * p, oy + (Math.floor(i / COLS) + 0.5) * p, rad, 0, 7); g.fill(); };
-  // unlit LEDs on the whole canvas, the margins around the grid too, on the grid's own pitch
-  g.fillStyle = C.off;
-  for (let y = oy % p + p / 2; y < canvas.height; y += p) for (let x = ox % p + p / 2; x < canvas.width; x += p) {
-    const i = Math.round((y - oy - p / 2) / p) * COLS + Math.round((x - ox - p / 2) / p), inGrid = x > ox && x < ox + p * COLS && y > oy && y < oy + p * ROWS;
-    if (!inGrid || !px[i]) { g.beginPath(); g.arc(x, y, p * 0.38, 0, 7); g.fill(); }
+  const W = canvas.width, H = canvas.height, p = Math.min(W / COLS, H / ROWS), ox = (W - p * COLS) / 2, oy = (H - p * ROWS) / 2;
+  if (unlit?.key !== W + 'x' + H) {
+    // the whole canvas, the margins around the grid too, on the grid's own pitch
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const u = c.getContext('2d'), rad = p * 0.38;
+    u.fillStyle = C.off; u.beginPath();
+    for (let y = oy % p + p / 2; y < H; y += p) for (let x = ox % p + p / 2; x < W; x += p) { u.moveTo(x + rad, y); u.arc(x, y, rad, 0, 7); }
+    u.fill();
+    unlit = { key: W + 'x' + H, canvas: c };
   }
-  px.forEach((c, i) => { if (c) { g.fillStyle = c; dot(i, p * 0.75, 0.16); } }); // glow around lit LEDs
-  px.forEach((c, i) => { if (c) { g.fillStyle = c; dot(i, p * 0.42, 1); } });
+  const g = canvas.getContext('2d');
+  g.clearRect(0, 0, W, H);
+  g.drawImage(unlit.canvas, 0, 0);
+  const byColour = new Map();
+  px.forEach((c, i) => { if (c) { if (!byColour.has(c)) byColour.set(c, []); byColour.get(c).push(i); } });
+  for (const [alpha, k] of [[0.16, 0.75], [1, 0.42]]) { // a soft glow, then the lit LED over it
+    g.globalAlpha = alpha;
+    const rad = p * k;
+    for (const [c, list] of byColour) {
+      g.fillStyle = c; g.beginPath();
+      for (const i of list) { const x = ox + (i % COLS + 0.5) * p, y = oy + (Math.floor(i / COLS) + 0.5) * p; g.moveTo(x + rad, y); g.arc(x, y, rad, 0, 7); }
+      g.fill();
+    }
+  }
   g.globalAlpha = 1;
 }
 
@@ -195,7 +214,7 @@ function ledBoard(el, o) {
 
 // The screens of the first page, in order; a swipe up shows the next (after the last, the first again), down the one before.
 // Add a screen here: a function (element, options) -> { show(on), update?(), destroy?() }.
-const SCENES = { board: ledBoard, wave: dotWave };
+const SCENES = { board: ledBoard, wave: dotWave, digital: digitalClock };
 let sceneAt = 0; // kept across layout rebuilds, so a settings save doesn't jump back to the first screen
 
 const clock = W.clock.create;
@@ -243,4 +262,4 @@ W.clock.create = (box, ctx) => {
   };
 };
 
-export const _test = { FONT, SMALL, width, compose, drawSky, board, snowfall, C, COLS, ROWS, R }; // for tools/ui-tests/led-board.spec.js
+export const _test = { FONT, SMALL, SKY_X, width, compose, drawSky, board, snowfall, C, COLS, ROWS, R }; // for tools/ui-tests/led-board.spec.js

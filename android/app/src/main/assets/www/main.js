@@ -2322,6 +2322,7 @@ export function togglePagePaused() {
 
 export function buildDots() {
   const dots = $('dots');
+  document.querySelector('body > .page-all')?.remove();
   if (pages.length < 2) {
     pagePauseBtn = pageAllBtn = null;
     dots.replaceChildren();
@@ -2346,7 +2347,7 @@ export function buildDots() {
     b.setAttribute('aria-label', `${i + 1} · ${`${p.icon || ''} ${p.title || ''}`.trim()}`);
     return b;
   };
-  pageAllBtn = h('button', 'page-all', makeSvg('i-all', 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'));
+  pageAllBtn = h('button', 'page-all', makeSvg('i-all', 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'), t('panel.allPages'));
   pageAllBtn.type = 'button';
   pageAllBtn.title = t('panel.allPages');
   pageAllBtn.setAttribute('aria-label', t('panel.allPages'));
@@ -2356,7 +2357,8 @@ export function buildDots() {
     openOverview();
   });
   dots.style.setProperty('--n', pages.length);
-  dots.replaceChildren(...pages.map(dot), pageAllBtn, pagePauseBtn);
+  document.body.append(pageAllBtn); // dropped in by a tap on a page (showAllPages), not part of the dots
+  dots.replaceChildren(...pages.map(dot), pagePauseBtn);
   dots.hidden = false;
   syncPagePauseUi();
   fitPageBar();
@@ -2394,7 +2396,29 @@ export function reflowPage(pi) {
 export function updateDots() {
   $('dots').querySelectorAll('i').forEach((d, i) => d.classList.toggle('on', i === curPage));
   $('dots').querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('on', i === curPage));
+  dotsFollow();
 }
+
+/** The dots follow the pager as it moves: the current page's line shortens while the next page's dot grows into one. */
+function dotsFollow() {
+  const pos = pager.scrollLeft / (pager.clientWidth || window.innerWidth); // pageWidth(), declared further down
+  $('dots').querySelectorAll('.dot').forEach((d, i) => d.style.setProperty('--on', Math.max(0, 1 - Math.abs(pos - i)).toFixed(3)));
+}
+pager.addEventListener('scroll', dotsFollow, { passive: true });
+
+// A tap on a page (not a swipe, not a long press) drops "all pages" in from the top for a few seconds: a big target
+// instead of a tiny icon. The tap still does what it does; capture, so a widget that stops its event can't hide it.
+let allPagesTimer = 0, tapFrom = null;
+pager.addEventListener('pointerdown', (e) => { tapFrom = { x: e.clientX, y: e.clientY, at: Date.now() }; }, true);
+pager.addEventListener('pointercancel', () => { tapFrom = null; }, true);
+pager.addEventListener('pointerup', (e) => {
+  const tap = tapFrom && Date.now() - tapFrom.at < 500 && Math.hypot(e.clientX - tapFrom.x, e.clientY - tapFrom.y) < 12;
+  tapFrom = null;
+  if (!tap || !pageAllBtn) return;
+  pageAllBtn.classList.add('show');
+  clearTimeout(allPagesTimer);
+  allPagesTimer = setTimeout(() => pageAllBtn?.classList.remove('show'), 4000);
+}, true);
 
 export let snapTimer = 0;
 // The page goPage() takes the pager to, for a moment (a smooth scroll lands a little later). Any other page change is a
@@ -2777,6 +2801,7 @@ export function onScroll() {
 pager.addEventListener('scroll', onScroll, { passive: true });
 
 export function openOverview() {
+  pageAllBtn?.classList.remove('show');
   haptic();
   const ov = $('overview');
   const tile = (p, i) => {

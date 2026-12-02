@@ -34,9 +34,25 @@ test('a tap on a dot opens its page; the current dot and the grid button open th
   await expect(page.locator('#overview')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.locator('#overview')).toBeHidden();
-  await page.locator('#dots .page-all').click();
+  // "all pages" is not in the dots: a tap on the page drops it in from the top
+  await expect(page.locator('#dots .page-all')).toHaveCount(0);
+  await page.locator('#pager').click({ position: { x: 5, y: 5 } });
+  await expect(page.locator('body > .page-all')).toHaveClass(/show/);
+  await page.locator('body > .page-all').click();
   await expect(page.locator('#overview')).toBeVisible();
   await expect(page.locator('#dots .dot').nth(4)).toHaveAttribute('aria-label', '5 · Page 5');
+});
+
+test('the current page is a long line with no glow, and the lines follow the pager as it moves', async ({ page }) => {
+  await show(page);
+  const w = (i) => page.locator('#dots .dot i').nth(i).evaluate((e) => Math.round(e.getBoundingClientRect().width));
+  await expect.poll(() => w(0)).toBe(32);
+  expect(await w(1)).toBe(6);
+  await expect(page.locator('#dots .dot').first()).toHaveCSS('box-shadow', 'none'); // not a status dot's green glow
+  // halfway to the next page: the line has shrunk and the next dot grown, half each
+  await page.evaluate(() => { const p = document.getElementById('pager'); p.style.scrollSnapType = 'none'; p.style.scrollBehavior = 'auto'; p.scrollLeft = p.clientWidth / 2; });
+  await expect.poll(() => w(0)).toBe(19);
+  await expect.poll(() => w(1)).toBe(19);
 });
 
 test('sliding along the dots names the page under the finger and opens it on release', async ({ page }) => {

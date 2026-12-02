@@ -61,13 +61,13 @@ test('shown when the dots are touched: the first touch opens the bar, it closes 
   await expect(page.locator('#dots')).not.toHaveClass(/\bpagebar\b/);
 });
 
-test('the touch that opens the bar presses neither the overview nor the pause button', async ({ page }) => {
+test('the touch that opens the bar does not press the pause button', async ({ page }) => {
   await show(page, { pageBar: 'auto' });
-  await page.locator('#dots .page-all').click();
+  await page.locator('#dots .page-pause').click();
   await expect(page.locator('#dots')).toHaveClass(/pagebar/);
-  await expect(page.locator('#overview')).toBeHidden();
-  await page.locator('#dots .page-all').click();
-  await expect(page.locator('#overview')).toBeVisible();
+  await expect(page.locator('#dots .page-pause')).not.toHaveClass(/\bon\b/);
+  await page.locator('#dots .page-pause').click();
+  await expect(page.locator('#dots .page-pause')).toHaveClass(/\bon\b/);
 });
 
 test('a side bar shown by a touch stays centred with the controls at the top', async ({ page }) => {

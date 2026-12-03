@@ -738,6 +738,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "wx.thunderstormHail": "雷雨、ひょう",
       "wx.severeHail": "激しいひょう",
       "wx.feelsLike": "体感 {deg}°",
+      "dc.textColour": "文字の色",
       "status.waitingCount": "{n} 待ってる",
       "status.updateUsb": "⬆ {version}: 更新するには USB を接続してください",
       "status.updateAvailable": "⬆ {version} が利用可能",

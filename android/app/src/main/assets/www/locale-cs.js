@@ -738,6 +738,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "wx.thunderstormHail": "Bouřka s krupobitím",
       "wx.severeHail": "Silné krupobití",
       "wx.feelsLike": "Pocitově {deg}°",
+      "dc.textColour": "Barva textu",
       "status.waitingCount": "{n} čekání",
       "status.updateUsb": "⬆ {version} : připojte USB pro aktualizaci",
       "status.updateAvailable": "⬆ {version} není k dispozici",

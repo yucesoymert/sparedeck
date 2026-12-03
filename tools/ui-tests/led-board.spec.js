@@ -126,6 +126,15 @@ test('a swipe up shows the dot wave, and it draws', async ({ page }) => {
   await expect(page.locator('.digital-clock .dc-time')).toHaveText(/^\d{2}:\d{2}$/);
   await expect(page.locator('.digital-clock .dc-links > span').nth(1)).toHaveClass('on');
   await expect(page.locator('.digital-clock .dc-links > span.on .ico').last()).toHaveCSS('color', 'rgb(34, 197, 94)');
+  // the top-right button steps the text colour (white, amber, …), keeps it on the phone, and leaves the scene in place
+  const time = page.locator('.digital-clock .dc-time');
+  await expect(time).toHaveCSS('color', 'rgb(243, 239, 232)');
+  await page.locator('.digital-clock .dc-ink').click();
+  await expect(time).toHaveCSS('color', 'rgb(255, 176, 0)');
+  await expect(page.locator('.digital-clock .dc-date')).toHaveCSS('color', 'rgb(168, 122, 32)');
+  await expect(track).toHaveAttribute('style', /translateY\(-200%\)/); // a tap, not a swipe
+  await page.reload();
+  await expect(time).toHaveCSS('color', 'rgb(255, 176, 0)');
 });
 
 // The flight board: flaps turn through the drum one letter at a time and settle on the flight; the clock flaps too.

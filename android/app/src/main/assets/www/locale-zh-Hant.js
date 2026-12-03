@@ -738,6 +738,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "wx.thunderstormHail": "雷暴伴冰雹",
       "wx.severeHail": "強冰雹",
       "wx.feelsLike": "體感 {deg}°",
+      "dc.textColour": "文字顏色",
       "status.waitingCount": "{n} 個等待中",
       "status.updateUsb": "⬆ {version}：插入 USB 以更新",
       "status.updateAvailable": "⬆ {version} 可用",

@@ -734,6 +734,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "wx.thunderstormHail": "Furtună, grindină",
       "wx.severeHail": "Grindină puternică",
       "wx.feelsLike": "Resimțită {deg}°",
+      "dc.textColour": "Culoarea textului",
       "status.waitingCount": "{n} în așteptare",
       "status.updateUsb": "⬆ {version}: conectează USB-ul pentru actualizare",
       "status.updateAvailable": "⬆ {version} disponibilă",

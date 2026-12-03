@@ -50,7 +50,7 @@ export function flightBoard(el) {
       if (f.wait-- > 0) continue;
       f.ch = jump ? f.to : next(f.ch, f.to);
       f.el.textContent = f.ch;
-      f.el.classList.toggle('go', f.ch !== f.to);
+      f.el.classList.toggle('go', f.ch !== f.to && (f.up = !f.up)); // the top flap falls on every other step
     }
     if (!busy) { clearInterval(anim); anim = 0; }
   };

@@ -2548,8 +2548,9 @@ body.e-ink :is(.w-onair.on .oa-sign, .dc-mic.on) {
 .flight-board .fb-head span { flex: none; font-size: .42em; letter-spacing: .12em; color: #c9a466; white-space: nowrap; overflow: hidden;
   width: calc(var(--n) * (var(--cw) + var(--g)) / .42 - var(--g) / .42); } /* as wide as its column of flaps: --cw and --g are in the label's own (.42×) em */
 .flight-board .fb-grp { display: flex; gap: var(--g); }
-.flight-board .fb-c { position: relative; width: var(--cw); height: 1.12em; line-height: 1.12em; text-align: center; border-radius: .07em; overflow: hidden;
+.flight-board .fb-c { position: relative; width: var(--cw); height: 1.12em; line-height: 1.12em; text-align: center; border-radius: .07em; overflow: hidden; contain: strict; /* a new letter re-lays out only its own cell */
   background: linear-gradient(#262626 50%, #1d1d1d 50%); color: var(--amber); text-shadow: 0 0 .25em rgba(255, 160, 40, .5); box-shadow: inset 0 0 0 1px #0c0c0c; }
 .flight-board .fb-c::after { content: ""; position: absolute; left: 0; right: 0; top: calc(50% - .5px); height: 1px; background: #050505; } /* the split between the two flaps */
-.flight-board .fb-c.go::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 50%; background: linear-gradient(#303030, #222); transform-origin: bottom; animation: fb-flap 60ms linear infinite; } /* the top flap falling while it turns */
-@keyframes fb-flap { to { transform: scaleY(0); } }
+.flight-board .fb-c.go::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 50%; background: linear-gradient(#2e2e2e, #242424); border-bottom: 1px solid #050505; }
+/* ponytail: the top flap covers the upper half on every other step (flight-board.js toggles .go), not a CSS animation:
+   ~300 running animations made an old phone drop half its frames (Redmi Note 9 / 10S) */

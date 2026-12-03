@@ -2353,10 +2353,10 @@ export function buildDots() {
     b.setAttribute('aria-label', `${i + 1} · ${`${p.icon || ''} ${p.title || ''}`.trim()}`);
     return b;
   };
-  pageAllBtn = h('button', 'page-all', makeSvg('i-all', 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'), t('panel.allPages'));
+  pageAllBtn = h('button', 'page-all', icon('settings'), t('s.idx.nav'));
   pageAllBtn.type = 'button';
-  pageAllBtn.title = t('panel.allPages');
-  pageAllBtn.setAttribute('aria-label', t('panel.allPages'));
+  pageAllBtn.title = t('s.idx.nav');
+  pageAllBtn.setAttribute('aria-label', t('s.idx.nav'));
   pageAllBtn.addEventListener('click', (e) => {
     e.stopPropagation();
     if (scrubbed) { scrubbed = false; return; } // the touch that opened the page bar
@@ -2851,23 +2851,27 @@ export function openOverview() {
     return b;
   }) : []));
   $('ovGrid').style.setProperty('--n', Math.min(4, Math.ceil(Math.sqrt(pages.length * 1.6))));
-  $('ovSet').replaceChildren(icon('settings', 'm'), t('s.idx.nav'));
-  $('ovSet').setAttribute('aria-expanded', String(!$('ovThemes').hidden));
+  $('ovClose').replaceChildren(icon('x'));
+  $('ovClose').setAttribute('aria-label', t('panel.close'));
   renderThemes();
   ov.hidden = false;
 }
 
-// the phone's own settings, under the Settings button of the overview: the theme, or the computer's ("Computer")
+// Settings › Theme: each theme drawn small in its own colours and font (.ov-mini in style.css); "Computer" follows the
+// computer's choice and shows it
 function renderThemes() {
-  const mine = store.get('pb-theme', null);
-  const chip = (value, ...label) => {
-    const b = h('button', 'ov-pc' + (value === mine ? ' on' : ''), ...label);
+  const mine = store.get('pb-theme', null), pcs = THEMES.includes(cfg.display?.theme) ? cfg.display.theme : 'default';
+  const swatch = (value, label) => {
+    const mini = h('span', 'ov-mini', h('i', null, '12:30'), value ? null : icon('monitor'));
+    mini.dataset.t = value || pcs;
+    mini.setAttribute('aria-hidden', 'true');
+    const b = h('button', 'ov-sw' + (value === mine ? ' on' : ''), mini, h('span', 'ov-sw-name', label));
     b.setAttribute('aria-pressed', String(value === mine));
     b.addEventListener('click', (e) => { e.stopPropagation(); haptic(); store.set('pb-theme', value); buildLayout(); renderThemes(); });
     return b;
   };
-  $('ovThemes').replaceChildren(h('b', 'ov-label', t('s.display.theme')), chip(null, icon('monitor', 'm'), t('panel.computer')),
-    ...THEMES.map((n) => chip(n, t('s.display.theme.' + n.replace(/-(\w)/, (_, c) => c.toUpperCase())))));
+  $('ovThemes').replaceChildren(swatch(null, t('panel.computer')),
+    ...THEMES.map((n) => swatch(n, t('s.display.theme.' + n.replace(/-(\w)/, (_, c) => c.toUpperCase())))));
 }
 window.openOverview = openOverview;
 
@@ -2888,11 +2892,7 @@ $('ovAod').addEventListener('click', (e) => { e.stopPropagation(); haptic(); set
 $('nAodExit').addEventListener('click', (e) => { e.stopPropagation(); setAod(false); });
 document.body.classList.toggle('aod', aodOn);
 $('ovBridge').addEventListener('click', (e) => { e.stopPropagation(); haptic(); closeOverview(); bridge?.openBridge?.(); });
-$('ovSet').addEventListener('click', (e) => {
-  e.stopPropagation(); haptic();
-  $('ovThemes').hidden = !$('ovThemes').hidden;
-  $('ovSet').setAttribute('aria-expanded', String(!$('ovThemes').hidden));
-});
+$('ovClose').addEventListener('click', (e) => { e.stopPropagation(); haptic(); closeOverview(); });
 $('ovConn').addEventListener('click', (e) => { e.stopPropagation(); haptic(); closeOverview(); bridge?.connectionSettings?.(); });
 
 let dotsHoldTimer = 0, dotsHoldStart = null, heldDots = false;
@@ -3628,7 +3628,7 @@ function applyWallpaper(w = {}) {
 
 const THEMES = ['default', 'amoled', 'midnight', 'warm', 'graphite', 'white', 'porcelain', 'crt', 'mac', 'mac-dark', 'mac-purple'];
 function applyTheme() {
-  // the theme picked on the phone (All pages › Settings, store 'pb-theme') wins over the computer's; "Computer" clears it
+  // the theme picked on the phone (Settings › Theme, store 'pb-theme') wins over the computer's; "Computer" clears it
   const theme = store.get('pb-theme', null) || cfg.display?.theme;
   const name = THEMES.includes(theme) ? theme : 'default';
   document.body.dataset.theme = name;

@@ -18,9 +18,11 @@
 <div id="pagePauseOverlay" aria-hidden="true"></div>
 
 <div id="overview" hidden>
-  <div class="ov-head"><span data-i18n="panel.allPages">All pages</span> <small data-i18n="panel.overviewHint">tap one to jump · volume keys flip pages · long-press a page to come back here</small><span id="ovPcs"></span><button class="ov-pc" id="ovRules" hidden></button><button class="ov-pc" id="ovAod" hidden></button><button class="ov-pc" id="ovBridge" hidden></button><button class="ov-pc" id="ovConn" hidden></button><button class="ov-pc" id="ovSet"></button></div>
-  <div id="ovThemes" hidden></div>
-  <div id="ovGrid"></div>
+  <div class="ov-head"><h2 data-i18n="s.idx.nav">Settings</h2><span id="ovPcs"></span><button class="ov-pc" id="ovRules" hidden></button><button class="ov-pc" id="ovAod" hidden></button><button class="ov-pc" id="ovBridge" hidden></button><button class="ov-pc" id="ovConn" hidden></button><button class="ov-x" id="ovClose"></button></div>
+  <div class="ov-body">
+    <section class="ov-sec"><div class="ov-sec-h"><h3 data-i18n="s.nav.pages">Pages</h3><small data-i18n="panel.overviewHint">tap one to jump · volume keys flip pages · long-press a page to come back here</small></div><div id="ovGrid"></div></section>
+    <section class="ov-sec"><div class="ov-sec-h"><h3 data-i18n="s.display.theme">Theme</h3></div><div id="ovThemes"></div></section>
+  </div>
 </div>
 
 <div class="p-sheet" id="pSheet" hidden>

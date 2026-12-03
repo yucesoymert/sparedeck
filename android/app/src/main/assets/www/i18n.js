@@ -51,7 +51,6 @@
       'lang.label': 'Language',
 
       // Panel: Overview & Navigation
-      'panel.allPages': 'All pages',
       'panel.overviewHint': 'tap one to jump · volume keys flip pages · long-press a page to come back here',
       'panel.close': 'Close',
       'panel.dismiss': 'Dismiss',
@@ -1230,7 +1229,6 @@
       'lang.auto': 'Sistem dilini izle',
       'lang.label': 'Dil',
 
-      'panel.allPages': 'Tüm sayfalar',
       'panel.overviewHint': 'atlamak için dokunun · ses tuşları sayfa değiştirir · buraya dönmek için basılı tutun',
       'panel.close': 'Kapat',
       'panel.dismiss': 'Kapat',
@@ -1866,7 +1864,6 @@
       'lang.auto': 'Systemsprache',
       'lang.label': 'Sprache',
 
-      'panel.allPages': 'Alle Seiten',
       'panel.overviewHint': 'zum Springen tippen · Lautstärketasten blättern · lange drücken für Übersicht',
       'panel.close': 'Schließen',
       'panel.dismiss': 'Verwerfen',
@@ -2493,7 +2490,6 @@
       'lang.auto': 'Langue du système',
       'lang.label': 'Langue',
 
-      'panel.allPages': 'Toutes les pages',
       'panel.overviewHint': 'touchez pour ouvrir · touches de volume pour naviguer · appui long pour revenir ici',
       'panel.close': 'Fermer',
       'panel.dismiss': 'Ignorer',
@@ -3120,7 +3116,6 @@
       'lang.auto': 'Seguir sistema',
       'lang.label': 'Idioma',
 
-      'panel.allPages': 'Todas las páginas',
       'panel.overviewHint': 'toca para saltar · teclas de volumen cambian página · mantén pulsado para volver aquí',
       'panel.close': 'Cerrar',
       'panel.dismiss': 'Descartar',
@@ -3747,7 +3742,6 @@
       'lang.auto': 'Lingua di sistema',
       'lang.label': 'Lingua',
 
-      'panel.allPages': 'Tutte le pagine',
       'panel.overviewHint': 'tocca per aprire · tasti volume per sfogliare · tieni premuto per tornare qui',
       'panel.close': 'Chiudi',
       'panel.dismiss': 'Ignora',
@@ -4374,7 +4368,6 @@
       'lang.auto': 'Seguir sistema',
       'lang.label': 'Idioma',
 
-      'panel.allPages': 'Todas as páginas',
       'panel.overviewHint': 'toque para saltar · teclas de volume mudam página · mantenha pressionado para voltar',
       'panel.close': 'Fechar',
       'panel.dismiss': 'Dispensar',
@@ -5000,7 +4993,6 @@
       's.phoneMic.reconnects': 'reconectou {n}×, a última em {ms} ms',
       'lang.auto': 'Seguir sistema',
       'lang.label': 'Idioma',
-      'panel.allPages': 'Todas as páginas',
       'panel.overviewHint': 'toque para pular · teclas de volume mudam página · mantenha pressionado para voltar',
       'panel.close': 'Fechar',
       'panel.dismiss': 'Dispensar',
@@ -6128,7 +6120,6 @@
       'lang.auto': 'Systeemtaal',
       'lang.label': 'Taal',
 
-      'panel.allPages': 'Alle pagina\'s',
       'panel.overviewHint': 'tik om te springen · volumeknoppen wisselen · lang indrukken voor overzicht',
       'panel.close': 'Sluiten',
       'panel.dismiss': 'Negeren',
@@ -6755,7 +6746,6 @@
       'lang.auto': 'Język systemu',
       'lang.label': 'Język',
 
-      'panel.allPages': 'Wszystkie strony',
       'panel.overviewHint': 'stuknij, aby przejść · klawisze głośności zmieniają strony · przytrzymaj, aby wrócić',
       'panel.close': 'Zamknij',
       'panel.dismiss': 'Odrzuć',
@@ -7382,7 +7372,6 @@
       'lang.auto': 'Язык системы',
       'lang.label': 'Язык',
 
-      'panel.allPages': 'Все страницы',
       'panel.overviewHint': 'нажмите для перехода · кнопки громкости листают · долгое нажатие вернёт сюда',
       'panel.close': 'Закрыть',
       'panel.dismiss': 'Скрыть',
@@ -8008,7 +7997,6 @@
       's.phoneMic.reconnects': 'επανασυνδέθηκε {n}×, η τελευταία σε {ms} ms',
       'lang.auto': 'Όπως το σύστημα',
       'lang.label': 'Γλώσσα',
-      'panel.allPages': 'Όλες οι σελίδες',
       'panel.overviewHint': 'πάτα μία για να πας εκεί · τα πλήκτρα έντασης αλλάζουν σελίδα · πάτα παρατεταμένα μια σελίδα για να γυρίσεις εδώ',
       'panel.close': 'Κλείσιμο',
       'panel.dismiss': 'Παράβλεψη',
@@ -9131,7 +9119,6 @@
       'lang.auto': 'Theo hệ thống',
       'lang.label': 'Ngôn ngữ',
 
-      'panel.allPages': 'Tất cả các trang',
       'panel.overviewHint': 'chạm vào một trang để nhảy tới · phím âm lượng lật trang · nhấn giữ một trang để quay lại đây',
       'panel.close': 'Đóng',
       'panel.dismiss': 'Bỏ qua',
@@ -10230,7 +10217,6 @@
       'lang.auto': '跟随系统',
       'lang.label': '语言',
 
-      'panel.allPages': '所有页面',
       'panel.overviewHint': '点击跳转 · 音量键翻页 · 长按页面返回此处',
       'panel.close': '关闭',
       'panel.dismiss': '忽略',

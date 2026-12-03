@@ -72,7 +72,6 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.feeds.urlPlaceholder": "https://example.com/feed.xml",
       "lang.auto": "システム設定に従う",
       "lang.label": "言語",
-      "panel.allPages": "すべてのページ",
       "panel.overviewHint": "1をタップするとジャンプします ボリュームキーでページを翻訳します 長押しでページに戻ります",
       "panel.close": "閉じる",
       "panel.dismiss": "削除",

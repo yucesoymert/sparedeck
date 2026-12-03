@@ -1163,9 +1163,10 @@ public class DisplayThemeConfigTests
     }
 
     [Theory]
-    [InlineData("""{"display":{"theme":"white"}}""", "white")]
+    [InlineData("""{"display":{"theme":"white"}}""", "porcelain")]
     [InlineData("""{"display":{"theme":"graphite"}}""", "graphite")]
     [InlineData("""{"display":{"theme":"crt"}}""", "crt")]
+    [InlineData("""{"display":{"theme":"crt-amber"}}""", "crt-amber")]
     [InlineData("""{"display":{"theme":"mac-purple"}}""", "mac-purple")]
     [InlineData("""{"display":{"theme":"unknown"}}""", "default")]
     public void NormalizesThemeOnSave(string input, string expected) =>

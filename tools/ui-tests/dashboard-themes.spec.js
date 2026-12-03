@@ -17,6 +17,7 @@ const looks = {
   // ring: the gauge's ring in the theme's own ink, not the metric's colour
   porcelain: { font: /Roboto/, gpuCard: 'rgb(18, 56, 230)', border: '0px', light: true, ring: 'rgb(18, 56, 230)' },
   crt: { font: /VT323/, gpuCard: 'rgba(20, 60, 18, 0.18)', border: '2px', light: false, ring: 'rgb(141, 255, 126)' },
+  'crt-amber': { font: /VT323/, gpuCard: 'rgba(70, 40, 0, 0.2)', border: '2px', light: false, ring: 'rgb(255, 176, 0)' },
   mac: { font: /Jersey 10/, gpuCard: 'rgb(255, 255, 255)', border: '2px', light: true, ring: 'rgb(0, 0, 0)' },
   'mac-dark': { font: /Jersey 10/, gpuCard: 'rgb(0, 0, 0)', border: '2px', light: false, ring: 'rgb(242, 242, 242)' },
   'mac-purple': { font: /Jersey 10/, gpuCard: 'rgb(30, 18, 54)', border: '2px', light: false, ring: 'rgb(228, 214, 255)' },

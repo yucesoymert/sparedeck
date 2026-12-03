@@ -327,7 +327,7 @@ public sealed class DisplayConfig
     /// page holds more widgets. Off by default: turning it on changes how an arranged tablet looks.
     /// </summary>
     public bool TabletRows { get; set; }
-    /// <summary>default, amoled, midnight, warm, graphite, white, porcelain, crt, mac, mac-dark or mac-purple.</summary>
+    /// <summary>default, amoled, midnight, warm, graphite, porcelain, crt, crt-amber, mac, mac-dark or mac-purple (a saved "white" becomes porcelain).</summary>
     public string Theme { get; set; } = "default";
     /// <summary>Reduce motion and fast widget refreshes on e-ink displays.</summary>
     [JsonConverter(typeof(OptInBoolJsonConverter))]
@@ -1124,7 +1124,8 @@ public sealed partial class ConfigStore(string path)
         c.WorkBuddy.TimeoutSec = Math.Clamp(c.WorkBuddy.TimeoutSec, 10, 3600);
         c.Display ??= new();
         c.Display.Appearance?.Normalize();
-        c.Display.Theme = c.Display.Theme is "amoled" or "midnight" or "warm" or "graphite" or "white" or "porcelain" or "crt" or "mac" or "mac-dark" or "mac-purple" ? c.Display.Theme : "default";
+        if (c.Display.Theme == "white") c.Display.Theme = "porcelain"; // White left the list: Porcelain is its warmer twin
+        c.Display.Theme = c.Display.Theme is "amoled" or "midnight" or "warm" or "graphite" or "porcelain" or "crt" or "crt-amber" or "mac" or "mac-dark" or "mac-purple" ? c.Display.Theme : "default";
         c.Display.Hour12 = Hour12JsonConverter.Normalize(c.Display.Hour12);
         c.Display.WeekStart = c.Display.WeekStart is "auto" or "sunday" ? c.Display.WeekStart : "monday";
         c.Display.PageBar = c.Display.PageBar is "dots" or "auto" or "bar" or "hidden" ? c.Display.PageBar : "dots";

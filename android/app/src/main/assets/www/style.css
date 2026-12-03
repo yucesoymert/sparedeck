@@ -337,12 +337,13 @@ body.controls-top .battery-reminder { top: 84px; }
 .ov-mini[data-t="graphite"] { --a: #16181c; --b: rgba(255, 255, 255, .09); --l: rgba(255, 255, 255, .14); }
 .ov-mini[data-t="white"] { --a: #fff; --b: #eee; --l: #999; --c: #000; }
 .ov-mini[data-t="porcelain"] { --a: #f2efea; --b: #e5e2dd; --l: #d2cec8; --c: #111; }
-.ov-mini[data-t="crt"] { --a: #030803; --b: rgba(20, 60, 18, .5); --l: #4fdc45; --c: #8dff7e; font-family: VT323, monospace; text-shadow: 0 0 6px rgba(141, 255, 126, .6); }
+.ov-mini[data-t^="crt"] { --a: #030803; --b: rgba(20, 60, 18, .5); --l: #4fdc45; --c: #8dff7e; font-family: VT323, monospace; text-shadow: 0 0 6px color-mix(in srgb, var(--c) 60%, transparent); }
+.ov-mini[data-t="crt-amber"] { --a: #0a0600; --b: rgba(70, 40, 0, .5); --l: #e09a14; --c: #ffb000; }
 .ov-mini[data-t^="mac"] { --l: var(--c); font-family: "Jersey 10", monospace; }
 .ov-mini[data-t="mac"] { --a: #fff; --b: #fff; --c: #000; }
 .ov-mini[data-t="mac-dark"] { --a: #000; --b: #000; --c: #f2f2f2; }
 .ov-mini[data-t="mac-purple"] { --a: #140b26; --b: #1e1236; --c: #e4d6ff; }
-.ov-mini:is([data-t="crt"], [data-t^="mac"]) i { border-radius: 0; border-width: 2px; font-weight: 400; font-size: 17px; }
+.ov-mini:is([data-t^="crt"], [data-t^="mac"]) i { border-radius: 0; border-width: 2px; font-weight: 400; font-size: 17px; }
 :is(.ov-head button, .ov-tile, .ov-sw):focus-visible { outline: 2px solid rgb(var(--ambient)); outline-offset: 2px; }
 .ov-sw:focus-visible { outline: none; }
 .ov-sw:focus-visible .ov-mini { outline: 2px solid rgb(var(--ambient)); outline-offset: 2px; }
@@ -2613,21 +2614,21 @@ body.e-ink :is(.w-onair.on .oa-sign, .dc-mic.on) {
 @font-face { font-family: "VT323"; src: url("VT323-Regular.woff2") format("woff2"); font-display: block; } /* OFL, VT323.LICENSE */
 @font-face { font-family: "Jersey 10"; src: url("Jersey10-Regular.woff2") format("woff2"); font-display: block; } /* OFL, Jersey10.LICENSE */
 .scene-stack { font-family: Roboto, "Segoe UI", system-ui, sans-serif; text-shadow: none; letter-spacing: normal; --widget-font-scale: 1; }
-body:is([data-theme="porcelain"], [data-theme="crt"], [data-theme^="mac"])::before { display: none; } /* no album-art glow */
-body:is([data-theme="porcelain"], [data-theme="crt"], [data-theme^="mac"]) .w-stat :is(.t-val, .t-sub) { text-shadow: none; }
-body:is([data-theme="porcelain"], [data-theme="crt"], [data-theme^="mac"]) .w-stat canvas { opacity: 1; }
+body:is([data-theme="porcelain"], [data-theme^="crt"], [data-theme^="mac"])::before { display: none; } /* no album-art glow */
+body:is([data-theme="porcelain"], [data-theme^="crt"], [data-theme^="mac"]) .w-stat :is(.t-val, .t-sub) { text-shadow: none; }
+body:is([data-theme="porcelain"], [data-theme^="crt"], [data-theme^="mac"]) .w-stat canvas { opacity: 1; }
 /* the pixel fonts draw small for their size, so the cards' text is larger: fully on the clock, media and metric
    cards, a little on the denser ones, which would overflow (a widget's own text size, set inline, still wins); the
    clock is sized to its card already */
-body[data-theme="crt"] .w { --widget-font-scale: 1.15; }
+body[data-theme^="crt"] .w { --widget-font-scale: 1.15; }
 body[data-theme^="mac"] .w { --widget-font-scale: 1.1; }
-body[data-theme="crt"] :is(.w-clock, .w-media, .w-stat) { --widget-font-scale: 1.45; }
+body[data-theme^="crt"] :is(.w-clock, .w-media, .w-stat) { --widget-font-scale: 1.45; }
 body[data-theme^="mac"] :is(.w-clock, .w-media, .w-stat) { --widget-font-scale: 1.3; }
-body[data-theme="crt"] .clock { --widget-font-scale: 1; }
+body[data-theme^="crt"] .clock { --widget-font-scale: 1; }
 body[data-theme^="mac"] .clock { --widget-font-scale: 1.25; } /* Jersey 10 is narrow: the time can grow into the card's width */
 /* the clock sits in a panel like the other cards; the widgets that draw their own cards inside an unframed box (AI quotas,
    processes, shortcuts) are left unframed */
-body:is([data-theme="porcelain"], [data-theme="crt"], [data-theme^="mac"]) .w-clock:not(:has(.scene-stack)) { background: var(--card); padding-inline: clamp(10px, 4cqw, 26px); }
+body:is([data-theme="porcelain"], [data-theme^="crt"], [data-theme^="mac"]) .w-clock:not(:has(.scene-stack)) { background: var(--card); padding-inline: clamp(10px, 4cqw, 26px); }
 
 /* Porcelain: warm off-white, soft gray cards, bold black type, cobalt for the GPU card and the play button */
 body[data-theme="porcelain"] {
@@ -2651,36 +2652,43 @@ body[data-theme="porcelain"] .fill::after { width: 14px; height: 14px; top: -4px
 body[data-theme="porcelain"] .art-wrap { box-shadow: none; }
 body[data-theme="porcelain"] #dots i.on { background: var(--cobalt); }
 
-/* Green CRT: phosphor green pixel type on near-black, thin square frames, scanlines, a retro stripe at the top */
-body[data-theme="crt"] {
+/* Green and Amber CRT: phosphor pixel type on near-black, thin square frames, scanlines, a retro stripe at the top.
+   The rules are shared ([data-theme^="crt"]); a phosphor sets its colours, --glow (its light as r, g, b) and --hue (the
+   turn that tints sepia album art in it) */
+body[data-theme^="crt"] {
   --bg: #030803; --card: rgba(20, 60, 18, .18); --card-hi: rgba(120, 255, 110, .14); --line: #4fdc45; --text: #8dff7e; --muted: #5fc954; --dim: #3c8a35;
-  --accent: #8dff7e; --ambient: 141, 255, 126;
+  --accent: #8dff7e; --ambient: 141, 255, 126; --glow: 141, 255, 126; --hue: 55deg;
   --cpu: #8dff7e; --gpu: #8dff7e; --ram: #8dff7e; --swap: #8dff7e; --net: #8dff7e; --up: #8dff7e;
-  font-family: "VT323", ui-monospace, monospace; text-shadow: 0 0 .3em rgba(120, 255, 100, .45);
+  font-family: "VT323", ui-monospace, monospace; text-shadow: 0 0 .3em rgba(var(--glow), .45);
 }
-body[data-theme="crt"] :is(.card:not(.w-quotas, .w-processes, .w-shortcuts), .w-clock:not(:has(.scene-stack))) { border: 2px solid var(--line); border-radius: 0; box-shadow: 0 0 10px rgba(80, 220, 70, .22), inset 0 0 14px rgba(80, 220, 70, .07); }
-body[data-theme="crt"] .clock { font-weight: 400; letter-spacing: 0; }
-body[data-theme="crt"] .clock .colon { opacity: 1; }
-body[data-theme="crt"] :is(.date, .status, .m-artist, .times, .t-sub) { color: var(--muted); }
-body[data-theme="crt"] :is(.t-label, .t-val b, .m-title, .wx-temp, .date, .status, .times) { font-weight: 400; letter-spacing: .04em; }
-body[data-theme="crt"] .t-label { color: var(--text); }
-body[data-theme="crt"] .w-stat canvas { left: 10px; right: 10px; bottom: 9px; width: calc(100% - 20px); height: 34%; border: 1px solid rgba(141, 255, 126, .45);
-  background: linear-gradient(rgba(141, 255, 126, .1) 1px, transparent 1px) 0 0 / 10px 10px, linear-gradient(90deg, rgba(141, 255, 126, .1) 1px, transparent 1px) 0 0 / 10px 10px; }
-body[data-theme="crt"] .m-controls .ic:not(.sm) { border-radius: 0; border: 2px solid var(--line); }
-body[data-theme="crt"] .m-controls .ic.play { background: var(--text); color: #031003; box-shadow: 0 0 10px rgba(120, 255, 100, .5); }
-body[data-theme="crt"] .bar::before { height: 12px; border: 2px solid var(--line); border-radius: 0; background: transparent; }
-body[data-theme="crt"] .fill { height: 6px; margin-left: 3px; border-radius: 0; background: var(--text); max-width: calc(100% - 6px); }
-body[data-theme="crt"] .fill::after { display: none; }
-body[data-theme="crt"] .art-wrap { border-radius: 0; border: 2px solid var(--line); box-shadow: none; }
-body[data-theme="crt"] .art-wrap img { filter: grayscale(1) sepia(1) hue-rotate(55deg) saturate(2.6) brightness(.9); } /* the cover in phosphor */
-body[data-theme="crt"] #dots i { border-radius: 0; background: var(--dim); }
-body[data-theme="crt"] #dots i.on { background: var(--text); }
-body[data-theme="crt"] .page:not(:has(.scene-stack)) { padding-top: 24px; }
-body[data-theme="crt"] .page:not(:has(.scene-stack))::before { /* the retro stripe */
+body[data-theme="crt-amber"] {
+  --bg: #0a0600; --card: rgba(70, 40, 0, .2); --card-hi: rgba(255, 176, 0, .14); --line: #e09a14; --text: #ffb000; --muted: #d08f10; --dim: #8a5c08;
+  --accent: #ffb000; --ambient: 255, 176, 0; --glow: 255, 176, 0; --hue: 5deg;
+  --cpu: #ffb000; --gpu: #ffb000; --ram: #ffb000; --swap: #ffb000; --net: #ffb000; --up: #ffb000;
+}
+body[data-theme^="crt"] :is(.card:not(.w-quotas, .w-processes, .w-shortcuts), .w-clock:not(:has(.scene-stack))) { border: 2px solid var(--line); border-radius: 0; box-shadow: 0 0 10px rgba(var(--glow), .22), inset 0 0 14px rgba(var(--glow), .07); }
+body[data-theme^="crt"] .clock { font-weight: 400; letter-spacing: 0; }
+body[data-theme^="crt"] .clock .colon { opacity: 1; }
+body[data-theme^="crt"] :is(.date, .status, .m-artist, .times, .t-sub) { color: var(--muted); }
+body[data-theme^="crt"] :is(.t-label, .t-val b, .m-title, .wx-temp, .date, .status, .times) { font-weight: 400; letter-spacing: .04em; }
+body[data-theme^="crt"] .t-label { color: var(--text); }
+body[data-theme^="crt"] .w-stat canvas { left: 10px; right: 10px; bottom: 9px; width: calc(100% - 20px); height: 34%; border: 1px solid rgba(var(--glow), .45);
+  background: linear-gradient(rgba(var(--glow), .1) 1px, transparent 1px) 0 0 / 10px 10px, linear-gradient(90deg, rgba(var(--glow), .1) 1px, transparent 1px) 0 0 / 10px 10px; }
+body[data-theme^="crt"] .m-controls .ic:not(.sm) { border-radius: 0; border: 2px solid var(--line); }
+body[data-theme^="crt"] .m-controls .ic.play { background: var(--text); color: var(--bg); box-shadow: 0 0 10px rgba(var(--glow), .5); }
+body[data-theme^="crt"] .bar::before { height: 12px; border: 2px solid var(--line); border-radius: 0; background: transparent; }
+body[data-theme^="crt"] .fill { height: 6px; margin-left: 3px; border-radius: 0; background: var(--text); max-width: calc(100% - 6px); }
+body[data-theme^="crt"] .fill::after { display: none; }
+body[data-theme^="crt"] .art-wrap { border-radius: 0; border: 2px solid var(--line); box-shadow: none; }
+body[data-theme^="crt"] .art-wrap img { filter: grayscale(1) sepia(1) hue-rotate(var(--hue)) saturate(2.6) brightness(.9); } /* the cover in phosphor */
+body[data-theme^="crt"] #dots i { border-radius: 0; background: var(--dim); }
+body[data-theme^="crt"] #dots i.on { background: var(--text); }
+body[data-theme^="crt"] .page:not(:has(.scene-stack)) { padding-top: 24px; }
+body[data-theme^="crt"] .page:not(:has(.scene-stack))::before { /* the retro stripe */
   content: ""; position: absolute; left: var(--pad-l); right: var(--pad-r); top: 7px; height: 11px; pointer-events: none;
   background: linear-gradient(#e5484d 0 2px, transparent 2px 3px, #f5a524 3px 5px, transparent 5px 6px, #8dff7e 6px 8px, transparent 8px 9px, #22b8cf 9px 11px);
 }
-body[data-theme="crt"] .page:not(:has(.scene-stack))::after { /* scanlines over the whole page */
+body[data-theme^="crt"] .page:not(:has(.scene-stack))::after { /* scanlines over the whole page */
   content: ""; position: absolute; inset: 0; z-index: 5; pointer-events: none;
   background: repeating-linear-gradient(transparent 0 2px, rgba(0, 0, 0, .28) 2px 3px);
 }
@@ -2737,11 +2745,11 @@ body[data-theme="porcelain"] :is(.g-dial, .q-dial) { --q: var(--cobalt); }
 body[data-theme="porcelain"] :is(.g-dial, .q-dial) .bg { stroke: #d6d2cc; stroke-width: 9; }
 body[data-theme="porcelain"] :is(.g-dial, .q-dial) .fg { filter: none; }
 body[data-theme="porcelain"] .q-dial .pace { stroke: var(--text); }
-body[data-theme="crt"] :is(.g-dial, .q-dial) { --q: var(--text); }
-body[data-theme="crt"] :is(.g-dial, .q-dial) .bg { stroke: rgba(141, 255, 126, .28); stroke-dasharray: 2 3; } /* a ring of phosphor ticks */
-body[data-theme="crt"] :is(.g-dial, .q-dial) .fg { stroke-linecap: butt; filter: drop-shadow(0 0 4px rgba(120, 255, 100, .6)); }
-body[data-theme="crt"] .q-dial .pace { stroke: var(--text); }
-body[data-theme="crt"] .w .q-card { border-radius: 0; border-color: rgba(141, 255, 126, .45); background: transparent; }
+body[data-theme^="crt"] :is(.g-dial, .q-dial) { --q: var(--text); }
+body[data-theme^="crt"] :is(.g-dial, .q-dial) .bg { stroke: rgba(var(--glow), .28); stroke-dasharray: 2 3; } /* a ring of phosphor ticks */
+body[data-theme^="crt"] :is(.g-dial, .q-dial) .fg { stroke-linecap: butt; filter: drop-shadow(0 0 4px rgba(var(--glow), .6)); }
+body[data-theme^="crt"] .q-dial .pace { stroke: var(--text); }
+body[data-theme^="crt"] .w .q-card { border-radius: 0; border-color: rgba(var(--glow), .45); background: transparent; }
 body[data-theme^="mac"] :is(.g-dial, .q-dial) { --q: var(--ink); }
 body[data-theme^="mac"] :is(.g-dial, .q-dial) .bg { stroke: var(--ink); stroke-width: 9; stroke-dasharray: 1 1.5; } /* a dithered track */
 body[data-theme^="mac"] :is(.g-dial, .q-dial) .fg { stroke-width: 11; stroke-linecap: butt; filter: none; }

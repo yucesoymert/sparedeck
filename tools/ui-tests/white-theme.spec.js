@@ -1,13 +1,14 @@
 const { test, expect } = require('@playwright/test');
 
-test('saving the white theme applies a high-contrast palette and preserves the accent to the panel', async ({ page }) => {
+// White left the theme pickers for Porcelain; a "white" already saved by an older agent still shows the light palette
+test('a saved white theme applies a high-contrast palette and preserves the accent to the panel', async ({ page }) => {
   await page.goto('/settings/#general');
-  const theme = page.locator('[data-bind="display.theme"]');
-  await expect(theme).toHaveValue('default');
-  await theme.selectOption('white');
-  await page.locator('[data-bind="display.accent"]').fill('#125c85');
-  await page.locator('#save').click();
-  await expect(page.locator('#save')).toBeDisabled();
+  await expect(page.locator('[data-bind="display.theme"] option[value="white"]')).toHaveCount(0);
+  await expect(page.locator('[data-bind="display.theme"] option[value="crt-amber"]')).toHaveCount(1);
+  await page.evaluate(() => localStorage.setItem('pb-demo-config', JSON.stringify({
+    night: { enabled: false }, shortcuts: [], display: { theme: 'white', accent: '#125c85' },
+    pages: [{ id: 'p', title: 'P', widgets: [{ id: 'c', type: 'clock', x: 0, y: 0, w: 6, h: 3 }] }],
+  })));
 
   await page.goto('/panel/');
   const body = page.locator('body');

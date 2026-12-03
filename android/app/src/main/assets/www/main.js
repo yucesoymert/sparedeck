@@ -3626,11 +3626,13 @@ function applyWallpaper(w = {}) {
   }
 }
 
-const THEMES = ['default', 'amoled', 'midnight', 'warm', 'graphite', 'white', 'porcelain', 'crt', 'mac', 'mac-dark', 'mac-purple'];
+const THEMES = ['default', 'amoled', 'midnight', 'warm', 'graphite', 'porcelain', 'crt', 'crt-amber', 'mac', 'mac-dark', 'mac-purple'];
 function applyTheme() {
   // the theme picked on the phone (Settings › Theme, store 'pb-theme') wins over the computer's; "Computer" clears it
   const theme = store.get('pb-theme', null) || cfg.display?.theme;
-  const name = THEMES.includes(theme) ? theme : 'default';
+  // ponytail: White left the pickers for Porcelain; the agent turns a saved "white" into porcelain, and an older agent's
+  // "white" still shows here (its rules are the light palette porcelain and mac build on)
+  const name = THEMES.includes(theme) || theme === 'white' ? theme : 'default';
   document.body.dataset.theme = name;
   return name;
 }

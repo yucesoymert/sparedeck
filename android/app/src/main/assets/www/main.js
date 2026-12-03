@@ -2021,9 +2021,12 @@ export function buildLayout() {
     bg.inflight?.abort();
   }
   photoBg.clear();
+  // the drawn themes (Porcelain, CRT, Mac) are a whole look of their own: a glass or flat appearance would fight their frames
+  const skin = /^(porcelain|crt|mac)/.test(theme);
+  const look = (...layers) => PhoneBoxAppearance.resolve(...(skin ? [] : layers));
   pages.forEach((p, pi) => {
     const grid = h('div', 'grid');
-    const pageAppearance = PhoneBoxAppearance.resolve(cfg.display?.appearance, p.appearance);
+    const pageAppearance = look(cfg.display?.appearance, p.appearance);
     const layout = pageLayout(p, viewport, designed);
     if (portrait) {
       grid.style.gridTemplateColumns = `repeat(${layout.cols}, minmax(0, 1fr))`;
@@ -2036,7 +2039,7 @@ export function buildLayout() {
       const at = layout.at(w);
       if (!at) continue;
       const box = h('div', `w w-${w.type}${def.bare ? ' bare' : ' card'}`);
-      const appearance = PhoneBoxAppearance.resolve(cfg.display?.appearance, p.appearance, w.appearance);
+      const appearance = look(cfg.display?.appearance, p.appearance, w.appearance);
       box.style.gridArea = `${at.y + 1} / ${at.x + 1} / span ${at.h} / span ${at.w}`;
       grid.appendChild(box);
       const ctx = { page: p, w, o: w.options || {}, box, appearance, at, reflow: () => reflowPage(pi) };
@@ -3603,7 +3606,9 @@ function applyWallpaper(w = {}) {
 }
 
 function applyTheme() {
-  const theme = cfg.display?.theme;
+  // ponytail: a theme kept on the phone wins over the agent's, since the installed agent (v0.10.8) resets the new
+  // theme names; set by hand for now (store 'pb-theme'), a picker in the "all pages" view is the upgrade path
+  const theme = store.get('pb-theme', null) || cfg.display?.theme;
   const name = ['amoled', 'midnight', 'warm', 'graphite', 'white', 'porcelain', 'crt', 'mac', 'mac-dark', 'mac-purple'].includes(theme) ? theme : 'default';
   document.body.dataset.theme = name;
   return name;

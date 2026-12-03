@@ -2557,10 +2557,11 @@ body.e-ink :is(.w-onair.on .oa-sign, .dc-mic.on) {
 
 /* ---------- dashboard themes: Porcelain, Green CRT, Classic Mac (light, dark, purple) (Settings › Display › Theme) ----------
    They dress the dashboard pages only. The first page's scenes (LED board, dot wave, digital clock, flight board) keep
-   their own look: every rule below skips a widget or page that holds a .scene-stack, and the stack resets the font. */
+   their own look: every rule below skips a widget or page that holds a .scene-stack, and the stack resets the font
+   and the font scale (the themes scale .w-clock's text, and the scenes size theirs to the screen already). */
 @font-face { font-family: "VT323"; src: url("VT323-Regular.woff2") format("woff2"); font-display: block; } /* OFL, VT323.LICENSE */
 @font-face { font-family: "Jersey 10"; src: url("Jersey10-Regular.woff2") format("woff2"); font-display: block; } /* OFL, Jersey10.LICENSE */
-.scene-stack { font-family: Roboto, "Segoe UI", system-ui, sans-serif; text-shadow: none; letter-spacing: normal; }
+.scene-stack { font-family: Roboto, "Segoe UI", system-ui, sans-serif; text-shadow: none; letter-spacing: normal; --widget-font-scale: 1; }
 body:is([data-theme="porcelain"], [data-theme="crt"], [data-theme^="mac"])::before { display: none; } /* no album-art glow */
 body:is([data-theme="porcelain"], [data-theme="crt"], [data-theme^="mac"]) .w-stat :is(.t-val, .t-sub) { text-shadow: none; }
 body:is([data-theme="porcelain"], [data-theme="crt"], [data-theme^="mac"]) .w-stat canvas { opacity: 1; }

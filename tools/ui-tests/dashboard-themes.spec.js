@@ -25,7 +25,7 @@ const looks = {
 for (const [theme, want] of Object.entries(looks)) {
   test(`the ${theme} theme dresses the dashboard and leaves the LED board page alone`, async ({ page }) => {
     await page.addInitScript(([theme, pages]) => {
-      const config = JSON.stringify({ display: { language: 'en', theme }, night: { enabled: false }, rules: [], shortcuts: [], pages });
+      const config = JSON.stringify({ display: { language: 'en', theme, appearance: { style: 'glass' } }, night: { enabled: false }, rules: [], shortcuts: [], pages }); // glass, as on the real phone: the drawn themes must win over it
       localStorage.setItem('cfg', config);
       localStorage.setItem('pb-demo-config', config);
     }, [theme, pages]);
@@ -41,7 +41,7 @@ for (const [theme, want] of Object.entries(looks)) {
         light: lightTheme(), font: css(document.body).fontFamily, fontLoaded: document.fonts.check('16px ' + css(document.body).fontFamily),
         gpuCard: css(gpu).backgroundColor, ring: css(home.querySelector('.g-dial .fg')).stroke, border: css(gpu).borderTopWidth, clockPanel: css(clock).backgroundColor,
         // the LED board page: the default font, no frame or panel, no stripe or scanlines
-        sceneFont: css(calm.querySelector('.scene-stack')).fontFamily, ledBorder: css(led).borderTopWidth, ledBg: css(led).backgroundColor,
+        sceneFont: css(calm.querySelector('.scene-stack')).fontFamily, sceneScale: css(calm.querySelector('.scene-stack')).getPropertyValue('--widget-font-scale').trim(), ledBorder: css(led).borderTopWidth, ledBg: css(led).backgroundColor,
         calmBefore: css(calm, '::before').content, calmAfter: css(calm, '::after').content,
       };
     });
@@ -53,6 +53,7 @@ for (const [theme, want] of Object.entries(looks)) {
     expect(r.border).toBe(want.border);
     expect(r.clockPanel).not.toBe('rgba(0, 0, 0, 0)'); // the clock sits in a panel like the other cards
     expect(r.sceneFont).toMatch(/^Roboto/);
+    expect(r.sceneScale).toBe('1'); // the theme's bigger text (.w-clock) would push the scenes off the screen
     expect(r.ledBorder).toBe('0px');
     expect(r.ledBg).toBe('rgba(0, 0, 0, 0)');
     expect([r.calmBefore, r.calmAfter]).toEqual(['none', 'none']);

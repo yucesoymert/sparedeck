@@ -1,4 +1,4 @@
-import { $, API, D, curPage, pages, PANEL_HEADERS, PREVIEW, LOCALE, Q_STYLE, agentClock, ago, api, bridge, cfg, cfgVersion, configMark, configReadSince, localWriteStored, loadConfig, noteFrameTouch, color, cssVar, rulesPaused, toggleRulesPause, fillIcon, fmtDur, fmtHM, fmtMem, fmtReset, gotoPageRef, gpuMem, gpusOf, h, en, haptic, icon, openSheet, paceInfo, pad, pairedPcs, quotaProviders, r1, shortDur, shortGpu, store, switchPc, t, tick, toast, transport, emo, labelled, rich, tp, tpv, quotaText } from '../main.js';
+import { $, API, D, lightTheme, curPage, pages, PANEL_HEADERS, PREVIEW, LOCALE, Q_STYLE, agentClock, ago, api, bridge, cfg, cfgVersion, configMark, configReadSince, localWriteStored, loadConfig, noteFrameTouch, color, cssVar, rulesPaused, toggleRulesPause, fillIcon, fmtDur, fmtHM, fmtMem, fmtReset, gotoPageRef, gpuMem, gpusOf, h, en, haptic, icon, openSheet, paceInfo, pad, pairedPcs, quotaProviders, r1, shortDur, shortGpu, store, switchPc, t, tick, toast, transport, emo, labelled, rich, tp, tpv, quotaText } from '../main.js';
 import { W } from '../registry.js';
 import { canKillAnywhere, dialEl, every } from './helpers.js';
 
@@ -2315,7 +2315,7 @@ W.quotaring = {
   create(box, { o }) {
     const prov = o.provider || 'claude', idx = Number(o.limit) || 0;
     const st = Q_STYLE[String(prov).split('@')[0]] || { color: '#94a3b8', logo: '●' };
-    box.style.setProperty('--q', document.body.dataset.theme === 'white' ? st.light || 'var(--muted)' : st.color);
+    box.style.setProperty('--q', lightTheme() ? st.light || 'var(--muted)' : st.color);
     const dial = dialEl(), label = h('div', 'g-label'), sub = h('div', 'g-sub');
     box.append(dial, label, sub);
     let last = 0;

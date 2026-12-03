@@ -21,25 +21,21 @@ async function show(page) {
   await expect(page.locator('body')).not.toHaveClass(/night/);
   // from here on the panel's time moves only when the test moves it, however slow the machine is
   await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
-  // whether the "Back to One" countdown card has shown since the last look: going back to an adjacent page scrolls
-  // smoothly in real time, so the card is watched, not the dots
+  // whether the idle return has sent the pager home since the last look: it goes straight there, with no card, and
+  // going back to an adjacent page scrolls smoothly in real time, so the pager's moves are watched, not the dots
   await page.evaluate(() => {
-    const card = document.getElementById('navCard');
+    const pager = document.getElementById('pager');
+    const left = Object.getOwnPropertyDescriptor(Element.prototype, 'scrollLeft');
     let was = false;
-    const look = (records) => { if (records.some((r) => /\bon\b/.test(r.oldValue || ''))) was = true; };
-    const seen = new MutationObserver(look);
-    seen.observe(card, { attributes: true, attributeFilter: ['class'], attributeOldValue: true });
-    window.__homeQueued = () => {
-      look(seen.takeRecords());
-      const shown = was || card.classList.contains('on');
-      was = false;
-      return shown;
-    };
+    Object.defineProperty(pager, 'scrollLeft', { get() { return left.get.call(this); }, set(v) { if (v === 0) was = true; left.set.call(this, v); } });
+    const to = pager.scrollTo.bind(pager);
+    pager.scrollTo = (o) => { if (o && o.left === 0) was = true; to(o); };
+    window.__homeQueued = () => { const shown = was; was = false; return shown; };
   });
 }
 
 const activeDot = (page) => page.locator('#dots i').evaluateAll((d) => d.findIndex((x) => x.classList.contains('on')));
-/** Runs the panel's clock for ms and says whether the idle return's countdown showed at any point meanwhile. */
+/** Runs the panel's clock for ms and says whether the idle return went home at any point meanwhile. */
 async function queuedWithin(page, ms) {
   await page.evaluate(() => window.__homeQueued());
   await page.clock.runFor(ms);
@@ -79,17 +75,6 @@ test('a tap inside a Custom HTML widget restarts the idle timer', async ({ page 
   // without the tap, idle return would start 30 s after the arrow key
   expect(await queuedWithin(page, 25_000), 'EXPECTED: a tap inside the widget restarts the idle timer | ACTUAL: idle return ignored it').toBe(false);
   expect(await activeDot(page)).toBe(1);
-
-  // a tap during the countdown keeps the page, as a touch on the panel itself does
-  for (let t = 0; t < 10_000 && !(await page.evaluate(() => document.getElementById('navCard').classList.contains('on'))); t += 250) {
-    await page.clock.runFor(250);
-  }
-  await expect(page.locator('#navCard')).toHaveClass(/\bon\b/);
-  await page.waitForTimeout(1100); // the frame passes on one touch a second at most, whichever clock its page runs on
-  await frame.locator('p').click();
-  await page.clock.runFor(500);
-  await expect(page.locator('#navCard')).not.toHaveClass(/\bon\b/);
-  expect(await activeDot(page)).toBe(1);
 });
 
 test('a page the panel lands on again after a rebuild does not restart the idle timer', async ({ page }) => {
@@ -123,7 +108,7 @@ test('a move by the panel over several pages is not a swipe, also on the pages i
     }
   });
   expect(await activeDot(page)).toBe(2);
-  // no touch came in, so the idle timer is still old: the countdown back to One starts at once
+  // no touch came in, so the idle timer is still old: it goes back to One at once
   expect(await queuedWithin(page, 2_000)).toBe(true);
 });
 
@@ -142,4 +127,28 @@ test('the panel staying on its page leaves no mark that hides the next swipe', a
   expect(await activeDot(page)).toBe(1);
   // the swipe counted as a touch: no countdown back to One soon after it
   expect(await queuedWithin(page, 2_000)).toBe(false);
+});
+
+test('between 01:00 and 08:00 the panel goes home after 20 minutes, by day only after the setting', async ({ page }) => {
+  await page.clock.install({ time: new Date(2026, 0, 5, 3, 0) });
+  await page.goto('/panel/style.css');
+  await page.evaluate((pages) => {
+    localStorage.clear();
+    localStorage.setItem('pb-demo-config', JSON.stringify({ night: { enabled: false }, rules: [], shortcuts: [], pages, display: { idleReturnSec: 10800, minDwellSec: 0 } }));
+  }, PAGES);
+  await page.goto('/panel/');
+  await expect(page.locator('#dots i')).toHaveCount(PAGES.length);
+  await page.clock.pauseAt(new Date(2026, 0, 5, 3, 0, 5));
+  await page.keyboard.press('ArrowRight');
+  expect(await activeDot(page)).toBe(1);
+  await page.clock.runFor(19 * 60_000);
+  expect(await activeDot(page), 'EXPECTED: still on Two after 19 min | ACTUAL: went home early').toBe(1);
+  await page.clock.runFor(2 * 60_000);
+  await expect.poll(() => activeDot(page), { message: 'EXPECTED: home after 20 min at night, with no card' }).toBe(0);
+  await expect(page.locator('#navCard')).not.toHaveClass(/\bon\b/);
+
+  await page.clock.setSystemTime(new Date(2026, 0, 5, 9, 0));
+  await page.keyboard.press('ArrowRight');
+  await page.clock.runFor(30 * 60_000);
+  expect(await activeDot(page), 'EXPECTED: by day 30 min is not enough | ACTUAL: went home').toBe(1);
 });

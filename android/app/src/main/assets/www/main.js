@@ -90,7 +90,7 @@ export const FALLBACK_PAGES = [{
 export const DEFAULT_CFG = {
   weather: { city: 'Tallinn', lat: 59.437, lon: 24.745, unit: 'celsius', model: '' },
   night: { enabled: true, start: '00:30', end: '07:30', brightness: 0.02 },
-  display: { showSeconds: true, idleReturnSec: 90, vibrate: true, finishToast: true, finishSound: false, approvalSound: false, finishSoundVolume: 70, volumeKeys: true, nightWhenUnreachable: false, unreachableNightDelayMin: 5, pageBar: 'dots', pageBarSide: 'bottom' },
+  display: { showSeconds: true, idleReturnSec: 10800, vibrate: true, finishToast: true, finishSound: false, approvalSound: false, finishSoundVolume: 70, volumeKeys: true, nightWhenUnreachable: false, unreachableNightDelayMin: 5, pageBar: 'dots', pageBarSide: 'bottom' },
   opencode: { alwaysCountdownSec: 10 },
   pages: FALLBACK_PAGES,
   shortcuts: [],
@@ -617,6 +617,9 @@ export function sizeCanvas(c) {
   return [c.getContext('2d'), w, hh, dpr];
 }
 
+/** A light theme (white, porcelain, mac): dark ink on a light page, so charts and status colours take their light-page variants. */
+export const lightTheme = () => ['white', 'porcelain', 'mac'].includes(document.body.dataset.theme);
+
 export function whiteChartDash(index) {
   return index ? [2 + index, 3] : [];
 }
@@ -626,7 +629,7 @@ export function chart(canvas, series, opts = {}) {
   if (!canvas.clientWidth) return;
   const [g, w, hh, dpr] = sizeCanvas(canvas);
   g.clearRect(0, 0, w, hh);
-  const white = document.body.dataset.theme === 'white';
+  const white = lightTheme();
   if (opts.grid) {
     g.strokeStyle = white ? '#bcbcbc' : 'rgba(255,255,255,0.06)';
     g.lineWidth = 1;
@@ -2544,7 +2547,12 @@ export function requestBack(rule) {
 }
 
 /** Seconds of no touch after which this page goes home (0 = stay). */
-const idleLimit = () => pages[curPage]?.idleSec ?? dsp().idleReturnSec ?? 90;
+// between 01:00 and 08:00 nobody is coming back soon: the panel goes home after at most 20 minutes
+// ponytail: fixed night window and cap; a setting when someone sleeps on another schedule
+const idleLimit = () => {
+  const s = pages[curPage]?.idleSec ?? dsp().idleReturnSec ?? 10800, h = new Date().getHours();
+  return s > 0 && h >= 1 && h < 8 ? Math.min(s, 1200) : s;
+};
 function idleDue() {
   if (pagePaused) return false;
   const idle = idleLimit();
@@ -3559,7 +3567,7 @@ export function tick() {
     if (curPage === homeIndex()) { closeSheet(); closeOverview(); lastNav = Date.now(); } // only a sheet to close
     // rotation keeps its own page; lastNav stays, so the burn-in dim still measures from the last real change
     else if (rotationArmed()) { closeSheet(); closeOverview(); }
-    else { navQueue.push({ kind: 'home', at: Date.now(), priority: -1 }); pump(); }
+    else { navQueue.push({ kind: 'home', at: Date.now(), priority: -1, countdown: 0 }); pump(); } // no "Nobody around" card: just go home
   }
   applyBurnIn();
   document.body.classList.toggle('controls-top', cfg.display?.controlsTop === true);
@@ -3596,7 +3604,7 @@ function applyWallpaper(w = {}) {
 
 function applyTheme() {
   const theme = cfg.display?.theme;
-  const name = ['amoled', 'midnight', 'warm', 'graphite', 'white'].includes(theme) ? theme : 'default';
+  const name = ['amoled', 'midnight', 'warm', 'graphite', 'white', 'porcelain', 'crt', 'mac', 'mac-dark', 'mac-purple'].includes(theme) ? theme : 'default';
   document.body.dataset.theme = name;
   return name;
 }

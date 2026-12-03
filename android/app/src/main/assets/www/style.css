@@ -2343,7 +2343,7 @@ body.controls-top .ap-foot { order: -1; margin-bottom: 4px; }
 .pt-note[hidden], .pt-est[hidden], .pt-next[hidden], .pt-list[hidden] { display: none; }
 
 /* White dashboard palette. Photos, album art and custom accents retain their colours. */
-body[data-theme="white"] {
+body:is([data-theme="white"], [data-theme="porcelain"], [data-theme="mac"]) {
   --bg: #fff;
   --text: #000;
   --muted: #404040;
@@ -2369,118 +2369,118 @@ body[data-theme="white"] {
   --cpupower: #4a6810;
   color-scheme: light;
 }
-body[data-theme="white"] :is(#dots.pagebar, #dots.paused, #overview, .ov-tile, #ptitle, #wake .note,
+body:is([data-theme="white"], [data-theme="porcelain"], [data-theme="mac"]) :is(#dots.pagebar, #dots.paused, #overview, .ov-tile, #ptitle, #wake .note,
   #navCard, #navChip, .toast, .p-sheet, .ap-card, .session-panel, .session-panel-head, .ap-detail, .ap-custom input) {
   background: var(--bg);
 }
-body[data-theme="white"] #dots i,
-body[data-theme="white"] .stack-dot { background: var(--line); }
-body[data-theme="white"] #dots :is(i.on, .dot.aim i),
-body[data-theme="white"] :is(.cal-d.today, .nv-btn.go, .stack-dot.active) { background: var(--accent); }
-body[data-theme="white"] .cal-d.today,
-body[data-theme="white"] .nv-btn.go { background: var(--text); color: var(--bg); }
-body[data-theme="white"] .m-swap :is(.sw-pc, .sw-ph) { background: transparent; color: var(--text); }
-body[data-theme="white"] .m-swap:not(.phone) .sw-pc,
-body[data-theme="white"] .m-swap.phone .sw-ph { background: var(--text); color: var(--bg); }
-body[data-theme="white"] .ic.play { color: #fff; }
-body[data-theme="white"] :is(.status .smini, .status .upd, .sess .tl, .w-onair.on .oa-sub) { color: var(--muted); }
+body:is([data-theme="white"], [data-theme="porcelain"], [data-theme="mac"]) #dots i,
+body:is([data-theme="white"], [data-theme="porcelain"], [data-theme="mac"]) .stack-dot { background: var(--line); }
+body:is([data-theme="white"], [data-theme="porcelain"], [data-theme="mac"]) #dots :is(i.on, .dot.aim i),
+body:is([data-theme="white"], [data-theme="porcelain"], [data-theme="mac"]) :is(.cal-d.today, .nv-btn.go, .stack-dot.active) { background: var(--accent); }
+body:is([data-theme="white"], [data-theme="porcelain"], [data-theme="mac"]) .cal-d.today,
+body:is([data-theme="white"], [data-theme="porcelain"], [data-theme="mac"]) .nv-btn.go { background: var(--text); color: var(--bg); }
+body:is([data-theme="white"], [data-theme="porcelain"], [data-theme="mac"]) .m-swap :is(.sw-pc, .sw-ph) { background: transparent; color: var(--text); }
+body:is([data-theme="white"], [data-theme="porcelain"], [data-theme="mac"]) .m-swap:not(.phone) .sw-pc,
+body:is([data-theme="white"], [data-theme="porcelain"], [data-theme="mac"]) .m-swap.phone .sw-ph { background: var(--text); color: var(--bg); }
+body:is([data-theme="white"], [data-theme="porcelain"], [data-theme="mac"]) .ic.play { color: #fff; }
+body:is([data-theme="white"], [data-theme="porcelain"], [data-theme="mac"]) :is(.status .smini, .status .upd, .sess .tl, .w-onair.on .oa-sub) { color: var(--muted); }
 
 /* Dark-theme accents and translucent white fills need their own palette on a white surface. */
-body[data-theme="white"] :is(.t-label, .s-label, .m-row span:last-child, .ct-n, .aq-v,
+body:is([data-theme="white"], [data-theme="porcelain"], [data-theme="mac"]) :is(.t-label, .s-label, .m-row span:last-child, .ct-n, .aq-v,
   .fh-line, .fh-days .today, .mq-v, .ag-when, .ag-big-s, .nu-when) {
   color: var(--text);
 }
 .chart-swatch { display: inline-block; width: 28px; height: 8px; margin-inline-end: 4px; vertical-align: middle; }
-body[data-theme="white"] .scrub-tip { background: var(--bg); border-color: var(--line); }
-body[data-theme="white"] .mq-go { color: var(--bg); }
-body[data-theme="white"] :is(.chip, .deck-channel, .deck-button, .deck-hold, .radio-card) {
+body:is([data-theme="white"], [data-theme="porcelain"], [data-theme="mac"]) .scrub-tip { background: var(--bg); border-color: var(--line); }
+body:is([data-theme="white"], [data-theme="porcelain"], [data-theme="mac"]) .mq-go { color: var(--bg); }
+body:is([data-theme="white"], [data-theme="porcelain"], [data-theme="mac"]) :is(.chip, .deck-channel, .deck-button, .deck-hold, .radio-card) {
   background: var(--card-hi);
   border-color: var(--line);
   color: var(--text);
 }
-body[data-theme="white"] :is(.track, .deck-meter),
-body[data-theme="white"] .w-media .bar::before { background: #d3d3d3; }
-body[data-theme="white"] :is(.track, .deck-meter) i { background: var(--text); }
-body[data-theme="white"] :is(.deck-button:active, .deck-hold.held) { background: var(--text); color: var(--bg); }
-body[data-theme="white"] :is(.deck-button.selected, .deck-button[aria-pressed="true"]) {
+body:is([data-theme="white"], [data-theme="porcelain"], [data-theme="mac"]) :is(.track, .deck-meter),
+body:is([data-theme="white"], [data-theme="porcelain"], [data-theme="mac"]) .w-media .bar::before { background: #d3d3d3; }
+body:is([data-theme="white"], [data-theme="porcelain"], [data-theme="mac"]) :is(.track, .deck-meter) i { background: var(--text); }
+body:is([data-theme="white"], [data-theme="porcelain"], [data-theme="mac"]) :is(.deck-button:active, .deck-hold.held) { background: var(--text); color: var(--bg); }
+body:is([data-theme="white"], [data-theme="porcelain"], [data-theme="mac"]) :is(.deck-button.selected, .deck-button[aria-pressed="true"]) {
   border-color: var(--text);
 }
-body[data-theme="white"] :is(.radio-card, .radio-carousel .radio-card, .radio-carousel .radio-card.is-playing) {
+body:is([data-theme="white"], [data-theme="porcelain"], [data-theme="mac"]) :is(.radio-card, .radio-carousel .radio-card, .radio-carousel .radio-card.is-playing) {
   background: var(--card-hi);
   border-color: var(--line);
   box-shadow: none;
 }
 /* as specific as the carousel rule above, so a playing card in a carousel gets its border too */
-body[data-theme="white"] .radio-card.is-playing, body[data-theme="white"] .radio-carousel .radio-card.is-playing { border-color: var(--text); }
-body[data-theme="white"] .radio-card.is-playing::after { background: var(--text); box-shadow: none; }
-body[data-theme="white"] .radio-card .radio-name { color: var(--text); }
-body[data-theme="white"] .deck-offline::after { color: var(--muted); }
-body[data-theme="white"] :is(.page-all, .page-pause, .stack-pause, .cal .we, .q-foot .q-err,
+body:is([data-theme="white"], [data-theme="porcelain"], [data-theme="mac"]) .radio-card.is-playing, body:is([data-theme="white"], [data-theme="porcelain"], [data-theme="mac"]) .radio-carousel .radio-card.is-playing { border-color: var(--text); }
+body:is([data-theme="white"], [data-theme="porcelain"], [data-theme="mac"]) .radio-card.is-playing::after { background: var(--text); box-shadow: none; }
+body:is([data-theme="white"], [data-theme="porcelain"], [data-theme="mac"]) .radio-card .radio-name { color: var(--text); }
+body:is([data-theme="white"], [data-theme="porcelain"], [data-theme="mac"]) .deck-offline::after { color: var(--muted); }
+body:is([data-theme="white"], [data-theme="porcelain"], [data-theme="mac"]) :is(.page-all, .page-pause, .stack-pause, .cal .we, .q-foot .q-err,
   .gh-err, .dc-warn, .ha-tile.on .ha-state,
   .ru-note, .gd-temp, .sl-status) { color: var(--muted); }
-body[data-theme="white"] :is(.ap-detail, .cmd-o, .dcf-mt, .obs-pill.on b, .obs-pill.on .obs-time,
+body:is([data-theme="white"], [data-theme="porcelain"], [data-theme="mac"]) :is(.ap-detail, .cmd-o, .dcf-mt, .obs-pill.on b, .obs-pill.on .obs-time,
   .ap-tile.armed .ap-name, .key:not(.k-cover) .k-label) { color: var(--text); }
-body[data-theme="white"] #offline,
-body[data-theme="white"] :is(.q-alert, .ps-btn.danger, .dk-btn.danger, .ap-btn.deny, .ap-risk, .chg.down,
+body:is([data-theme="white"], [data-theme="porcelain"], [data-theme="mac"]) #offline,
+body:is([data-theme="white"], [data-theme="porcelain"], [data-theme="mac"]) :is(.q-alert, .ps-btn.danger, .dk-btn.danger, .ap-btn.deny, .ap-risk, .chg.down,
   .g-sub.hot, .w-command.bad .cmd-o, .bt-row.low .bt-pct, .toast.err) { color: var(--err); }
-body[data-theme="white"] :is(.chg.up, .toast.ok) { color: var(--ok); }
-body[data-theme="white"] :is(.wb-check-row strong.wb-unknown, .st-error, .ha-err, .ag-err,
+body:is([data-theme="white"], [data-theme="porcelain"], [data-theme="mac"]) :is(.chg.up, .toast.ok) { color: var(--ok); }
+body:is([data-theme="white"], [data-theme="porcelain"], [data-theme="mac"]) :is(.wb-check-row strong.wb-unknown, .st-error, .ha-err, .ag-err,
   .pi .lbl b.sess, .toast.warn) { color: var(--net); }
-body[data-theme="white"] :is(.obs-pill, #wake button, .key:not(.k-cover)) {
+body:is([data-theme="white"], [data-theme="porcelain"], [data-theme="mac"]) :is(.obs-pill, #wake button, .key:not(.k-cover)) {
   background-color: var(--card-hi);
   border-color: var(--line);
 }
-body[data-theme="white"] .cal-d.out { opacity: 1; }
-body[data-theme="white"] .ly-line { color: var(--muted); }
-body[data-theme="white"] .ly-line.now { color: var(--text); text-decoration: underline; }
+body:is([data-theme="white"], [data-theme="porcelain"], [data-theme="mac"]) .cal-d.out { opacity: 1; }
+body:is([data-theme="white"], [data-theme="porcelain"], [data-theme="mac"]) .ly-line { color: var(--muted); }
+body:is([data-theme="white"], [data-theme="porcelain"], [data-theme="mac"]) .ly-line.now { color: var(--text); text-decoration: underline; }
 
-body[data-theme="white"] #wallpaper::after {
+body:is([data-theme="white"], [data-theme="porcelain"], [data-theme="mac"]) #wallpaper::after {
   background: rgba(255, 255, 255, max(.6, var(--wp-dim, .45)));
 }
-body[data-theme="white"] .page-bg-dim {
+body:is([data-theme="white"], [data-theme="porcelain"], [data-theme="mac"]) .page-bg-dim {
   background: rgba(255, 255, 255, max(.6, var(--pb-dim, .45)));
 }
-body[data-theme="white"] :is(.date, .dcf-call, .dcf-lt small, .st-row.online .st-sub) { color: var(--muted); }
-body[data-theme="white"] .st-avatar-fallback { background: var(--card-hi); color: var(--text); }
-body[data-theme="white"] :is(.w-batteries, .w-steam, .w-steam-library, .w-ha, .w-apps, .w-docker, .w-agenda, .w-sun) .w-title {
+body:is([data-theme="white"], [data-theme="porcelain"], [data-theme="mac"]) :is(.date, .dcf-call, .dcf-lt small, .st-row.online .st-sub) { color: var(--muted); }
+body:is([data-theme="white"], [data-theme="porcelain"], [data-theme="mac"]) .st-avatar-fallback { background: var(--card-hi); color: var(--text); }
+body:is([data-theme="white"], [data-theme="porcelain"], [data-theme="mac"]) :is(.w-batteries, .w-steam, .w-steam-library, .w-ha, .w-apps, .w-docker, .w-agenda, .w-sun) .w-title {
   color: var(--muted);
 }
-body[data-theme="white"] :is(.fc-r, .dcf-call.on) { color: var(--info); }
-body[data-theme="white"] :is(.ap-btn.always, .dk-btn.go, .w-countdown.past .cd-v, .w-checklist.all .w-sub,
+body:is([data-theme="white"], [data-theme="porcelain"], [data-theme="mac"]) :is(.fc-r, .dcf-call.on) { color: var(--info); }
+body:is([data-theme="white"], [data-theme="porcelain"], [data-theme="mac"]) :is(.ap-btn.always, .dk-btn.go, .w-countdown.past .cd-v, .w-checklist.all .w-sub,
   .gh-pr .ci.SUCCESS, .gh-pr .rv.APPROVED, .q-left, .q-pace.calm) { color: var(--ok); }
-body[data-theme="white"] :is(.gh-pr .ci.FAILURE, .gh-pr .ci.ERROR, .gh-pr .rv.CHANGES_REQUESTED,
+body:is([data-theme="white"], [data-theme="porcelain"], [data-theme="mac"]) :is(.gh-pr .ci.FAILURE, .gh-pr .ci.ERROR, .gh-pr .rv.CHANGES_REQUESTED,
   .sess.waiting .ds, .q-pace.over) { color: var(--err); }
-body[data-theme="white"] :is(.gh-pr .ci.PENDING, .gh-pr .ci.EXPECTED, .sess.busy .ds,
+body:is([data-theme="white"], [data-theme="porcelain"], [data-theme="mac"]) :is(.gh-pr .ci.PENDING, .gh-pr .ci.EXPECTED, .sess.busy .ds,
   .q-pace.fast, .dcf-warn) { color: var(--warn); }
-body[data-theme="white"] :is(.vb, .bt-bar) { background: #d3d3d3; }
-body[data-theme="white"] .q-dot:not(.active) { background: var(--line); }
+body:is([data-theme="white"], [data-theme="porcelain"], [data-theme="mac"]) :is(.vb, .bt-bar) { background: #d3d3d3; }
+body:is([data-theme="white"], [data-theme="porcelain"], [data-theme="mac"]) .q-dot:not(.active) { background: var(--line); }
 
 /* Gauge colours set by a widget can be too light against white, even in grayscale. */
-body[data-theme="white"] .w .q-card { background: var(--card); }
-body[data-theme="white"] :is(.q-logo, .q-plan, .g-label) { color: var(--text); }
-body[data-theme="white"] .q-plan { background: var(--card-hi); }
+body:is([data-theme="white"], [data-theme="porcelain"], [data-theme="mac"]) .w .q-card { background: var(--card); }
+body:is([data-theme="white"], [data-theme="porcelain"], [data-theme="mac"]) :is(.q-logo, .q-plan, .g-label) { color: var(--text); }
+body:is([data-theme="white"], [data-theme="porcelain"], [data-theme="mac"]) .q-plan { background: var(--card-hi); }
 
-body[data-theme="white"] .q-pace.over { font-weight: 700; }
-body[data-theme="white"] :is(.q-dial, .g-dial) .bg { stroke: var(--line); stroke-width: 6; }
-body[data-theme="white"] :is(.q-dial, .g-dial) .fg { filter: none; }
-body[data-theme="white"] .q-dial .pace-outline {
+body:is([data-theme="white"], [data-theme="porcelain"], [data-theme="mac"]) .q-pace.over { font-weight: 700; }
+body:is([data-theme="white"], [data-theme="porcelain"], [data-theme="mac"]) :is(.q-dial, .g-dial) .bg { stroke: var(--line); stroke-width: 6; }
+body:is([data-theme="white"], [data-theme="porcelain"], [data-theme="mac"]) :is(.q-dial, .g-dial) .fg { filter: none; }
+body:is([data-theme="white"], [data-theme="porcelain"], [data-theme="mac"]) .q-dial .pace-outline {
   display: inline;
   stroke: var(--text);
   stroke-width: 4.5;
   stroke-linecap: round;
 }
-body[data-theme="white"] .q-dial .pace { stroke: var(--bg); }
+body:is([data-theme="white"], [data-theme="porcelain"], [data-theme="mac"]) .q-dial .pace { stroke: var(--bg); }
 
 /* Colours a widget or the art sets for dark surfaces. Titles stay muted, except a pushed value's title, whose colour
    is its level; text in the accent or the album colour is darkened so it keeps its hue on white. */
-body[data-theme="white"] .w:not(.w-push) .w-title { color: var(--muted); }
-body[data-theme="white"] .w .w-push .w-title { color: var(--c, var(--muted)); } /* a pushed value inside a Smart Stack keeps its level */
+body:is([data-theme="white"], [data-theme="porcelain"], [data-theme="mac"]) .w:not(.w-push) .w-title { color: var(--muted); }
+body:is([data-theme="white"], [data-theme="porcelain"], [data-theme="mac"]) .w .w-push .w-title { color: var(--c, var(--muted)); } /* a pushed value inside a Smart Stack keeps its level */
 /* each color-mix() has a plain colour before it: a WebView without color-mix() (Chromium before 111) keeps that one */
-body[data-theme="white"] :is(.m-app, .wc-main .hr) { color: var(--text); color: color-mix(in srgb, rgb(var(--ambient)) 55%, #000); }
-body[data-theme="white"] .qt-mark { color: color-mix(in srgb, rgb(var(--ambient)) 30%, transparent); }
-body[data-theme="white"] .sq-now.playing .sq-label { color: #15803d; color: color-mix(in srgb, var(--accent, #1db954) 55%, #000); }
-body[data-theme="white"] .hn-r { color: var(--gputemp); }
-body[data-theme="white"] .pb.main { background: var(--text); background: color-mix(in srgb, var(--q) 60%, #000); color: #fff; }
+body:is([data-theme="white"], [data-theme="porcelain"], [data-theme="mac"]) :is(.m-app, .wc-main .hr) { color: var(--text); color: color-mix(in srgb, rgb(var(--ambient)) 55%, #000); }
+body:is([data-theme="white"], [data-theme="porcelain"], [data-theme="mac"]) .qt-mark { color: color-mix(in srgb, rgb(var(--ambient)) 30%, transparent); }
+body:is([data-theme="white"], [data-theme="porcelain"], [data-theme="mac"]) .sq-now.playing .sq-label { color: #15803d; color: color-mix(in srgb, var(--accent, #1db954) 55%, #000); }
+body:is([data-theme="white"], [data-theme="porcelain"], [data-theme="mac"]) .hn-r { color: var(--gputemp); }
+body:is([data-theme="white"], [data-theme="porcelain"], [data-theme="mac"]) .pb.main { background: var(--text); background: color-mix(in srgb, var(--q) 60%, #000); color: #fff; }
 body.e-ink, body.e-ink::before, body.e-ink::after,
 body.e-ink *, body.e-ink *::before, body.e-ink *::after {
   animation: none !important;
@@ -2554,3 +2554,144 @@ body.e-ink :is(.w-onair.on .oa-sign, .dc-mic.on) {
 .flight-board .fb-c.go::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 50%; background: linear-gradient(#2e2e2e, #242424); border-bottom: 1px solid #050505; }
 /* ponytail: the top flap covers the upper half on every other step (flight-board.js toggles .go), not a CSS animation:
    ~300 running animations made an old phone drop half its frames (Redmi Note 9 / 10S) */
+
+/* ---------- dashboard themes: Porcelain, Green CRT, Classic Mac (light, dark, purple) (Settings › Display › Theme) ----------
+   They dress the dashboard pages only. The first page's scenes (LED board, dot wave, digital clock, flight board) keep
+   their own look: every rule below skips a widget or page that holds a .scene-stack, and the stack resets the font. */
+@font-face { font-family: "VT323"; src: url("VT323-Regular.woff2") format("woff2"); font-display: block; } /* OFL, VT323.LICENSE */
+@font-face { font-family: "Jersey 10"; src: url("Jersey10-Regular.woff2") format("woff2"); font-display: block; } /* OFL, Jersey10.LICENSE */
+.scene-stack { font-family: Roboto, "Segoe UI", system-ui, sans-serif; text-shadow: none; letter-spacing: normal; }
+body:is([data-theme="porcelain"], [data-theme="crt"], [data-theme^="mac"])::before { display: none; } /* no album-art glow */
+body:is([data-theme="porcelain"], [data-theme="crt"], [data-theme^="mac"]) .w-stat :is(.t-val, .t-sub) { text-shadow: none; }
+body:is([data-theme="porcelain"], [data-theme="crt"], [data-theme^="mac"]) .w-stat canvas { opacity: 1; }
+/* the pixel fonts draw small for their size, so the cards' text is larger: fully on the clock, media and metric
+   cards, a little on the denser ones, which would overflow (a widget's own text size, set inline, still wins); the
+   clock is sized to its card already */
+body[data-theme="crt"] .w { --widget-font-scale: 1.15; }
+body[data-theme^="mac"] .w { --widget-font-scale: 1.1; }
+body[data-theme="crt"] :is(.w-clock, .w-media, .w-stat) { --widget-font-scale: 1.45; }
+body[data-theme^="mac"] :is(.w-clock, .w-media, .w-stat) { --widget-font-scale: 1.3; }
+body[data-theme="crt"] .clock { --widget-font-scale: 1; }
+body[data-theme^="mac"] .clock { --widget-font-scale: 1.25; } /* Jersey 10 is narrow: the time can grow into the card's width */
+/* the clock sits in a panel like the other cards; the widgets that draw their own cards inside an unframed box (AI quotas,
+   processes, shortcuts) are left unframed */
+body:is([data-theme="porcelain"], [data-theme="crt"], [data-theme^="mac"]) .w-clock:not(:has(.scene-stack)) { background: var(--card); padding-inline: clamp(10px, 4cqw, 26px); }
+
+/* Porcelain: warm off-white, soft gray cards, bold black type, cobalt for the GPU card and the play button */
+body[data-theme="porcelain"] {
+  --bg: #f2efea; --card: #e5e2dd; --card-hi: #d9d5cf; --line: #d2cec8; --text: #111; --muted: #4a4845; --dim: #6b6865;
+  --cobalt: #1238e6; --accent: #1238e6; --ambient: 18, 56, 230;
+  --cpu: #1238e6; --gpu: #1238e6; --ram: #1238e6; --swap: #1238e6; --net: #1238e6; --up: #1238e6;
+}
+body[data-theme="porcelain"] :is(.card:not(.w-quotas, .w-processes, .w-shortcuts), .w-clock:not(:has(.scene-stack))) { border: 0; border-radius: clamp(14px, 9cqmin, 26px); }
+body[data-theme="porcelain"] .clock { font-weight: 800; letter-spacing: -0.045em; }
+body[data-theme="porcelain"] .clock .colon { opacity: 1; }
+body[data-theme="porcelain"] :is(.t-val b, .m-title, .wx-temp) { font-weight: 800; }
+body[data-theme="porcelain"] .t-label { color: var(--text); font-size: clamp(10px, 13cqh, 14px); letter-spacing: .06em; }
+body[data-theme="porcelain"] .w-stat.stat-gpu { background: var(--cobalt); color: #fff; --muted: rgba(255, 255, 255, .78); }
+body[data-theme="porcelain"] .w-stat.stat-gpu .t-label { color: #fff; }
+body[data-theme="porcelain"] .w-stat.stat-gpu canvas { filter: brightness(0) invert(1); } /* the cobalt line, white on the cobalt card */
+body[data-theme="porcelain"] .m-controls .ic:not(.sm) { border-radius: 16px; background: var(--card-hi); }
+body[data-theme="porcelain"] .m-controls .ic.play { background: var(--cobalt); color: #fff; }
+body[data-theme="porcelain"] .bar::before { height: 6px; border-radius: 3px; background: #cfcbc5; }
+body[data-theme="porcelain"] .fill { height: 6px; border-radius: 3px; background: var(--cobalt); }
+body[data-theme="porcelain"] .fill::after { width: 14px; height: 14px; top: -4px; right: -7px; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .3); }
+body[data-theme="porcelain"] .art-wrap { box-shadow: none; }
+body[data-theme="porcelain"] #dots i.on { background: var(--cobalt); }
+
+/* Green CRT: phosphor green pixel type on near-black, thin square frames, scanlines, a retro stripe at the top */
+body[data-theme="crt"] {
+  --bg: #030803; --card: rgba(20, 60, 18, .18); --card-hi: rgba(120, 255, 110, .14); --line: #4fdc45; --text: #8dff7e; --muted: #5fc954; --dim: #3c8a35;
+  --accent: #8dff7e; --ambient: 141, 255, 126;
+  --cpu: #8dff7e; --gpu: #8dff7e; --ram: #8dff7e; --swap: #8dff7e; --net: #8dff7e; --up: #8dff7e;
+  font-family: "VT323", ui-monospace, monospace; text-shadow: 0 0 .3em rgba(120, 255, 100, .45);
+}
+body[data-theme="crt"] :is(.card:not(.w-quotas, .w-processes, .w-shortcuts), .w-clock:not(:has(.scene-stack))) { border: 2px solid var(--line); border-radius: 0; box-shadow: 0 0 10px rgba(80, 220, 70, .22), inset 0 0 14px rgba(80, 220, 70, .07); }
+body[data-theme="crt"] .clock { font-weight: 400; letter-spacing: 0; }
+body[data-theme="crt"] .clock .colon { opacity: 1; }
+body[data-theme="crt"] :is(.date, .status, .m-artist, .times, .t-sub) { color: var(--muted); }
+body[data-theme="crt"] :is(.t-label, .t-val b, .m-title, .wx-temp, .date, .status, .times) { font-weight: 400; letter-spacing: .04em; }
+body[data-theme="crt"] .t-label { color: var(--text); }
+body[data-theme="crt"] .w-stat canvas { left: 10px; right: 10px; bottom: 9px; width: calc(100% - 20px); height: 34%; border: 1px solid rgba(141, 255, 126, .45);
+  background: linear-gradient(rgba(141, 255, 126, .1) 1px, transparent 1px) 0 0 / 10px 10px, linear-gradient(90deg, rgba(141, 255, 126, .1) 1px, transparent 1px) 0 0 / 10px 10px; }
+body[data-theme="crt"] .m-controls .ic:not(.sm) { border-radius: 0; border: 2px solid var(--line); }
+body[data-theme="crt"] .m-controls .ic.play { background: var(--text); color: #031003; box-shadow: 0 0 10px rgba(120, 255, 100, .5); }
+body[data-theme="crt"] .bar::before { height: 12px; border: 2px solid var(--line); border-radius: 0; background: transparent; }
+body[data-theme="crt"] .fill { height: 6px; margin-left: 3px; border-radius: 0; background: var(--text); max-width: calc(100% - 6px); }
+body[data-theme="crt"] .fill::after { display: none; }
+body[data-theme="crt"] .art-wrap { border-radius: 0; border: 2px solid var(--line); box-shadow: none; }
+body[data-theme="crt"] .art-wrap img { filter: grayscale(1) sepia(1) hue-rotate(55deg) saturate(2.6) brightness(.9); } /* the cover in phosphor */
+body[data-theme="crt"] #dots i { border-radius: 0; background: var(--dim); }
+body[data-theme="crt"] #dots i.on { background: var(--text); }
+body[data-theme="crt"] .page:not(:has(.scene-stack)) { padding-top: 24px; }
+body[data-theme="crt"] .page:not(:has(.scene-stack))::before { /* the retro stripe */
+  content: ""; position: absolute; left: var(--pad-l); right: var(--pad-r); top: 7px; height: 11px; pointer-events: none;
+  background: linear-gradient(#e5484d 0 2px, transparent 2px 3px, #f5a524 3px 5px, transparent 5px 6px, #8dff7e 6px 8px, transparent 8px 9px, #22b8cf 9px 11px);
+}
+body[data-theme="crt"] .page:not(:has(.scene-stack))::after { /* scanlines over the whole page */
+  content: ""; position: absolute; inset: 0; z-index: 5; pointer-events: none;
+  background: repeating-linear-gradient(transparent 0 2px, rgba(0, 0, 0, .28) 2px 3px);
+}
+
+/* Classic Mac: bitmap type, square panels with striped title bars and a checkerboard foot, drawn in two colours:
+   --ink and --paper. Three palettes share the rules ([data-theme^="mac"]): black on white (mac, a light theme), white on
+   black (mac-dark) and lavender on dark purple (mac-purple). */
+body[data-theme="mac"] { --ink: #000; --paper: #fff; --page: #fff; --card-hi: #ddd; --dim: #444; --ambient: 0, 0, 0; color-scheme: light; }
+body[data-theme="mac-dark"] { --ink: #f2f2f2; --paper: #000; --page: #000; --card-hi: #2a2a2a; --dim: #a8a8a8; --ambient: 242, 242, 242; color-scheme: dark; }
+body[data-theme="mac-purple"] { --ink: #e4d6ff; --paper: #1e1236; --page: #140b26; --card-hi: #342257; --dim: #a08cc8; --ambient: 228, 214, 255; color-scheme: dark; }
+body[data-theme^="mac"] {
+  --bg: var(--page); --card: var(--paper); --line: var(--ink); --text: var(--ink); --muted: var(--ink);
+  --accent: var(--ink);
+  font-family: "Jersey 10", ui-monospace, monospace;
+}
+/* the metric colours feed canvas charts, which need a literal colour, not var(--ink) */
+body[data-theme="mac"] { --cpu: #000000; --gpu: #000000; --ram: #000000; --swap: #000000; --net: #000000; --up: #000000; }
+body[data-theme="mac-dark"] { --cpu: #f2f2f2; --gpu: #f2f2f2; --ram: #f2f2f2; --swap: #f2f2f2; --net: #f2f2f2; --up: #f2f2f2; }
+body[data-theme="mac-purple"] { --cpu: #e4d6ff; --gpu: #e4d6ff; --ram: #e4d6ff; --swap: #e4d6ff; --net: #e4d6ff; --up: #e4d6ff; }
+body[data-theme^="mac"] :is(.card:not(.w-quotas, .w-processes, .w-shortcuts), .w-clock:not(:has(.scene-stack))) {
+  border: 2px solid var(--ink); border-radius: 0; box-shadow: 2px 2px 0 var(--ink);
+  /* the striped title bar and the line under it; the content starts below it */
+  background: linear-gradient(var(--ink), var(--ink)) 0 15px / 100% 2px no-repeat,
+    repeating-linear-gradient(var(--ink) 0 1px, var(--paper) 1px 3px) 4px 3px / calc(100% - 8px) 10px no-repeat, var(--paper);
+  padding-top: 19px; padding-bottom: 12px;
+}
+body[data-theme^="mac"] :is(.card:not(.w-quotas, .w-processes, .w-shortcuts), .w-clock:not(:has(.scene-stack)))::after { /* the checkerboard foot */
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 8px; border-top: 2px solid var(--ink); pointer-events: none;
+  background: repeating-conic-gradient(var(--ink) 0 25%, var(--paper) 0 50%) 0 0 / 2px 2px;
+}
+body[data-theme^="mac"] .clock { font-weight: 700; letter-spacing: 0; }
+body[data-theme^="mac"] .clock .colon { opacity: 1; }
+body[data-theme^="mac"] :is(.t-val b, .m-title, .wx-temp, .t-label, .date) { font-weight: 700; }
+body[data-theme^="mac"] .t-label { letter-spacing: .04em; }
+body[data-theme^="mac"] .w-stat canvas { bottom: 10px; height: 40%; }
+body[data-theme^="mac"] .m-controls .ic:not(.sm) { border: 2px solid var(--ink); border-radius: 8px; box-shadow: 2px 2px 0 var(--ink); background: var(--paper); color: var(--ink); }
+body[data-theme^="mac"] .m-controls .ic:not(.sm):active { background: var(--ink); color: var(--paper); }
+body[data-theme^="mac"] .ic svg { shape-rendering: crispEdges; }
+body[data-theme^="mac"] .bar::before { height: 12px; border: 2px solid var(--ink); border-radius: 6px; background: var(--paper); }
+body[data-theme^="mac"] .fill { height: 8px; margin-left: 2px; border-radius: 4px 0 0 4px; background: repeating-conic-gradient(var(--ink) 0 25%, var(--paper) 0 50%) 0 0 / 2px 2px; }
+body[data-theme^="mac"] .fill::after { width: 10px; height: 16px; top: -4px; right: -6px; border-radius: 2px; background: var(--paper); border: 2px solid var(--ink); }
+body[data-theme^="mac"] .art-wrap { border-radius: 0; border: 2px solid var(--ink); box-shadow: none; }
+body[data-theme^="mac"] .art-wrap img { filter: grayscale(1) contrast(1.5); }
+body[data-theme="mac-purple"] .art-wrap img { filter: grayscale(1) contrast(1.4) sepia(1) hue-rotate(215deg) saturate(1.6); }
+body[data-theme^="mac"] .dot.on { background: var(--ink); box-shadow: none; }
+body[data-theme^="mac"] .w .q-card { background: var(--paper); border: 2px solid var(--ink); border-radius: 0; }
+/* each dot carries a ring of the other colour, so it shows on the dashboard and on the first page's black scenes */
+body[data-theme^="mac"] #dots i { border-radius: 0; background: var(--paper); box-shadow: 0 0 0 1.5px var(--ink); }
+body[data-theme^="mac"] #dots i.on { background: var(--ink); box-shadow: 0 0 0 1.5px var(--paper); }
+
+/* ring charts (gauges, timers, AI quotas): in a theme's own ink, not the provider's colour; a warning colour (--qc) still
+   shows. --q is set on the widget; setting it on the dial wins for the ring. */
+body[data-theme="porcelain"] :is(.g-dial, .q-dial) { --q: var(--cobalt); }
+body[data-theme="porcelain"] :is(.g-dial, .q-dial) .bg { stroke: #d6d2cc; stroke-width: 9; }
+body[data-theme="porcelain"] :is(.g-dial, .q-dial) .fg { filter: none; }
+body[data-theme="porcelain"] .q-dial .pace { stroke: var(--text); }
+body[data-theme="crt"] :is(.g-dial, .q-dial) { --q: var(--text); }
+body[data-theme="crt"] :is(.g-dial, .q-dial) .bg { stroke: rgba(141, 255, 126, .28); stroke-dasharray: 2 3; } /* a ring of phosphor ticks */
+body[data-theme="crt"] :is(.g-dial, .q-dial) .fg { stroke-linecap: butt; filter: drop-shadow(0 0 4px rgba(120, 255, 100, .6)); }
+body[data-theme="crt"] .q-dial .pace { stroke: var(--text); }
+body[data-theme="crt"] .w .q-card { border-radius: 0; border-color: rgba(141, 255, 126, .45); background: transparent; }
+body[data-theme^="mac"] :is(.g-dial, .q-dial) { --q: var(--ink); }
+body[data-theme^="mac"] :is(.g-dial, .q-dial) .bg { stroke: var(--ink); stroke-width: 9; stroke-dasharray: 1 1.5; } /* a dithered track */
+body[data-theme^="mac"] :is(.g-dial, .q-dial) .fg { stroke-width: 11; stroke-linecap: butt; filter: none; }
+body[data-theme^="mac"] .q-dial .pace-outline { display: block; stroke: var(--paper); stroke-width: 6; }
+body[data-theme^="mac"] .q-dial .pace { stroke: var(--ink); stroke-width: 2.5; }

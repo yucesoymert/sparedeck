@@ -122,7 +122,7 @@ async function sky(name) {
   if (s && (s.busy || Date.now() - s.at < 15 * 60_000)) return;
   skies[name] = { ...s, busy: true, at: s?.at || 0 };
   try {
-    places ??= store.get('led-places', {});
+    places = places ?? store.get('led-places', {});
     let p = places[name];
     if (!p) {
       const g = await (await safeFetch(`https://geocoding-api.open-meteo.com/v1/search?count=1&name=${encodeURIComponent(name)}&language=${encodeURIComponent(LOCALE.slice(0, 2))}`)).json();

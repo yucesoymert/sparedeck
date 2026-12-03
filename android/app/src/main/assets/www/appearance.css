@@ -62,7 +62,7 @@ body:not(.has-wallpaper) .page.has-glass::before {
     radial-gradient(45% 55% at 20% 90%, rgba(244, 114, 182, .35), transparent 70%),
     #070a14;
 }
-body[data-theme="white"]:not(.has-wallpaper) .page.has-glass::before {
+body:is([data-theme="white"], [data-theme="porcelain"], [data-theme="mac"]):not(.has-wallpaper) .page.has-glass::before {
   background:
     radial-gradient(50% 65% at 12% 18%, #dceef9, transparent 70%),
     radial-gradient(50% 65% at 88% 22%, #eee4fc, transparent 70%),

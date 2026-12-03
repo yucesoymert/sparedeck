@@ -6,7 +6,7 @@ import { h, hour12, pad } from '../main.js';
 
 const DRUM = ' ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789:-.'; // the order a flap turns through
 const COLS = [['GATE', 3], ['FLIGHT', 6], ['DESTINATION', 12], ['TIME', 5], ['REMARKS', 9]];
-const ROWS = 9, STEP = 60, ROLL = 12_000; // ms per flap, ms between departures
+const ROWS = 9, STEP = 60, ROLL = 12_000, CASCADE = 6; // ms per flap, ms between departures, flap steps one row waits for the row above
 const CITIES = ['PARIS', 'LONDON', 'BERLIN', 'ROMA', 'MADRID', 'AMSTERDAM', 'VIENNA', 'ATHENS', 'DUBAI', 'TOKYO',
   'NEW YORK', 'BAKU', 'TBILISI', 'ANTALYA', 'IZMIR', 'TRABZON', 'OSLO', 'LISBON', 'PRAGUE', 'DOHA', 'CAIRO', 'ZURICH',
   'MILANO', 'BARCELONA', 'HELSINKI', 'BUDAPEST', 'SEOUL', 'SINGAPORE', 'REYKJAVIK', 'MARRAKECH'];
@@ -27,7 +27,7 @@ export function flightBoard(el) {
     flaps.push(f);
     return f;
   });
-  const set = (list, text) => list.forEach((f, i) => { f.to = text[i] || ' '; f.wait = rnd(8); }); // wait: a ragged start, like a real board
+  const set = (list, text, after = 0) => list.forEach((f, i) => { f.to = text[i] || ' '; f.wait = after + rnd(4); }); // wait: a ragged start, like a real board
   const clock = cells(5);
   const rows = Array.from({ length: ROWS }, () => COLS.map(([, n]) => cells(n)));
   const head = COLS.map(([name, n]) => { const s = h('span', null, name); s.style.setProperty('--n', n); return s; });
@@ -56,7 +56,7 @@ export function flightBoard(el) {
   };
   const start = () => { if (!anim) anim = setInterval(turn, STEP); };
   const render = () => {
-    flights.forEach((fl, r) => rows[r].forEach((g, c) => set(g, fl[c])));
+    flights.forEach((fl, r) => rows[r].forEach((g, c) => set(g, fl[c], r * CASCADE))); // row by row, top down
     board.setAttribute('aria-label', 'Departures: ' + flights.map((fl) => fl.slice(1).join(' ')).join(', '));
     start();
   };

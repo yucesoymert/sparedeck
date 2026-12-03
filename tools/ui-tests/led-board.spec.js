@@ -152,7 +152,7 @@ test('a third swipe up shows the flight board, and its flaps settle on the fligh
   await expect(rows).toHaveCount(9);
   await expect(page.locator('.flight-board .fb-c.go').first()).toBeVisible(); // still turning
   // settled: every row reads gate, flight, city, time, remark, and the clock the time
-  await expect.poll(() => rows.evaluateAll((rs) => rs.map((r) => r.textContent)), { timeout: 8000 })
+  await expect.poll(() => rows.evaluateAll((rs) => rs.map((r) => r.textContent)), { timeout: 12000 })
     .toEqual(Array(9).fill(expect.stringMatching(/^[A-F]\d[\d ][A-Z]{2}\d{3,4} *[A-Z ]{12}\d\d:\d\d[A-Z ]{9}$/)));
   await expect(page.locator('.flight-board .fb-c.go')).toHaveCount(0);
   await expect(page.locator('.flight-board .fb-top .fb-grp')).toHaveText(/^\d\d:\d\d$/);

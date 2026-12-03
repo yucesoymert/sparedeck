@@ -4,6 +4,7 @@
 import { D, LOCALE, cfg, h, haptic, hour12, pad, safeFetch, store, wxDeg } from '../main.js';
 import { dotWave } from './dot-wave.js';
 import { digitalClock } from './digital-clock.js';
+import { flightBoard } from './flight-board.js';
 import { W } from '../registry.js';
 
 // ponytail: one fixed layout for an 88 × 37 grid, sized for a landscape phone; on other shapes the spare room around
@@ -214,7 +215,7 @@ function ledBoard(el, o) {
 
 // The screens of the first page, in order; a swipe up shows the next (after the last, the first again), down the one before.
 // Add a screen here: a function (element, options) -> { show(on), update?(), destroy?() }.
-const SCENES = { board: ledBoard, wave: dotWave, digital: digitalClock };
+const SCENES = { board: ledBoard, wave: dotWave, digital: digitalClock, flights: flightBoard };
 let sceneAt = 0; // kept across layout rebuilds, so a settings save doesn't jump back to the first screen
 
 const clock = W.clock.create;

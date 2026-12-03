@@ -127,3 +127,33 @@ test('a swipe up shows the dot wave, and it draws', async ({ page }) => {
   await expect(page.locator('.digital-clock .dc-links > span').nth(1)).toHaveClass('on');
   await expect(page.locator('.digital-clock .dc-links > span.on .ico').last()).toHaveCSS('color', 'rgb(34, 197, 94)');
 });
+
+// The flight board: flaps turn through the drum one letter at a time and settle on the flight; the clock flaps too.
+test('a third swipe up shows the flight board, and its flaps settle on the flights', async ({ page }) => {
+  await page.addInitScript(() => {
+    const config = JSON.stringify({
+      display: { language: 'en' }, night: { enabled: false }, rules: [], shortcuts: [],
+      pages: [{ id: 'calm', title: 'Calm', widgets: [{ id: 'b', type: 'clock', x: 0, y: 0, w: 12, h: 6, options: { led: true } }] }],
+    });
+    localStorage.setItem('cfg', config);
+    localStorage.setItem('pb-demo-config', config);
+  });
+  await page.goto('/panel/');
+  for (let i = 0; i < 3; i++) { await page.mouse.move(400, 260); await page.mouse.down(); await page.mouse.move(400, 120, { steps: 6 }); await page.mouse.up(); }
+  await expect(page.locator('.scene-track')).toHaveAttribute('style', /translateY\(-300%\)/);
+  const r = await page.evaluate(async () => {
+    const { _test: { next, flight } } = await import('/panel/widgets/flight-board.js');
+    return { steps: [next(' ', 'C'), next('A', 'C'), next('.', '1'), next('Ş', 'A'), next('B', 'B')], f: flight(23 * 60 + 55) };
+  });
+  expect(r.steps).toEqual(['A', 'B', ' ', 'A', 'B']); // one step forward, wrapping; a letter off the drum jumps
+  expect(r.f[3]).toBe('23:55');
+  expect(r.f.map((s, i) => s.length <= [3, 6, 12, 5, 9][i])).toEqual([true, true, true, true, true]); // fits its column
+  const rows = page.locator('.flight-board .fb-row:not(.fb-head)');
+  await expect(rows).toHaveCount(9);
+  await expect(page.locator('.flight-board .fb-c.go').first()).toBeVisible(); // still turning
+  // settled: every row reads gate, flight, city, time, remark, and the clock the time
+  await expect.poll(() => rows.evaluateAll((rs) => rs.map((r) => r.textContent)), { timeout: 8000 })
+    .toEqual(Array(9).fill(expect.stringMatching(/^[A-F]\d[\d ][A-Z]{2}\d{3,4} *[A-Z ]{12}\d\d:\d\d[A-Z ]{9}$/)));
+  await expect(page.locator('.flight-board .fb-c.go')).toHaveCount(0);
+  await expect(page.locator('.flight-board .fb-top .fb-grp')).toHaveText(/^\d\d:\d\d$/);
+});

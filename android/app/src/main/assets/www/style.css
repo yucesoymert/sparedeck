@@ -2537,3 +2537,19 @@ body.e-ink :is(.w-onair.on .oa-sign, .dc-mic.on) {
 .digital-clock .dc-links .ico { width: 1.5em; height: 1.5em; }
 .digital-clock .dc-links .on .ico { color: #22c55e; }
 .digital-clock .dc-links .off .ico { color: #ef4444; }
+/* the flight board scene of the LED board page (widgets/flight-board.js): amber split flaps on black */
+.flight-board { height: 100%; background: radial-gradient(ellipse at 50% 40%, #121212, #030303 75%); display: flex; align-items: center; justify-content: center;
+  font-family: "Roboto Condensed", "Arial Narrow", sans-serif-condensed, sans-serif; font-weight: 700; font-size: min(3vw, 5.4vh); font-size: min(3cqw, 5.8cqh); /* vw/vh: engines without container units */
+  --cw: .72em; --g: .08em; --amber: #ffb43a; }
+.flight-board .fb-in { display: flex; flex-direction: column; gap: .22em; }
+.flight-board .fb-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: .3em; }
+.flight-board .fb-top b { color: var(--amber); font-size: 1.35em; letter-spacing: .3em; text-shadow: 0 0 .3em rgba(255, 160, 40, .45); }
+.flight-board .fb-row { display: flex; gap: .55em; }
+.flight-board .fb-head span { flex: none; font-size: .42em; letter-spacing: .12em; color: #c9a466; white-space: nowrap; overflow: hidden;
+  width: calc(var(--n) * (var(--cw) + var(--g)) / .42 - var(--g) / .42); } /* as wide as its column of flaps: --cw and --g are in the label's own (.42×) em */
+.flight-board .fb-grp { display: flex; gap: var(--g); }
+.flight-board .fb-c { position: relative; width: var(--cw); height: 1.12em; line-height: 1.12em; text-align: center; border-radius: .07em; overflow: hidden;
+  background: linear-gradient(#262626 50%, #1d1d1d 50%); color: var(--amber); text-shadow: 0 0 .25em rgba(255, 160, 40, .5); box-shadow: inset 0 0 0 1px #0c0c0c; }
+.flight-board .fb-c::after { content: ""; position: absolute; left: 0; right: 0; top: calc(50% - .5px); height: 1px; background: #050505; } /* the split between the two flaps */
+.flight-board .fb-c.go::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 50%; background: linear-gradient(#303030, #222); transform-origin: bottom; animation: fb-flap 60ms linear infinite; } /* the top flap falling while it turns */
+@keyframes fb-flap { to { transform: scaleY(0); } }

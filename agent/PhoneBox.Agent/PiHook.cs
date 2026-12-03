@@ -3,16 +3,16 @@ using System.Text.Json;
 namespace PhoneBox.Agent;
 
 /// <summary>
-/// Pi and Gentle Shell approvals: PhoneBox writes a small Pi extension into the agent's extensions folder, and that
-/// extension asks the phone before a dangerous tool call runs. Deny blocks the call. Nothing else does: with PhoneBox
+/// Pi and Gentle Shell approvals: SpareDeck writes a small Pi extension into the agent's extensions folder, and that
+/// extension asks the phone before a dangerous tool call runs. Deny blocks the call. Nothing else does: with SpareDeck
 /// closed, no phone, or no answer in time, the call goes ahead exactly as it would without the extension, so an
-/// unreachable phone can never wedge the agent. This is an addon for an agent PhoneBox already reads sessions from,
+/// unreachable phone can never wedge the agent. This is an addon for an agent SpareDeck already reads sessions from,
 /// not another session source.
 /// </summary>
 public static class PiHook
 {
     public const string Endpoint = "/api/hooks/pi/permission";
-    /// <summary>The file PhoneBox writes into each agent's extensions folder; it is the hook.</summary>
+    /// <summary>The file SpareDeck writes into each agent's extensions folder; it is the hook.</summary>
     public const string FileName = "phonebox-approvals.ts";
     /// <summary>Only a file carrying this line is replaced or removed: a file the user wrote is theirs.</summary>
     internal const string Marker = "// phonebox:pi-approvals";
@@ -103,9 +103,9 @@ public static class PiHook
                 return null;
             }
             if (File.Exists(path) && !Installed(path))
-                return $"{path} is not PhoneBox's extension; move it away to install the hook";
+                return $"{path} is not SpareDeck's extension; move it away to install the hook";
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-            // owner-only like the rest of what PhoneBox writes: the file is run as code by the agent. Written next to it
+            // owner-only like the rest of what SpareDeck writes: the file is run as code by the agent. Written next to it
             // first (a dot name that doesn't end in .ts, so the agent never loads it) and then moved over it: a write that
             // fails halfway leaves the installed extension as it was, not an empty file the next Install calls foreign.
             var temp = Path.Combine(Path.GetDirectoryName(path)!, "." + Path.GetFileName(path) + ".tmp");
@@ -126,10 +126,10 @@ public static class PiHook
     /// </summary>
     internal static string ExtensionText(int port, int timeoutSec, string source) => $$"""
 {{Marker}}
-// PhoneBox: ask on the phone before {{source}} runs a tool that changes something on this computer.
-// Installed from PhoneBox's settings page; "Remove hook" there deletes this file.
+// SpareDeck: ask on the phone before {{source}} runs a tool that changes something on this computer.
+// Installed from SpareDeck's settings page; "Remove hook" there deletes this file.
 //
-// Fail-open: PhoneBox closed, no phone, or no answer in time, and the tool call goes ahead as usual.
+// Fail-open: SpareDeck closed, no phone, or no answer in time, and the tool call goes ahead as usual.
 const PHONEBOX_ENDPOINT = "http://127.0.0.1:{{port}}{{Endpoint}}";
 const PHONEBOX_SOURCE = "{{source}}";
 const PHONEBOX_TIMEOUT_MS = {{Math.Clamp(timeoutSec, 10, 3600) + 5}} * 1000;
@@ -182,12 +182,12 @@ export default function (pi: any) {
         tool_name: tool,
         tool_input: event.input,
       }), aborted);
-      // PhoneBox answers Pi in Pi's own shape: only a Deny comes back as { block: true }
+      // SpareDeck answers Pi in Pi's own shape: only a Deny comes back as { block: true }
       answer = body?.block === true ? body : undefined;
     } catch {
       return; // no answer of any kind: the call goes on
     }
-    if (answer) return { block: true, reason: answer.reason ?? "Denied from the PhoneBox panel." };
+    if (answer) return { block: true, reason: answer.reason ?? "Denied from the SpareDeck panel." };
   });
 }
 """;
@@ -208,7 +208,7 @@ export default function (pi: any) {
             sessionPrefix: null, allowQuestions: false, c.Claude.TimeoutSec);
         // allow, and every "no answer" case, leave the call as it was: this hook can stop a tool, never run one
         return decision == "deny"
-            ? new { block = true, reason = "Denied from the PhoneBox panel." }
+            ? new { block = true, reason = "Denied from the SpareDeck panel." }
             : null;
     }
 

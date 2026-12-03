@@ -363,12 +363,12 @@ public sealed class DisplayConfig
 
     /// <summary>Over USB, turn off Android's screen saver (it starts on the dock / charger) and keep the phone awake while it is plugged in.</summary>
     public bool KeepAwake { get; set; } = true;
-    /// <summary>Over USB, wake the phone and open PhoneBox when it is plugged in (or adb reconnects). Off: the panel opens only
+    /// <summary>Over USB, wake the phone and open SpareDeck when it is plugged in (or adb reconnects). Off: the panel opens only
     /// when you start it on the phone, from the tray or the settings page.</summary>
     public bool OpenOnConnect { get; set; } = true;
-    /// <summary>On macOS, sleep the connected phone when the computer locks; wake it and open PhoneBox after unlock.</summary>
+    /// <summary>On macOS, sleep the connected phone when the computer locks; wake it and open SpareDeck after unlock.</summary>
     public bool FollowComputerLock { get; set; }
-    /// <summary>When the agent opens PhoneBox on a phone just plugged in over USB (with <see cref="OpenOnConnect"/> on),
+    /// <summary>When the agent opens SpareDeck on a phone just plugged in over USB (with <see cref="OpenOnConnect"/> on),
     /// step over a swipe-only lock screen. A PIN, pattern or password is never passed. Off: the phone shows its lock
     /// screen. (Follow the computer lock has its own unlock and does not use this.)</summary>
     public bool WakeOnUnlock { get; set; }
@@ -409,7 +409,7 @@ public sealed class UpdateConfig
 {
     /// <summary>Install new GitHub releases automatically (phone app over USB, agent in place).</summary>
     public bool Auto { get; set; } = true;
-    public string Repo { get; set; } = "ersinkoc/phonebox";
+    public string Repo { get; set; } = "yucesoymert/sparedeck";
 }
 
 public sealed class ClaudeConfig
@@ -789,7 +789,7 @@ public sealed class DiscordConfig
     public bool AllowControl { get; set; }
     /// <summary>
     /// Screen share from the phone (off by default). Asks Discord for rpc.screenshare.read / .write, so Discord asks to
-    /// approve PhoneBox again; lists the apps with a window (names only) while the share view is open on the phone.
+    /// approve SpareDeck again; lists the apps with a window (names only) while the share view is open on the phone.
     /// </summary>
     public bool ScreenShare { get; set; }
     /// <summary>
@@ -1174,7 +1174,9 @@ public sealed partial class ConfigStore(string path)
         c.LlamaSwap.RefreshSeconds = Math.Clamp(c.LlamaSwap.RefreshSeconds, 10, 3600);
         c.OpenCode.TimeoutSec = Math.Clamp(c.OpenCode.TimeoutSec, 10, 3600);
         c.OpenCode.AlwaysCountdownSec = Math.Clamp(c.OpenCode.AlwaysCountdownSec, 0, 60);
-        if (string.IsNullOrWhiteSpace(c.Updates.Repo)) c.Updates.Repo = "ersinkoc/phonebox";
+        // a PhoneBox config brought over keeps PhoneBox's repository, whose builds would replace this agent with PhoneBox
+        if (string.IsNullOrWhiteSpace(c.Updates.Repo) || c.Updates.Repo.Trim().Equals("ersinkoc/phonebox", StringComparison.OrdinalIgnoreCase))
+            c.Updates.Repo = "yucesoymert/sparedeck";
         c.Lan.Port = Math.Clamp(c.Lan.Port, 1024, 65535);
         if (string.IsNullOrWhiteSpace(c.Lan.Token)) c.Lan.Token = NewToken();
         if (string.IsNullOrWhiteSpace(c.Lan.WebhookToken)) c.Lan.WebhookToken = NewToken();

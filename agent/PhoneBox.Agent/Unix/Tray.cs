@@ -10,9 +10,9 @@ public sealed class Tray(ILogger<Tray> log, AgentEndpoint endpoint) : IHostedSer
 {
     public Task StartAsync(CancellationToken ct)
     {
-        // inside PhoneBox.app the menu bar icon opens them (MacMenuBar); elsewhere there is nothing on screen to click
+        // inside SpareDeck.app the menu bar icon opens them (MacMenuBar); elsewhere there is nothing on screen to click
         if (UpdateService.RunningInBundle) log.LogInformation("settings: {Url}  (also from the phone icon in the menu bar)", endpoint.SettingsUrl);
-        else log.LogInformation("settings: {Url}  (no tray icon on this system; run PhoneBoxAgent again to open the settings)", endpoint.SettingsUrl);
+        else log.LogInformation("settings: {Url}  (no tray icon on this system; run SpareDeckAgent again to open the settings)", endpoint.SettingsUrl);
         return Task.CompletedTask;
     }
 
@@ -21,18 +21,18 @@ public sealed class Tray(ILogger<Tray> log, AgentEndpoint endpoint) : IHostedSer
     /// <summary>Says why the agent stops before it starts (#710): on stderr, and as a notification where there is a desktop.</summary>
     public static void ShowPortProblem(ConfigStore config, int port, string? program, bool reserved)
     {
-        var text = reserved ? $"PhoneBox can't start: port {port} is reserved by the system."
-            : $"PhoneBox can't start: port {port} is used by {program ?? "another program"}. Close that program and start PhoneBox again.";
+        var text = reserved ? $"SpareDeck can't start: port {port} is reserved by the system."
+            : $"SpareDeck can't start: port {port} is used by {program ?? "another program"}. Close that program and start SpareDeck again.";
         Console.Error.WriteLine(text);
         // false when there is no osascript or notify-send, or no desktop session to show it in
         _ = (OperatingSystem.IsMacOS()
-            ? new OsaScriptNotifier().PostAsync("PhoneBox", "", text, null, null, CancellationToken.None)
-            : OsaScriptNotifier.Run("notify-send", ["PhoneBox", text], 5000, CancellationToken.None)).GetAwaiter().GetResult();
+            ? new OsaScriptNotifier().PostAsync("SpareDeck", "", text, null, null, CancellationToken.None)
+            : OsaScriptNotifier.Run("notify-send", ["SpareDeck", text], 5000, CancellationToken.None)).GetAwaiter().GetResult();
     }
 }
 
 /// <summary>
-/// Runs the web host with the macOS menu bar icon when PhoneBox.app is wanted to have one (see <see cref="MacMenuBar"/>).
+/// Runs the web host with the macOS menu bar icon when SpareDeck.app is wanted to have one (see <see cref="MacMenuBar"/>).
 /// Windows has its own tray (Tray.cs) and a stub of this class, so Program stays the same on every system.
 /// </summary>
 public static class MenuBarHost

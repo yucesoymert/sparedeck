@@ -3,13 +3,13 @@ import WebKit
 import PhoneBoxKit
 
 /// Serves the bundled panel (the www folder copied from the Android app at build time) under
-/// `phonebox://localhost/www/…`, and forwards the panel's `/agent/*` images through the native client.
+/// `sparedeck://localhost/www/…`, and forwards the panel's `/agent/*` images through the native client.
 ///
 /// The panel's own `fetch()` calls are proxied by PanelProxyHandler; `fetch` to a custom scheme is refused by
 /// WebKit, so the shim replaces it. Images cannot carry the panel header, so GETs for the read-only image
 /// endpoints are allowed without it — exactly the exception the Android shell makes.
 final class PanelSchemeHandler: NSObject, WKURLSchemeHandler {
-    static let scheme = "phonebox"
+    static let scheme = "sparedeck"
     static let host = "localhost"
 
     private let client: AgentClient

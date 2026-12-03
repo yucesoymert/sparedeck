@@ -16,12 +16,12 @@ class SetupPhoneTests(unittest.TestCase):
     def install(self, mode, root, expected_code=0, options=()):
         bin_dir = root / 'bin'
         bin_dir.mkdir()
-        agent = root / 'PhoneBox/app'
-        archive = root / 'PhoneBoxAgent-0.0.1-linux-x64.zip'
-        apk = root / 'PhoneBox-0.0.1.apk'
+        agent = root / 'SpareDeck/app'
+        archive = root / 'SpareDeckAgent-0.0.1-linux-x64.zip'
+        apk = root / 'SpareDeck-0.0.1.apk'
         apk.write_bytes(b'fixture APK')
         with ZipFile(archive, 'w') as bundle:
-            bundle.writestr('PhoneBoxAgent', '''#!/bin/sh
+            bundle.writestr('SpareDeckAgent', '''#!/bin/sh
 if [ "$2" = --write-ignored-usb ]; then
     case "$PHONEBOX_TEST_MODE" in
       unreadable) exit 1 ;;
@@ -84,7 +84,7 @@ esac''')
             env=env, capture_output=True, text=True, timeout=20,
         )
         self.assertEqual(result.returncode, expected_code, result.stdout + result.stderr)
-        self.assertEqual((agent / 'PhoneBoxAgent').exists(), expected_code == 0)
+        self.assertEqual((agent / 'SpareDeckAgent').exists(), expected_code == 0)
         self.assertEqual((root / 'agent-started').exists(), expected_code == 0,
                          result.stdout + result.stderr)
         return result
@@ -95,7 +95,7 @@ esac''')
                 root = Path(directory)
                 result = self.install(mode, root)
                 self.assertIn('Phone app skipped', result.stdout)
-                self.assertIn('PhoneBox is running', result.stdout)
+                self.assertIn('SpareDeck is running', result.stdout)
                 self.assertFalse((root / 'phone-installed').exists())
 
     def test_unverified_agent_still_blocks_installation(self):
@@ -135,7 +135,7 @@ esac''')
                        r'{"ignoredDevice\u0053erials":["fixture-phone"]}', '{'):
             with self.subTest(policy=policy), tempfile.TemporaryDirectory() as directory:
                 root = Path(directory)
-                config = root / '.config/PhoneBox/config.json'
+                config = root / '.config/SpareDeck/config.json'
                 config.parent.mkdir(parents=True)
                 config.write_text(policy, encoding='utf-8')
                 result = self.install('valid', root)

@@ -1,7 +1,7 @@
 name: PhoneBox
 
 options:
-  bundleIdPrefix: net.oxog.phonebox
+  bundleIdPrefix: io.github.yucesoymert.sparedeck
   deploymentTarget:
     iOS: "15.0"
   createIntermediateGroups: true
@@ -27,7 +27,7 @@ targets:
     info:
       path: Support/Info.plist
       properties:
-        CFBundleDisplayName: PhoneBox
+        CFBundleDisplayName: SpareDeck
         CFBundleShortVersionString: "0.1.0"
         CFBundleVersion: "1"
         LSRequiresIPhoneOS: true
@@ -44,12 +44,12 @@ targets:
           - UIInterfaceOrientationPortraitUpsideDown
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
-        NSCameraUsageDescription: PhoneBox scans the pairing QR code that your desktop agent shows.
-        NSLocalNetworkUsageDescription: PhoneBox connects to your paired computer on the local network or Tailscale.
+        NSCameraUsageDescription: SpareDeck scans the pairing QR code that your desktop agent shows.
+        NSLocalNetworkUsageDescription: SpareDeck connects to your paired computer on the local network or Tailscale.
         ITSAppUsesNonExemptEncryption: false
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: net.oxog.phonebox.ios
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.yucesoymert.sparedeck.ios
         PRODUCT_NAME: PhoneBox
         MARKETING_VERSION: "0.1.0"
         CURRENT_PROJECT_VERSION: "1"
@@ -60,14 +60,14 @@ targets:
         # The panel is copied from the Android app's assets, outside this project directory.
         ENABLE_USER_SCRIPT_SANDBOXING: NO
     postBuildScripts:
-      - name: Copy the PhoneBox web panel
+      - name: Copy the SpareDeck web panel
         basedOnDependencyAnalysis: false
         script: |
           set -eu
           panel_src="${SRCROOT}/../../android/app/src/main/assets/www"
           resources_dir="${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}"
           if [ ! -f "${panel_src}/index.html" ]; then
-            echo "error: the PhoneBox panel is missing at ${panel_src}" >&2
+            echo "error: the SpareDeck panel is missing at ${panel_src}" >&2
             exit 1
           fi
           mkdir -p "${resources_dir}/www"

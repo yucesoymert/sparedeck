@@ -4,10 +4,10 @@ import Foundation
 /// (android/app/src/main/java/net/oxog/phonebox/deskpanel/AgentLink.kt, `PairLink`).
 ///
 /// Accepted forms:
-/// - `https://ersinkoc.github.io/phonebox/pair/#v=1&pc=…&fp=…&port=…&h=…&c=…`
+/// - `https://yucesoymert.github.io/sparedeck/pair/#v=1&pc=…&fp=…&port=…&h=…&c=…`
 ///   (the QR code itself; the data is in the fragment so it never reaches a web server)
-/// - `phonebox://pair?v=1&pc=…&fp=…&port=…&h=…&c=…`
-///   (the "Open in PhoneBox" button on that page)
+/// - `sparedeck://pair?v=1&pc=…&fp=…&port=…&h=…&c=…`
+///   (the "Open in SpareDeck" button on that page)
 ///
 /// The fingerprint is the SHA-256 of the agent's self-signed TLS certificate (lower-case hex). The code is the
 /// one-time pairing code that `POST /api/pair/claim` trades for the agent's Wi-Fi token.
@@ -42,10 +42,10 @@ public struct PairLink: Equatable, Identifiable, Sendable {
         let host = (components.host ?? "").lowercased()
 
         let raw: String
-        if scheme == "https" && host == "ersinkoc.github.io" && components.path.hasPrefix("/phonebox/pair") {
+        if scheme == "https" && host == "yucesoymert.github.io" && components.path.hasPrefix("/sparedeck/pair") {
             guard let fragment = components.percentEncodedFragment else { return nil }
             raw = fragment
-        } else if scheme == "phonebox" && host == "pair" {
+        } else if scheme == "sparedeck" && host == "pair" {
             guard let query = components.percentEncodedQuery else { return nil }
             raw = query
         } else {
@@ -75,7 +75,7 @@ public struct PairLink: Equatable, Identifiable, Sendable {
     }
 
     /// The real addresses the agent offers: private network (10/8, 172.16/12, 192.168/16) and Tailscale
-    /// (100.64/10) IPv4. Anything else is not a PhoneBox pairing host.
+    /// (100.64/10) IPv4. Anything else is not a SpareDeck pairing host.
     public static func isLocalAddress(_ host: String) -> Bool {
         let parts = host.split(separator: ".", omittingEmptySubsequences: false)
         guard parts.count == 4 else { return false }

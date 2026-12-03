@@ -59,7 +59,7 @@ import java.util.Locale
 
 /**
  * Full-screen desk panel. The UI is plain HTML/JS bundled in assets/www.
- * The UI calls "/agent/..." URLs; they are intercepted here and forwarded to the PhoneBox agent on the PC,
+ * The UI calls "/agent/..." URLs; they are intercepted here and forwarded to the SpareDeck agent on the PC,
  * over USB (adb reverse) or, once paired, over Wi-Fi / Tailscale (see AgentLink). The WebView itself therefore
  * never makes local-network requests for the panel (no CORS, mixed-content or local-network-access issues); only a web
  * page that a Custom HTML widget shows by address loads from the network, in its own frame and origin.
@@ -165,7 +165,7 @@ class MainActivity : Activity(), SensorEventListener {
         standbyMode = m
         standbyGraceMs = g * 1000L
         standbyFromAgent = true
-        Log.i("PhoneBox", "power standby: mode=$standbyMode grace=${g}s")
+        Log.i("SpareDeck", "power standby: mode=$standbyMode grace=${g}s")
         // Both callers are background threads - the settings-read executor at cold start and the JS bridge
         // when the panel pushes display settings - and everything from here on touches the window, so hop
         // to the main looper before anything View-related (measured: CalledFromWrongThreadException).
@@ -219,7 +219,7 @@ class MainActivity : Activity(), SensorEventListener {
                 val now = standbyPluggedFrom(intent)
                 if (now == standbyPlugged) return
                 standbyPlugged = now
-                Log.i("PhoneBox", "power standby: USB charge -> $now")
+                Log.i("SpareDeck", "power standby: USB charge -> $now")
                 standbyHandler.removeCallbacks(standbyTick)
                 standbyHandler.post(standbyTick)     // an edge is worth an immediate look, either way round
             }
@@ -230,7 +230,7 @@ class MainActivity : Activity(), SensorEventListener {
                     intent?.getBooleanExtra("connected", false) == true
                 if (up == standbyUsbLink) return
                 standbyUsbLink = up
-                Log.i("PhoneBox", "power standby: USB data link -> $up")
+                Log.i("SpareDeck", "power standby: USB data link -> $up")
                 standbyHandler.removeCallbacks(standbyTick)
                 standbyHandler.post(standbyTick)
             }
@@ -312,7 +312,7 @@ class MainActivity : Activity(), SensorEventListener {
             standbyLostSince = 0L
             if (!standbyHostAlive) {
                 standbyHostAlive = true
-                Log.i("PhoneBox", "power standby: the computer is back -> holding the screen")
+                Log.i("SpareDeck", "power standby: the computer is back -> holding the screen")
                 standbyApplyKeepAwake()
                 standbyWakePanel()
             }
@@ -324,7 +324,7 @@ class MainActivity : Activity(), SensorEventListener {
         }
         if (standbyHostAlive && SystemClock.elapsedRealtime() - standbyLostSince >= standbyGraceMs) {
             standbyHostAlive = false
-            Log.i("PhoneBox", "power standby: $standbyMode says the computer is gone -> releasing the screen")
+            Log.i("SpareDeck", "power standby: $standbyMode says the computer is gone -> releasing the screen")
             standbyApplyKeepAwake()   // releases the hold; the system timeout then sleeps the display
         }
     }
@@ -413,7 +413,7 @@ class MainActivity : Activity(), SensorEventListener {
         try {
             (getSystemService(KEYGUARD_SERVICE) as? KeyguardManager)?.requestDismissKeyguard(this, null)
         } catch (e: Exception) {
-            Log.w("PhoneBox", "keyguard dismiss failed: " + e)
+            Log.w("SpareDeck", "keyguard dismiss failed: " + e)
         }
     }
 
@@ -448,7 +448,7 @@ class MainActivity : Activity(), SensorEventListener {
         web = try { WebView(this) } catch (e: Exception) {
             // Some Android 5.1 vendor systems cannot start any WebView update ("Invalid reflection", #385): say so
             // instead of crashing at every launch.
-            Log.e("PhoneBox", "WebView failed to start", e)
+            Log.e("SpareDeck", "WebView failed to start", e)
             setContentView(TextView(this).apply {
                 text = getString(R.string.webview_failed)
                 setTextColor(0xFFFFFFFF.toInt())
@@ -774,7 +774,7 @@ class MainActivity : Activity(), SensorEventListener {
         try {
             val counts = FdCensus.take()
             panelPreferences.edit().putString(FD_CENSUS_KEY, "${System.currentTimeMillis()} ${FdCensus.summary(counts)}").apply()
-            fdWatch.check(counts)?.let { Log.w("PhoneBox", "open file descriptors: $it") }
+            fdWatch.check(counts)?.let { Log.w("SpareDeck", "open file descriptors: $it") }
         } catch (_: Throwable) {}
     }
 
@@ -785,12 +785,12 @@ class MainActivity : Activity(), SensorEventListener {
             if (Build.VERSION.SDK_INT >= 30) {
                 val am = getSystemService(ActivityManager::class.java)
                 am?.getHistoricalProcessExitReasons(packageName, 0, 1)?.firstOrNull()?.let {
-                    Log.i("PhoneBox", "previous run ended: reason ${it.reason}, ${it.description ?: "no description"}")
+                    Log.i("SpareDeck", "previous run ended: reason ${it.reason}, ${it.description ?: "no description"}")
                 }
             }
             val saved = panelPreferences.getString(FD_CENSUS_KEY, null) ?: return
             val at = saved.substringBefore(' ').toLongOrNull()
-            Log.i("PhoneBox", "last descriptor count${at?.let { " (" + java.util.Date(it) + ")" } ?: ""}: ${saved.substringAfter(' ')}")
+            Log.i("SpareDeck", "last descriptor count${at?.let { " (" + java.util.Date(it) + ")" } ?: ""}: ${saved.substringAfter(' ')}")
         } catch (_: Throwable) {}
     }
 

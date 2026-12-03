@@ -40,7 +40,7 @@ public sealed class KWinFrontWindowTests
 
         public void Report(string cls)
         {
-            Line!("method call time=1795914144.936662 sender=:1.25 -> destination=net.oxog.PhoneBox.Front serial=5989 path=/Front; interface=net.oxog.PhoneBox.Front; member=Active");
+            Line!("method call time=1795914144.936662 sender=:1.25 -> destination=io.github.yucesoymert.SpareDeck.Front serial=5989 path=/Front; interface=io.github.yucesoymert.SpareDeck.Front; member=Active");
             Line!($"   string \"{cls}\"");
         }
     }
@@ -182,10 +182,10 @@ public sealed class KWinFrontWindowTests
         var old = f.Line!;
         f.Clock = KWinFrontWindow.IdleMs;
         kwin.Idle();
-        old("method call time=1 sender=:1.25 -> destination=net.oxog.PhoneBox.Front serial=9 path=/Front; interface=net.oxog.PhoneBox.Front; member=Active");
+        old("method call time=1 sender=:1.25 -> destination=io.github.yucesoymert.SpareDeck.Front serial=9 path=/Front; interface=io.github.yucesoymert.SpareDeck.Front; member=Active");
         old("   string \"org.kde.konsole\"");
         Assert.Null(kwin.Current()); // restarted by this ask; the late line was the stopped watcher's
-        old("method call time=1 sender=:1.25 -> destination=net.oxog.PhoneBox.Front serial=9 path=/Front; interface=net.oxog.PhoneBox.Front; member=Active");
+        old("method call time=1 sender=:1.25 -> destination=io.github.yucesoymert.SpareDeck.Front serial=9 path=/Front; interface=io.github.yucesoymert.SpareDeck.Front; member=Active");
         old("   string \"org.kde.konsole\"");
         Assert.Null(kwin.Current());
         f.Report("firefox"); // the new watcher's
@@ -244,7 +244,7 @@ public sealed class KWinFrontWindowTests
         Assert.Contains("workspace.activeClient", KWinFrontWindow.Script);
         Assert.DoesNotContain("caption", KWinFrontWindow.Script);
         Assert.Contains("sender='org.kde.KWin'", KWinFrontWindow.Match);
-        Assert.Contains("interface='net.oxog.PhoneBox.Front'", KWinFrontWindow.Match);
+        Assert.Contains("interface='io.github.yucesoymert.SpareDeck.Front'", KWinFrontWindow.Match);
     }
 
     /// <summary>Against the real KWin (Plasma under Wayland), only when asked: PHONEBOX_LIVE_KWIN=1.</summary>

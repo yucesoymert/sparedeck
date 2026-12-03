@@ -4,10 +4,10 @@ using System.Text.Json;
 
 namespace PhoneBox.Agent;
 
-/// <summary>The pieces of "PhoneBox.app", the small program that shows a phone's notification with the PhoneBox icon: what goes in it and how it is asked.</summary>
+/// <summary>The pieces of "SpareDeck.app", the small program that shows a phone's notification with the SpareDeck icon: what goes in it and how it is asked.</summary>
 internal static class NotifierBundle
 {
-    public const string BundleId = "net.oxog.phonebox.notifier";
+    public const string BundleId = "io.github.yucesoymert.sparedeck.notifier";
 
     /// <summary>What the build does besides compiling the source: part of the version, so changing it rebuilds an old build.</summary>
     public const string BuildRecipe = "xcrun --sdk macosx swiftc -O; sips iconset 7 sizes; iconutil icns; codesign --force --deep -s -";
@@ -23,10 +23,10 @@ internal static class NotifierBundle
         <?xml version="1.0" encoding="UTF-8"?>
         <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
         <plist version="1.0"><dict>
-        <key>CFBundleExecutable</key><string>PhoneBoxNotifier</string>
+        <key>CFBundleExecutable</key><string>SpareDeckNotifier</string>
         <key>CFBundleIdentifier</key><string>{BundleId}</string>
-        <key>CFBundleName</key><string>PhoneBox</string>
-        <key>CFBundleDisplayName</key><string>PhoneBox</string>
+        <key>CFBundleName</key><string>SpareDeck</string>
+        <key>CFBundleDisplayName</key><string>SpareDeck</string>
         <key>CFBundleIconFile</key><string>PhoneBox</string>
         <key>CFBundlePackageType</key><string>APPL</string>
         <key>CFBundleVersion</key><string>{version}</string>

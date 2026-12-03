@@ -12,7 +12,7 @@ public sealed class FileLoggerTests : IDisposable
     public void LoggingAfterDisposalDoesNotThrowOrAppend()
     {
         using var provider = new FileLoggerProvider(_path);
-        var logger = provider.CreateLogger("PhoneBox.Fixture");
+        var logger = provider.CreateLogger("SpareDeck.Fixture");
         logger.LogInformation("before shutdown");
         provider.Dispose();
         provider.Dispose();
@@ -57,7 +57,7 @@ public sealed class FileLoggerTests : IDisposable
     public async Task DisposingWhileALogIsBeingFormattedDoesNotFailTheCaller()
     {
         using var provider = new FileLoggerProvider(_path);
-        var logger = provider.CreateLogger("PhoneBox.Fixture");
+        var logger = provider.CreateLogger("SpareDeck.Fixture");
         var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var pending = Task.Run(() => logger.Log(LogLevel.Information, default, "late", null, (message, _) =>

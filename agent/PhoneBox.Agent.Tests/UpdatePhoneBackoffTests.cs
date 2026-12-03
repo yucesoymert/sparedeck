@@ -17,7 +17,7 @@ public class UpdatePhoneBackoffTests
     private static readonly DateTime T0 = new(2026, 12, 1, 17, 9, 29, DateTimeKind.Utc);
 
     private const string UserRestricted = "Performing Streamed Install\n"
-        + "adb: failed to install PhoneBox-0.10.4.apk: Failure [INSTALL_FAILED_USER_RESTRICTED: Install canceled by user]\n";
+        + "adb: failed to install SpareDeck-0.10.4.apk: Failure [INSTALL_FAILED_USER_RESTRICTED: Install canceled by user]\n";
 
     [Fact]
     public void TheWaitGrowsWithEachFailureAndStopsAt6Hours()
@@ -279,7 +279,7 @@ public class UpdatePhoneBackoffTests
                     if not "%7"=="--no-streaming" echo %2>>"%~dp0installs.txt"
                     if "%MODE%"=="offline" ( echo error: device offline& exit /b 1 )
                     if "%MODE%"=="%2" (
-                      echo adb: failed to install PhoneBox.apk: Failure [INSTALL_FAILED_USER_RESTRICTED: Install canceled by user]
+                      echo adb: failed to install SpareDeck.apk: Failure [INSTALL_FAILED_USER_RESTRICTED: Install canceled by user]
                       exit /b 1
                     )
                     echo Success
@@ -296,7 +296,7 @@ public class UpdatePhoneBackoffTests
                     "if [ \"$3\" != install ]; then echo ok; exit 0; fi",
                     "if [ \"$7\" != --no-streaming ]; then echo \"$2\" >> \"$D/installs.txt\"; fi",
                     "if [ \"$MODE\" = offline ]; then echo 'error: device offline'; exit 1; fi",
-                    "if [ \"$MODE\" = \"$2\" ]; then echo 'adb: failed to install PhoneBox.apk: Failure [INSTALL_FAILED_USER_RESTRICTED: Install canceled by user]'; exit 1; fi",
+                    "if [ \"$MODE\" = \"$2\" ]; then echo 'adb: failed to install SpareDeck.apk: Failure [INSTALL_FAILED_USER_RESTRICTED: Install canceled by user]'; exit 1; fi",
                     "echo Success", ""));
                 File.SetUnixFileMode(fakeAdb, (UnixFileMode)0b111_101_101);
             }
@@ -306,13 +306,13 @@ public class UpdatePhoneBackoffTests
             Adb = new AdbReverse(cfg, NullLogger<AdbReverse>.Instance);
 
             var apkBytes = "apk-v-test"u8.ToArray();
-            var sums = $"{Convert.ToHexStringLower(SHA256.HashData(apkBytes))}  PhoneBox-{Version}.apk\n";
+            var sums = $"{Convert.ToHexStringLower(SHA256.HashData(apkBytes))}  SpareDeck-{Version}.apk\n";
             var relJson = $$"""
                 {
                   "tag_name": "v{{Version}}",
                   "html_url": "https://example.invalid/release",
                   "assets": [
-                    { "name": "PhoneBox-{{Version}}.apk", "browser_download_url": "https://example.invalid/PhoneBox-{{Version}}.apk" },
+                    { "name": "SpareDeck-{{Version}}.apk", "browser_download_url": "https://example.invalid/SpareDeck-{{Version}}.apk" },
                     { "name": "SHA256SUMS-{{Version}}.txt", "browser_download_url": "https://example.invalid/SHA256SUMS-{{Version}}.txt" }
                   ]
                 }

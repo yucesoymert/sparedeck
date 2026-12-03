@@ -1,4 +1,4 @@
-// PhoneBox desk panel: core, pages, navigation and data from the agent. The widgets live in widgets/*.js;
+// SpareDeck desk panel: core, pages, navigation and data from the agent. The widgets live in widgets/*.js;
 // they import what they need from here, so this module must not run code that needs them while it loads
 // (the start section at the end runs after every module has loaded).
 import { designGrid, gridForViewport, hasUprightLayout, landscapePlace, placeWidget, portraitLayout, uprightPlace, UPRIGHT_COLS, UPRIGHT_ROWS, widgetsOnGrid } from './grid.js';
@@ -26,9 +26,9 @@ import './widgets/slack.js';
 import './widgets/klipper.js';
 import './widgets/bambu.js';
 
-// PhoneBox desk panel. Pages are grids of widgets, designed in the agent's settings page.
+// SpareDeck desk panel. Pages are grids of widgets, designed in the agent's settings page.
 // A phone is 12 × 6. A tablet keeps the 12 columns and adds rows, so the page holds more widgets.
-// The panel talks to the PhoneBox agent through "/agent/*", which the Android shell proxies over USB
+// The panel talks to the SpareDeck agent through "/agent/*", which the Android shell proxies over USB
 // (adb reverse) or Wi-Fi to the computer.
 
 export const API = '/agent/api';

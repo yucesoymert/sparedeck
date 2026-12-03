@@ -6,8 +6,8 @@ namespace PhoneBox.Agent;
 public enum NotifierState { NotStarted, Preparing, Ready, NotAllowed, Undecided, Unavailable }
 
 /// <summary>
-/// Shows a phone's notification through "PhoneBox.app", a small program the agent builds on the Mac with Apple's Swift compiler
-/// the first time it is needed (Xcode or the command line tools), so the notification carries the PhoneBox icon and the phone app's
+/// Shows a phone's notification through "SpareDeck.app", a small program the agent builds on the Mac with Apple's Swift compiler
+/// the first time it is needed (Xcode or the command line tools), so the notification carries the SpareDeck icon and the phone app's
 /// icon as its picture. Nothing is downloaded or installed. Until it is ready, and wherever it cannot be built or macOS does not
 /// allow it, <see cref="PostAsync"/> says false and <see cref="FallbackNotifier"/> uses osascript instead.
 /// </summary>
@@ -40,7 +40,7 @@ internal sealed class MacAppNotifier : IMacNotifier, IWarmable, IDisposable
 
     /// <summary>Starts building and asking now, when phone notifications are switched on, not at the first notification.</summary>
     public void Warm() { if (_state == NotifierState.NotStarted) StartPreparing(); }
-    internal string ExecutablePath => Path.Combine(_dir, "PhoneBox.app", "Contents", "MacOS", "PhoneBoxNotifier");
+    internal string ExecutablePath => Path.Combine(_dir, "SpareDeck.app", "Contents", "MacOS", "SpareDeckNotifier");
 
     internal MacAppNotifier(string dir, Run run, Func<string?> swiftc, Func<(string Source, byte[] Icon)?> inputs, Func<long> clock, ILogger log)
     {
@@ -83,15 +83,15 @@ internal sealed class MacAppNotifier : IMacNotifier, IWarmable, IDisposable
             var (exit, _) = await _run(ExecutablePath, [], NotifierBundle.RequestJson(title, subtitle, body, iconPng, replaceId), PostTimeout, ct);
             if (exit == 0) { _failures = 0; return true; }
             if (exit == 3) { _failures = 0; _deniedAt = _clock(); SetState(NotifierState.NotAllowed); return false; }
-            if (exit == 5) { _failures = 0; _deniedAt = _clock(); SetState(NotifierState.Undecided, "macOS has not been told yet whether PhoneBox may show notifications"); return false; }
-            if (++_failures >= MaxConsecutiveFailures) SetState(NotifierState.Unavailable, "the PhoneBox notifier stopped answering; falling back to osascript");
+            if (exit == 5) { _failures = 0; _deniedAt = _clock(); SetState(NotifierState.Undecided, "macOS has not been told yet whether SpareDeck may show notifications"); return false; }
+            if (++_failures >= MaxConsecutiveFailures) SetState(NotifierState.Unavailable, "the SpareDeck notifier stopped answering; falling back to osascript");
             return false;
         }
         catch (OperationCanceledException) { throw; }
         catch (Exception ex)
         {
-            _log.LogWarning("the PhoneBox notifier did not run: {Error}", ex.GetType().Name);
-            if (++_failures >= MaxConsecutiveFailures) SetState(NotifierState.Unavailable, "the PhoneBox notifier failed repeatedly; falling back to osascript");
+            _log.LogWarning("the SpareDeck notifier did not run: {Error}", ex.GetType().Name);
+            if (++_failures >= MaxConsecutiveFailures) SetState(NotifierState.Unavailable, "the SpareDeck notifier failed repeatedly; falling back to osascript");
             return false;
         }
     }
@@ -106,7 +106,7 @@ internal sealed class MacAppNotifier : IMacNotifier, IWarmable, IDisposable
             // (a program started straight from this process is refused without being asked)
             var result = Path.Combine(_dir, "authorize.result");
             File.Delete(result);
-            await _run("/usr/bin/open", ["-W", "-n", "-a", Path.Combine(_dir, "PhoneBox.app"), "--args", "--authorize", "--result", result], null, timeout, ct);
+            await _run("/usr/bin/open", ["-W", "-n", "-a", Path.Combine(_dir, "SpareDeck.app"), "--args", "--authorize", "--result", result], null, timeout, ct);
             return File.Exists(result) && int.TryParse(File.ReadAllText(result).Trim(), out var exit) ? exit : -1;
         }
         catch (OperationCanceledException) { throw; }
@@ -137,7 +137,7 @@ internal sealed class MacAppNotifier : IMacNotifier, IWarmable, IDisposable
             else Directory.CreateDirectory(_dir, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
             if (!NotifierBundle.DirectoryIsSafe(_dir)) { SetState(NotifierState.Unavailable, "its folder can be written by other users"); return; }
             var stamp = Path.Combine(_dir, "version");
-            var built = File.Exists(ExecutablePath) && File.Exists(Path.Combine(_dir, "PhoneBox.app", "Contents", "Info.plist")) &&
+            var built = File.Exists(ExecutablePath) && File.Exists(Path.Combine(_dir, "SpareDeck.app", "Contents", "Info.plist")) &&
                 File.Exists(stamp) && File.ReadAllText(stamp).Trim() == version;
             if (!built)
             {
@@ -147,7 +147,7 @@ internal sealed class MacAppNotifier : IMacNotifier, IWarmable, IDisposable
             var exit = await RunModeAsync("--authorize", AuthorizeTimeout, ct);
             _deniedAt = _clock();
             if (exit == 0) SetState(NotifierState.Ready);
-            else if (exit == 3) SetState(NotifierState.NotAllowed, "notifications are not allowed for PhoneBox in System Settings › Notifications");
+            else if (exit == 3) SetState(NotifierState.NotAllowed, "notifications are not allowed for SpareDeck in System Settings › Notifications");
             else SetState(NotifierState.Undecided, "the permission question was not answered"); // asked again later, not given up on
         }
         catch (OperationCanceledException) { throw; }
@@ -157,19 +157,19 @@ internal sealed class MacAppNotifier : IMacNotifier, IWarmable, IDisposable
     internal async Task<bool> BuildAsync(string source, byte[] icon, string version, CancellationToken ct)
     {
         var stage = Path.Combine(_dir, "build");
-        var app = Path.Combine(_dir, "PhoneBox.app");
+        var app = Path.Combine(_dir, "SpareDeck.app");
         // The whole app is made and signed in the build folder and moved into place last, with the version stamp after it: a build
         // cut short at any point leaves no stamp, so it is never taken for a finished one.
         File.Delete(Path.Combine(_dir, "version"));
         if (Directory.Exists(stage)) Directory.Delete(stage, true);
-        var staged = Path.Combine(stage, "PhoneBox.app");
-        var stagedExe = Path.Combine(staged, "Contents", "MacOS", "PhoneBoxNotifier");
+        var staged = Path.Combine(stage, "SpareDeck.app");
+        var stagedExe = Path.Combine(staged, "Contents", "MacOS", "SpareDeckNotifier");
         Directory.CreateDirectory(Path.GetDirectoryName(stagedExe)!);
         Directory.CreateDirectory(Path.Combine(staged, "Contents", "Resources"));
         var big = Path.Combine(stage, "icon.png");
         await File.WriteAllBytesAsync(big, icon, ct);
         await File.WriteAllTextAsync(Path.Combine(stage, "main.swift"), source, ct);
-        var iconset = Path.Combine(stage, "PhoneBox.iconset");
+        var iconset = Path.Combine(stage, "SpareDeck.iconset");
         Directory.CreateDirectory(iconset);
         foreach (var (file, pixels) in NotifierBundle.IconsetSizes)
             if ((await _run("/usr/bin/sips", ["-z", pixels.ToString(), pixels.ToString(), big, "--out", Path.Combine(iconset, file)], null, TimeSpan.FromSeconds(20), ct)).Exit != 0) return false;
@@ -191,8 +191,8 @@ internal sealed class MacAppNotifier : IMacNotifier, IWarmable, IDisposable
     {
         if (_state == state) return;
         _state = state;
-        if (state == NotifierState.Ready) _log.LogInformation("phone notifications now show the PhoneBox icon and the phone app's icon");
-        else if (why is not null) _log.LogInformation("phone notifications use the plain macOS notification (PhoneBox icon not available: {Why})", why);
+        if (state == NotifierState.Ready) _log.LogInformation("phone notifications now show the SpareDeck icon and the phone app's icon");
+        else if (why is not null) _log.LogInformation("phone notifications use the plain macOS notification (SpareDeck icon not available: {Why})", why);
     }
 
     internal static string? FindSwiftc() => NotifierBundle.FindSwiftc(() => Sh.Run("/usr/bin/xcode-select", "-p")?.Trim(), File.Exists);
@@ -218,7 +218,7 @@ internal sealed class MacAppNotifier : IMacNotifier, IWarmable, IDisposable
     }
 }
 
-/// <summary>Tries the PhoneBox notifier first and the plain osascript notification when it is not ready or fails, so a notification is never lost.</summary>
+/// <summary>Tries the SpareDeck notifier first and the plain osascript notification when it is not ready or fails, so a notification is never lost.</summary>
 internal sealed class FallbackNotifier(IMacNotifier primary, IMacNotifier fallback) : IMacNotifier, IWarmable, IDisposable
 {
     public void Warm() => (primary as IWarmable)?.Warm();

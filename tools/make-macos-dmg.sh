@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Builds PhoneBox.app and a .dmg from a published macOS agent. Needs a Mac (hdiutil). Used by scripts/build.sh and release.yml.
+# Builds SpareDeck.app and a .dmg from a published macOS agent. Needs a Mac (hdiutil). Used by scripts/build.sh and release.yml.
 #
-#   tools/make-macos-dmg.sh app <published dir> <version> <PhoneBox.app>   # wrap the published agent in an app bundle
-#   tools/make-macos-dmg.sh dmg <PhoneBox.app> <version> <out.dmg>         # put the app and an Applications shortcut in a disk image
+#   tools/make-macos-dmg.sh app <published dir> <version> <SpareDeck.app>   # wrap the published agent in an app bundle
+#   tools/make-macos-dmg.sh dmg <SpareDeck.app> <version> <out.dmg>         # put the app and an Applications shortcut in a disk image
 #
 # It does not sign anything. Sign the .app between the two steps: release.yml and build.yml use the
 # sign-macos-agent action (the same certificate and identifier as the zip, so the designated requirement is the same as
@@ -19,7 +19,7 @@ mode="$1"; a="$2"; version="$3"; b="$4"
 case "$mode" in
   app)
     src="$a"; app="$b"
-    [ -x "$src/PhoneBoxAgent" ] || { echo "no PhoneBoxAgent in $src" >&2; exit 1; }
+    [ -x "$src/SpareDeckAgent" ] || { echo "no SpareDeckAgent in $src" >&2; exit 1; }
     rm -rf "$app"
     mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
     # Only the executable goes in MacOS: codesign treats every other file there as code that must be signed itself. The
@@ -27,23 +27,23 @@ case "$mode" in
     # The self-contained single-file agent has no loose native libraries today. If one ever appears it would belong next to
     # the executable and must be signed, which this script does not do: stop here rather than leave it out of the app.
     if find "$src" -maxdepth 1 -name '*.dylib' | grep -q .; then
-      echo "native libraries (*.dylib) next to PhoneBoxAgent in $src: make-macos-dmg.sh has to put them in Contents/MacOS and sign them" >&2
+      echo "native libraries (*.dylib) next to SpareDeckAgent in $src: make-macos-dmg.sh has to put them in Contents/MacOS and sign them" >&2
       exit 1
     fi
-    cp "$src/PhoneBoxAgent" "$app/Contents/MacOS/PhoneBoxAgent"
+    cp "$src/SpareDeckAgent" "$app/Contents/MacOS/SpareDeckAgent"
     icon="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/packaging/macos/PhoneBox.icns"
     [ -f "$icon" ] || { echo "the app icon is missing: $icon (made by tools/make-macos-icon.swift)" >&2; exit 1; }
     cp "$icon" "$app/Contents/Resources/PhoneBox.icns"
-    find "$src" -maxdepth 1 -type f ! -name PhoneBoxAgent ! -name '*.pdb' -exec cp {} "$app/Contents/Resources/" \;
-    [ -x "$app/Contents/MacOS/PhoneBoxAgent" ] || { echo "copying the agent into the app failed" >&2; exit 1; }
+    find "$src" -maxdepth 1 -type f ! -name SpareDeckAgent ! -name '*.pdb' -exec cp {} "$app/Contents/Resources/" \;
+    [ -x "$app/Contents/MacOS/SpareDeckAgent" ] || { echo "copying the agent into the app failed" >&2; exit 1; }
     cat > "$app/Contents/Info.plist" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-  <key>CFBundleName</key><string>PhoneBox</string>
-  <key>CFBundleDisplayName</key><string>PhoneBox</string>
-  <key>CFBundleIdentifier</key><string>net.oxog.phonebox.agent</string>
-  <key>CFBundleExecutable</key><string>PhoneBoxAgent</string>
+  <key>CFBundleName</key><string>SpareDeck</string>
+  <key>CFBundleDisplayName</key><string>SpareDeck</string>
+  <key>CFBundleIdentifier</key><string>io.github.yucesoymert.sparedeck.agent</string>
+  <key>CFBundleExecutable</key><string>SpareDeckAgent</string>
   <key>CFBundleIconFile</key><string>PhoneBox</string>
   <key>CFBundleVersion</key><string>$version</string>
   <key>CFBundleShortVersionString</key><string>$version</string>
@@ -60,7 +60,7 @@ EOF
     [ -d "$app/Contents/MacOS" ] || { echo "$app is not an app bundle" >&2; exit 1; }
     stage="$(mktemp -d "${TMPDIR:-/tmp}/phonebox-dmg.XXXXXX")"
     trap 'rm -rf "$stage"' EXIT
-    cp -R "$app" "$stage/PhoneBox.app"
+    cp -R "$app" "$stage/SpareDeck.app"
     ln -s /Applications "$stage/Applications"
     mkdir -p "$(dirname "$dmg")"
     # hdiutil sizes the image itself and sometimes gets it wrong, failing with "No space left on device" whatever the free
@@ -68,7 +68,7 @@ EOF
     kb="$(du -sk "$stage" | cut -f1)"
     mb=$(( kb / 1024 * 14 / 10 + 24 ))
     rm -f "$dmg"
-    hdiutil create -volname "PhoneBox $version" -srcfolder "$stage" -fs HFS+ -size "${mb}m" -format UDZO "$dmg" >/dev/null
+    hdiutil create -volname "SpareDeck $version" -srcfolder "$stage" -fs HFS+ -size "${mb}m" -format UDZO "$dmg" >/dev/null
     ;;
   *) usage ;;
 esac

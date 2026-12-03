@@ -6,21 +6,21 @@ namespace PhoneBox.Agent;
 /// <summary>File locations. The install folder is replaced on update; settings and logs are kept.</summary>
 public static class AppPaths
 {
-    public const string AppName = "PhoneBox";
+    public const string AppName = "SpareDeck";
 
     private static string Home => Environment.GetFolderPath(Environment.SpecialFolder.UserProfile, Environment.SpecialFolderOption.DoNotVerify);
     private static string Xdg(string variable, string fallback) =>
         Environment.GetEnvironmentVariable(variable) is { Length: > 0 } v ? v : Path.Combine(Home, fallback);
 
-    /// <summary>%APPDATA%\PhoneBox — user settings (config.json).</summary>
-    /// <summary>Windows: %APPDATA%\PhoneBox. Linux: ~/.config/PhoneBox. macOS: ~/Library/Application Support/PhoneBox.</summary>
+    /// <summary>%APPDATA%\SpareDeck — user settings (config.json).</summary>
+    /// <summary>Windows: %APPDATA%\SpareDeck. Linux: ~/.config/SpareDeck. macOS: ~/Library/Application Support/SpareDeck.</summary>
     public static readonly string ConfigDir = Path.Combine(
         OperatingSystem.IsWindows() ? Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData)
         : OperatingSystem.IsMacOS() ? Path.Combine(Home, "Library", "Application Support")
         : Xdg("XDG_CONFIG_HOME", ".config"), AppName);
 
-    /// <summary>%LOCALAPPDATA%\PhoneBox — logs and the installed binaries.</summary>
-    /// <summary>Windows: %LOCALAPPDATA%\PhoneBox. Linux: ~/.local/share/PhoneBox. macOS: same folder as the settings.</summary>
+    /// <summary>%LOCALAPPDATA%\SpareDeck — logs and the installed binaries.</summary>
+    /// <summary>Windows: %LOCALAPPDATA%\SpareDeck. Linux: ~/.local/share/SpareDeck. macOS: same folder as the settings.</summary>
     public static readonly string LocalDir = Path.Combine(
         OperatingSystem.IsWindows() ? Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)
         : OperatingSystem.IsMacOS() ? Path.Combine(Home, "Library", "Application Support")

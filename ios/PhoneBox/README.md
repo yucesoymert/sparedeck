@@ -1,10 +1,10 @@
-# PhoneBox for iOS (experimental)
+# SpareDeck for iOS (experimental)
 
-An initial iOS companion app for PhoneBox. It pairs with the same desktop agent as the Android app and shows
+An initial iOS companion app for SpareDeck. It pairs with the same desktop agent as the Android app and shows
 the same web panel, inside a SwiftUI shell and a `WKWebView`.
 
 There are no releases for this app; it is built from source. The panel is **not** duplicated: the Xcode build
-copies `android/app/src/main/assets/www` into `PhoneBox.app/www`, so the Android app remains the single source of
+copies `android/app/src/main/assets/www` into `SpareDeck.app/www`, so the Android app remains the single source of
 the panel, its widgets and its translations.
 
 ## Requirements
@@ -27,14 +27,14 @@ xcodegen generate
 open PhoneBox.xcodeproj
 ```
 
-Choose the **PhoneBox** scheme and an iPhone simulator, then Run. From the command line:
+Choose the **SpareDeck** scheme and an iPhone simulator, then Run. From the command line:
 
 ```sh
 cd ios/PhoneBox
 xcodegen generate
 xcodebuild \
   -project PhoneBox.xcodeproj \
-  -scheme PhoneBox \
+  -scheme SpareDeck \
   -configuration Debug \
   -sdk iphonesimulator \
   -destination 'generic/platform=iOS Simulator' \
@@ -43,7 +43,7 @@ xcodebuild \
   build
 ```
 
-The app is at `build/Build/Products/Debug-iphonesimulator/PhoneBox.app`.
+The app is at `build/Build/Products/Debug-iphonesimulator/SpareDeck.app`.
 
 For a physical device, open the project in Xcode, select your team under **Signing & Capabilities**, pick the
 device and Run. The generated `Info.plist` already carries the camera and local-network usage descriptions.
@@ -60,8 +60,8 @@ toolchain (the macOS workflow runs them):
 swift test --package-path ios/PhoneBox/PhoneBoxKit
 ```
 
-They cover both pairing-link forms (`https://ersinkoc.github.io/phonebox/pair/#…` and
-`phonebox://pair?…`), the allowed private/Tailscale IPv4 ranges, the check code, the `/agent/*` proxy
+They cover both pairing-link forms (`https://yucesoymert.github.io/sparedeck/pair/#…` and
+`sparedeck://pair?…`), the allowed private/Tailscale IPv4 ranges, the check code, the `/agent/*` proxy
 allowlist (panel header, read-only images, methods and traversal attempts), and the USB handshake lines.
 
 ## GitHub Actions
@@ -73,13 +73,13 @@ Android panel assets or the workflow itself, and manually via **workflow_dispatc
 2. `xcodegen generate`
 3. `xcodebuild … -destination 'generic/platform=iOS Simulator'`
 4. checks that `www/index.html`, `www/main.js`, a widget module and `PanelShim.js` are in the built app
-5. uploads `PhoneBox.app` as the `phonebox-ios-simulator` artifact
+5. uploads `SpareDeck.app` as the `phonebox-ios-simulator` artifact
 
 The simulator app is unsigned (`CODE_SIGNING_ALLOWED=NO`); it is a build check, not a distributable app.
 
 ## Pairing
 
-1. On the computer, open PhoneBox settings (tray icon, or <http://127.0.0.1:8765>) and turn on
+1. On the computer, open SpareDeck settings (tray icon, or <http://127.0.0.1:8765>) and turn on
    **General → Wi-Fi & Tailscale → Let the phone connect without the USB cable**, then Save and restart the
    agent if asked.
 2. Choose **Pair a phone over Wi-Fi**. The settings page shows a QR code, the computer's name and a short
@@ -130,7 +130,7 @@ for each attached USB device when the pool has room, and favors the last working
 
 ## How the panel is served
 
-- The panel's files are served from the app bundle under the private origin `phonebox://localhost/www/…` by a
+- The panel's files are served from the app bundle under the private origin `sparedeck://localhost/www/…` by a
   `WKURLSchemeHandler`. A custom scheme gives the page a normal-looking origin, so its ES modules load.
 - The panel's `fetch('/agent/api/…')` calls go through a document-start shim (`PanelShim.js`) to a native
   `WKScriptMessageHandlerWithReply`. WebKit refuses `fetch()` to custom schemes, which is why the shim exists.
@@ -188,11 +188,11 @@ for each attached USB device when the pool has room, and favors the last working
   as regex lookbehind (`(?<=`, `(?<!`, Safari 16.4), which stops `main.js` from loading at all.
 - The panel does not force landscape on iPhone; every orientation is allowed and the panel lays itself out.
 - The app is a foreground panel. iOS suspends it in the background; polling resumes when it is frontmost.
-- PhoneBox does not register the `phonebox://` URL scheme on iOS, so a pairing link opened from another app does
+- SpareDeck does not register the `sparedeck://` URL scheme on iOS, so a pairing link opened from another app does
   not launch it. Pair by scanning the QR code or pasting the link inside the app.
 - No app icon asset catalog is included yet (the Simulator build uses the default icon).
 - There is no automatic update mechanism, App Store release or TestFlight build.
-- CI builds the Simulator app. A [manual test on an iPhone 16e](https://github.com/ersinkoc/phonebox/issues/604)
+- CI builds the Simulator app. A [manual test on an iPhone 16e](https://github.com/yucesoymert/sparedeck/issues/604)
   confirmed pairing, panel rendering, and USB-to-Wi-Fi failover with a macOS agent.
 
 ## Layout

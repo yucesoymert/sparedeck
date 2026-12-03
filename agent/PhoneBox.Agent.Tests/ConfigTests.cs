@@ -7,6 +7,13 @@ using Xunit;
 public class ConfigTests
 {
     [Fact]
+    public void AnOldPhoneBoxUpdateRepoPointsAtSpareDeck()
+    {
+        Assert.Equal("yucesoymert/sparedeck", Load("""{"updates":{"repo":"ersinkoc/phonebox"}}""").Updates.Repo);
+        Assert.Equal("someone/fork", Load("""{"updates":{"repo":"someone/fork"}}""").Updates.Repo);
+    }
+
+    [Fact]
     public void UsbBatteryRemindersAreOptionalAndPublicWithoutPowerControls()
     {
         var old = Load("""{"charge":{"enabled":true,"min":35,"max":95,"entity":"switch.private_charger"}}""");
@@ -1037,7 +1044,7 @@ public class ConfigConcurrencyTests
     [InlineData("\"pt-br\"", "pt-BR")] // any case still normalizes to the canonical pt-BR, not a lowercase copy
     [InlineData("\"zh-hant\"", "zh-Hant")]
     [InlineData("\"AR\"", "ar")]
-    [InlineData("\"xx\"", "auto")]     // a language PhoneBox does not have
+    [InlineData("\"xx\"", "auto")]     // a language SpareDeck does not have
     [InlineData("null", "auto")]
     [InlineData("\"\"", "auto")]
     public void ADisplayLanguageItDoesNotKnowFollowsThePhone(string json, string expected)

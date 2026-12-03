@@ -38,9 +38,9 @@ public class MacLoginItemTests
     public void TheLaunchAgentOpensTheAppAtLogin()
     {
         var text = MacLoginItem.PlistText();
-        Assert.Contains("<key>Label</key><string>net.oxog.phonebox.app</string>", text);
+        Assert.Contains("<key>Label</key><string>io.github.yucesoymert.sparedeck.app</string>", text);
         // by bundle identifier: a path from a mounted disk image or an App Translocation folder would be dead at the next login
-        Assert.Contains("<string>/usr/bin/open</string><string>-b</string><string>net.oxog.phonebox.agent</string>", text);
+        Assert.Contains("<string>/usr/bin/open</string><string>-b</string><string>io.github.yucesoymert.sparedeck.agent</string>", text);
         Assert.DoesNotContain("/Volumes/", text);
         Assert.Contains("<key>RunAtLoad</key><true/>", text);
         System.Xml.Linq.XDocument.Parse(text.Replace("<!DOCTYPE", "<!-- ").Replace("dtd\">", "dtd\" -->")); // well-formed
@@ -50,6 +50,6 @@ public class MacLoginItemTests
     public void ItDoesNotClashWithTheSetupScriptsLaunchAgent()
     {
         Assert.NotEqual(MacLoginItem.Plist, MacLoginItem.SetupScriptPlist);
-        Assert.EndsWith("net.oxog.phonebox.agent.plist", MacLoginItem.SetupScriptPlist); // what scripts/install.sh writes
+        Assert.EndsWith("io.github.yucesoymert.sparedeck.agent.plist", MacLoginItem.SetupScriptPlist); // what scripts/install.sh writes
     }
 }

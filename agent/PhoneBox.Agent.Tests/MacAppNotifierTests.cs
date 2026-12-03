@@ -6,7 +6,7 @@ using PhoneBox.Agent;
 using Xunit;
 
 /// <summary>
-/// The PhoneBox notifier program: when it is built, how macOS permission is handled, and that every failure falls back to
+/// The SpareDeck notifier program: when it is built, how macOS permission is handled, and that every failure falls back to
 /// osascript. A fake runner stands in for swiftc, sips, iconutil, codesign and the program itself.
 /// </summary>
 public sealed class MacAppNotifierTests : IDisposable
@@ -46,7 +46,7 @@ public sealed class MacAppNotifierTests : IDisposable
             return Task.FromResult((0, ""));
         }
         if (file.EndsWith("/iconutil")) { File.WriteAllText(args[^1], "icns"); return Task.FromResult((0, "")); }
-        if (file.EndsWith("PhoneBoxNotifier"))
+        if (file.EndsWith("SpareDeckNotifier"))
         {
             if (args.Count > 0 && args[0] == "--status") { _modes.Add(args[0]); return Task.FromResult((_authorizeExit, "")); }
             if (_throwOnShow) throw new IOException("could not start");
@@ -73,7 +73,7 @@ public sealed class MacAppNotifierTests : IDisposable
         await n.PrepareAsync(CancellationToken.None);
         Assert.Equal(NotifierState.Ready, n.State);
         Assert.True(await n.PostAsync("Anna \"A\"", "WhatsApp", "line1\nline2 Καλημέρα 🌍", [9, 9], null, CancellationToken.None));
-        var request = _calls.Last(c => c.File.EndsWith("PhoneBoxNotifier") && c.Args.Length == 0);
+        var request = _calls.Last(c => c.File.EndsWith("SpareDeckNotifier") && c.Args.Length == 0);
         using var doc = JsonDocument.Parse(request.Stdin!);
         Assert.Equal("Anna \"A\"", doc.RootElement.GetProperty("title").GetString());
         Assert.Equal("line1\nline2 Καλημέρα 🌍", doc.RootElement.GetProperty("body").GetString());
@@ -86,7 +86,7 @@ public sealed class MacAppNotifierTests : IDisposable
         var n = Notifier();
         await n.PrepareAsync(CancellationToken.None);
         await n.PostAsync("-e do shell script", "--authorize", "x", null, null, CancellationToken.None);
-        Assert.All(_calls.Where(c => c.File.EndsWith("PhoneBoxNotifier") && c.Stdin is not null), c => Assert.Empty(c.Args));
+        Assert.All(_calls.Where(c => c.File.EndsWith("SpareDeckNotifier") && c.Stdin is not null), c => Assert.Empty(c.Args));
     }
 
     [Fact]
@@ -107,7 +107,7 @@ public sealed class MacAppNotifierTests : IDisposable
         await n.PrepareAsync(CancellationToken.None);
         Assert.Equal(NotifierState.Unavailable, n.State);
         Assert.False(await n.PostAsync("t", "s", "b", null, null, CancellationToken.None));
-        Assert.DoesNotContain(_calls, c => c.File.EndsWith("PhoneBoxNotifier"));
+        Assert.DoesNotContain(_calls, c => c.File.EndsWith("SpareDeckNotifier"));
     }
 
     [Fact]
@@ -187,7 +187,7 @@ public sealed class MacAppNotifierTests : IDisposable
     public async Task ABuildWhoseStampIsRightButWhoseAppIsIncompleteIsBuiltAgain()
     {
         await Notifier().PrepareAsync(CancellationToken.None);
-        File.Delete(Path.Combine(_dir, "PhoneBox.app", "Contents", "Info.plist"));   // cut short, or damaged
+        File.Delete(Path.Combine(_dir, "SpareDeck.app", "Contents", "Info.plist"));   // cut short, or damaged
         await Notifier().PrepareAsync(CancellationToken.None);
         Assert.Equal(2, _calls.Count(c => c.File == "/usr/bin/xcrun" && c.Args.Contains("swiftc")));
     }
@@ -272,9 +272,9 @@ public sealed class MacAppNotifierTests : IDisposable
         await Notifier().PrepareAsync(CancellationToken.None);
         Assert.Equal(NotifierBundle.IconsetSizes.Count, _calls.Count(c => c.File == "/usr/bin/sips"));
         Assert.Contains(_calls, c => c.File == "/usr/bin/codesign" && c.Args.Contains("--force"));
-        var plist = File.ReadAllText(Path.Combine(_dir, "PhoneBox.app", "Contents", "Info.plist"));
+        var plist = File.ReadAllText(Path.Combine(_dir, "SpareDeck.app", "Contents", "Info.plist"));
         Assert.Contains(NotifierBundle.BundleId, plist);
-        Assert.Contains("<string>PhoneBox</string>", plist);
+        Assert.Contains("<string>SpareDeck</string>", plist);
     }
 
     [Fact]
@@ -322,8 +322,8 @@ public sealed class MacAppNotifierRealBuildTests : IDisposable
         var inputs = MacAppNotifier.EmbeddedInputs()!.Value;
         Assert.True(await notifier.BuildAsync(inputs.Source, inputs.Icon, NotifierBundle.Version(inputs.Source, inputs.Icon), CancellationToken.None));
         Assert.True(File.Exists(notifier.ExecutablePath));
-        Assert.True(File.Exists(Path.Combine(_dir, "PhoneBox.app", "Contents", "Resources", "PhoneBox.icns")));
-        Assert.Equal("0", (Sh.Run("/usr/bin/codesign", "-v", Path.Combine(_dir, "PhoneBox.app")) is not null ? "0" : "1"));
+        Assert.True(File.Exists(Path.Combine(_dir, "SpareDeck.app", "Contents", "Resources", "PhoneBox.icns")));
+        Assert.Equal("0", (Sh.Run("/usr/bin/codesign", "-v", Path.Combine(_dir, "SpareDeck.app")) is not null ? "0" : "1"));
         // a request that is not JSON ends the program with 2 before it asks macOS for anything
         var psi = new System.Diagnostics.ProcessStartInfo(notifier.ExecutablePath);
         var result = await ToolProcess.RunAsync(psi, TimeSpan.FromSeconds(20), CancellationToken.None, "this is not json");

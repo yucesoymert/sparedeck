@@ -40,7 +40,7 @@ final class ScannerViewController: UIViewController, AVCaptureMetadataOutputObje
     var onResult: ((String) -> Void)?
 
     private let session = AVCaptureSession()
-    private let sessionQueue = DispatchQueue(label: "net.oxog.phonebox.scanner")
+    private let sessionQueue = DispatchQueue(label: "io.github.yucesoymert.sparedeck.scanner")
     private var previewLayer: AVCaptureVideoPreviewLayer?
     private let hint = UILabel()
     private var hasDelivered = false
@@ -93,12 +93,12 @@ final class ScannerViewController: UIViewController, AVCaptureMetadataOutputObje
                     if granted {
                         self.startSession()
                     } else {
-                        self.showUnavailable("Camera access is off. Allow it in Settings → PhoneBox → Camera, or go back and paste the pairing link.")
+                        self.showUnavailable("Camera access is off. Allow it in Settings → SpareDeck → Camera, or go back and paste the pairing link.")
                     }
                 }
             }
         default:
-            showUnavailable("Camera access is off. Allow it in Settings → PhoneBox → Camera, or go back and paste the pairing link.")
+            showUnavailable("Camera access is off. Allow it in Settings → SpareDeck → Camera, or go back and paste the pairing link.")
         }
     }
 

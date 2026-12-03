@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Renamed to **SpareDeck**, a fork of [PhoneBox](https://github.com/ersinkoc/phonebox) by Ersin KOÇ. New identities, so it
+  installs beside PhoneBox and does not take over its settings: Android app `io.github.yucesoymert.sparedeck`, settings
+  and logs in a `SpareDeck` folder, `SpareDeckAgent` binaries, `sparedeck://` pairing links and
+  `yucesoymert/sparedeck` for downloads and updates. Pair the phone again after switching. Entries below this one
+  are PhoneBox's history; their links point to the original repository.
 - Media remote: a **Show media sources** option (off by default) puts a row of letter badges for the players the
   Control Deck lists in the widget's header. A tap only chooses the player, through the same choice as the Media
   sources widget, and playback stays as it was; the row hides for a pinned player or with fewer than two players. Only

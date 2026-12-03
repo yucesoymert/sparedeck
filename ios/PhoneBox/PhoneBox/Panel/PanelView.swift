@@ -1,9 +1,9 @@
 import SwiftUI
 import WebKit
 
-/// The PhoneBox panel (the same HTML/JS the Android app ships) in a WKWebView.
+/// The SpareDeck panel (the same HTML/JS the Android app ships) in a WKWebView.
 ///
-/// The page is served from the app bundle under a private `phonebox://localhost/www/…` origin, so it behaves
+/// The page is served from the app bundle under a private `sparedeck://localhost/www/…` origin, so it behaves
 /// like a normal web page (modules, localStorage) while no file URL APIs exist. `/agent/*` requests never leave
 /// the app as WebView requests: images go through the scheme handler and `fetch()` through the message bridge,
 /// and both use the native AgentClient, which adds the Bearer token and pins the certificate.

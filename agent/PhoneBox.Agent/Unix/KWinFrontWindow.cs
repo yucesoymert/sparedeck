@@ -14,7 +14,7 @@ namespace PhoneBox.Agent;
 internal sealed partial class KWinFrontWindow : IDisposable
 {
     internal const string ScriptName = "phonebox-front";
-    internal const string Interface = "net.oxog.PhoneBox.Front";
+    internal const string Interface = "io.github.yucesoymert.SpareDeck.Front";
     internal const string ObjectPath = "/Front";
     /// <summary>How long after the last ask the script stays loaded.</summary>
     internal const int IdleMs = 10_000;
@@ -26,7 +26,7 @@ internal sealed partial class KWinFrontWindow : IDisposable
     internal const int PendingRetryMs = 5_000;
 
     internal const string Script = $$"""
-        // PhoneBox: reports the active window's app (resourceClass, never the title) for "an app is in front" rules.
+        // SpareDeck: reports the active window's app (resourceClass, never the title) for "an app is in front" rules.
         // Plasma 6 names: windowActivated / activeWindow; Plasma 5.27: clientActivated / activeClient.
         function report(w) {
             callDBus("{{Interface}}", "{{ObjectPath}}", "{{Interface}}", "Active", w ? String(w.resourceClass || "") : "");
@@ -221,7 +221,7 @@ internal sealed partial class KWinFrontWindow : IDisposable
                 try { while (p.StandardOutput.ReadLine() is { } l) line(l); }
                 catch { }
                 finally { ended(); }
-            }) { IsBackground = true, Name = "PhoneBox KWin front" }.Start();
+            }) { IsBackground = true, Name = "SpareDeck KWin front" }.Start();
             return new Stopper(p);
         }
         catch

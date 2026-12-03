@@ -16,7 +16,7 @@ enum KeychainError: LocalizedError {
 /// The only place pairing tokens are written. One generic-password item holds every paired computer, available
 /// after the first unlock and never migrated to another device by a backup.
 final class KeychainStore {
-    private let service = "net.oxog.phonebox.ios"
+    private let service = "io.github.yucesoymert.sparedeck.ios"
     private let account = "paired-computers"
     /// Before several computers could be paired, the one pairing lived under this account.
     private let legacyAccount = "paired-computer"

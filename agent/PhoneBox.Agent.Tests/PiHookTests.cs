@@ -99,7 +99,7 @@ public sealed class PiHookTests
             // the host spelled out and a private agent: no global agent, so no proxy from the environment either
             Assert.Contains("host: target.hostname,", text);
             Assert.Contains("agent: new http.Agent(),", text);
-            // an answer cut off mid-body still settles the wait, so a broken PhoneBox cannot hold the tool call
+            // an answer cut off mid-body still settles the wait, so a broken SpareDeck cannot hold the tool call
             Assert.Contains("res.on(\"close\", () => { if (!res.complete) reject(new Error(\"the answer was cut off\")); });", text);
         }
         finally { Directory.Delete(dir, true); }
@@ -207,7 +207,7 @@ public sealed class PiHookTests
             Assert.True(approvals.Decide(approval.Id, "deny"));
             var output = JsonSerializer.Serialize(await pending);
             Assert.Contains("\"block\":true", output);
-            Assert.Contains("Denied from the PhoneBox panel.", output);
+            Assert.Contains("Denied from the SpareDeck panel.", output);
         }
         finally { push.Dispose(); Directory.Delete(dir, true); }
     }

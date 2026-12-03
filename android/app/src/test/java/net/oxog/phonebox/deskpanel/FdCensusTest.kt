@@ -23,7 +23,7 @@ class FdCensusTest {
         assertEquals("memory", FdCensus.kindOf("/dev/ashmem"))
         assertEquals("memory", FdCensus.kindOf("/memfd:jit-cache (deleted)"))
         assertEquals("device", FdCensus.kindOf("/dev/binder"))
-        assertEquals("file", FdCensus.kindOf("/data/user/0/net.oxog.phonebox.deskpanel/shared_prefs/panel-ui.xml"))
+        assertEquals("file", FdCensus.kindOf("/data/user/0/io.github.yucesoymert.sparedeck/shared_prefs/panel-ui.xml"))
     }
 
     @Test

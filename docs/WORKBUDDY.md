@@ -1,9 +1,9 @@
 # WorkBuddy on the phone
 
-PhoneBox can show, for each [WorkBuddy](https://workbuddy.com) chat that the agent sees, how far its task list has
+SpareDeck can show, for each [WorkBuddy](https://workbuddy.com) chat that the agent sees, how far its task list has
 got (`3/7`) and what its last turn changed (`3 files · +127 −40`). The agent reads each chat's own files under
 `~/.workbuddy` — task lists, change records and session status — and never asks WorkBuddy for anything, never opens
-`models.json`, and never sends anything back. The chat on the computer runs exactly as it does without PhoneBox.
+`models.json`, and never sends anything back. The chat on the computer runs exactly as it does without SpareDeck.
 
 It is off by default. Two switches live under **Settings › General › WorkBuddy**: **Show WorkBuddy sessions**
 turns the rows on, and **Show task progress and what the last turn changed** adds the progress and

@@ -2851,7 +2851,23 @@ export function openOverview() {
     return b;
   }) : []));
   $('ovGrid').style.setProperty('--n', Math.min(4, Math.ceil(Math.sqrt(pages.length * 1.6))));
+  $('ovSet').replaceChildren(icon('settings', 'm'), t('s.idx.nav'));
+  $('ovSet').setAttribute('aria-expanded', String(!$('ovThemes').hidden));
+  renderThemes();
   ov.hidden = false;
+}
+
+// the phone's own settings, under the Settings button of the overview: the theme, or the computer's ("Computer")
+function renderThemes() {
+  const mine = store.get('pb-theme', null);
+  const chip = (value, ...label) => {
+    const b = h('button', 'ov-pc' + (value === mine ? ' on' : ''), ...label);
+    b.setAttribute('aria-pressed', String(value === mine));
+    b.addEventListener('click', (e) => { e.stopPropagation(); haptic(); store.set('pb-theme', value); buildLayout(); renderThemes(); });
+    return b;
+  };
+  $('ovThemes').replaceChildren(h('b', 'ov-label', t('s.display.theme')), chip(null, icon('monitor', 'm'), t('panel.computer')),
+    ...THEMES.map((n) => chip(n, t('s.display.theme.' + n.replace(/-(\w)/, (_, c) => c.toUpperCase())))));
 }
 window.openOverview = openOverview;
 
@@ -2872,6 +2888,11 @@ $('ovAod').addEventListener('click', (e) => { e.stopPropagation(); haptic(); set
 $('nAodExit').addEventListener('click', (e) => { e.stopPropagation(); setAod(false); });
 document.body.classList.toggle('aod', aodOn);
 $('ovBridge').addEventListener('click', (e) => { e.stopPropagation(); haptic(); closeOverview(); bridge?.openBridge?.(); });
+$('ovSet').addEventListener('click', (e) => {
+  e.stopPropagation(); haptic();
+  $('ovThemes').hidden = !$('ovThemes').hidden;
+  $('ovSet').setAttribute('aria-expanded', String(!$('ovThemes').hidden));
+});
 $('ovConn').addEventListener('click', (e) => { e.stopPropagation(); haptic(); closeOverview(); bridge?.connectionSettings?.(); });
 
 let dotsHoldTimer = 0, dotsHoldStart = null, heldDots = false;
@@ -3605,11 +3626,11 @@ function applyWallpaper(w = {}) {
   }
 }
 
+const THEMES = ['default', 'amoled', 'midnight', 'warm', 'graphite', 'white', 'porcelain', 'crt', 'mac', 'mac-dark', 'mac-purple'];
 function applyTheme() {
-  // ponytail: a theme kept on the phone wins over the agent's, since the installed agent (v0.10.8) resets the new
-  // theme names; set by hand for now (store 'pb-theme'), a picker in the "all pages" view is the upgrade path
+  // the theme picked on the phone (All pages › Settings, store 'pb-theme') wins over the computer's; "Computer" clears it
   const theme = store.get('pb-theme', null) || cfg.display?.theme;
-  const name = ['amoled', 'midnight', 'warm', 'graphite', 'white', 'porcelain', 'crt', 'mac', 'mac-dark', 'mac-purple'].includes(theme) ? theme : 'default';
+  const name = THEMES.includes(theme) ? theme : 'default';
   document.body.dataset.theme = name;
   return name;
 }

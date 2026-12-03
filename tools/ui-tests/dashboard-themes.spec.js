@@ -59,3 +59,31 @@ for (const [theme, want] of Object.entries(looks)) {
     expect([r.calmBefore, r.calmAfter]).toEqual(['none', 'none']);
   });
 }
+
+// All pages › Settings: the theme picked on the phone wins over the computer's, stays after a reload, and "Computer"
+// goes back to the computer's
+test('the phone picks its own theme under All pages › Settings', async ({ page }) => {
+  await page.addInitScript((pages) => {
+    const config = JSON.stringify({ display: { language: 'en', theme: 'midnight' }, night: { enabled: false }, rules: [], shortcuts: [], pages });
+    localStorage.setItem('cfg', config);
+    localStorage.setItem('pb-demo-config', config);
+  }, pages);
+  await page.goto('/panel/');
+  const body = page.locator('body'), themes = page.locator('#ovThemes');
+  await expect(body).toHaveAttribute('data-theme', 'midnight');
+  await page.keyboard.press('o');
+  await expect(themes).toBeHidden();
+  await page.locator('#ovSet').click();
+  await expect(themes).toBeVisible();
+  await expect(page.locator('#ovSet')).toHaveAttribute('aria-expanded', 'true');
+  await expect(themes.locator('button.on')).toHaveText('Computer');
+  await themes.getByRole('button', { name: 'Green CRT' }).click();
+  await expect(body).toHaveAttribute('data-theme', 'crt');
+  await expect(themes.locator('button.on')).toHaveText('Green CRT');
+  await page.reload();
+  await expect(body).toHaveAttribute('data-theme', 'crt');
+  await page.keyboard.press('o');
+  await page.locator('#ovSet').click();
+  await themes.getByRole('button', { name: 'Computer' }).click();
+  await expect(body).toHaveAttribute('data-theme', 'midnight');
+});

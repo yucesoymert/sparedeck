@@ -54,6 +54,34 @@ Windows, Linux ve macOS. Root, SpareDeck hesabı veya bulut hizmeti gerekmez.</p
 
 SpareDeck, tam ekran bir **Android uygulamasını** küçük bir **masaüstü ajanıyla** eşleştirir. Tarayıcı tabanlı görsel düzenleyicide panelinizi oluşturun: **140+ widget**, **30 şablon**, çoklu sayfalar ve canlı önizleme. Birden fazla telefonu kendi düzenleriyle bağlayın veya tek bir telefonu eşleştirilmiş bilgisayarlar arasında değiştirin.
 
+## PhoneBox'tan farkı
+
+SpareDeck, PhoneBox'ın yaptığı her şeyi korur; telefonun masadaki görünümünü ve hissini değiştirir:
+
+### Pano temaları
+
+Her kartı giydiren altı tema; telefonun kendi **Ayarlar** ekranından ya da masaüstü ayarlarından tüm telefonlar için seçilir.
+
+<table>
+<tr><td><img src="screenshots/sparedeck/theme-porcelain.png" alt="Porcelain"><br><sub>Porcelain</sub></td><td><img src="screenshots/sparedeck/theme-crt.png" alt="Green CRT"><br><sub>Green CRT</sub></td><td><img src="screenshots/sparedeck/theme-crt-amber.png" alt="Amber CRT"><br><sub>Amber CRT</sub></td></tr>
+<tr><td><img src="screenshots/sparedeck/theme-mac.png" alt="Classic Mac"><br><sub>Classic Mac</sub></td><td><img src="screenshots/sparedeck/theme-mac-dark.png" alt="Classic Mac dark"><br><sub>Classic Mac dark</sub></td><td><img src="screenshots/sparedeck/theme-mac-purple.png" alt="Classic Mac purple"><br><sub>Classic Mac purple</sub></td></tr>
+</table>
+
+### Sakin ekranlar
+
+İlk sayfa, rakamlara bakmadığınız zamanlar için sakin bir ekrandır: gökyüzü, saat ve hava durumu gösteren bir LED pano, havalimanı tarzı kalkış tabelası, büyük dijital saat ve noktalardan bir dalga manzarası. Aralarında yukarı ya da aşağı kaydırarak geçilir.
+
+<table>
+<tr><td><img src="screenshots/sparedeck/calm-board.png" alt="LED pano"><br><sub>LED pano</sub></td><td><img src="screenshots/sparedeck/calm-flights.png" alt="Kalkış tabelası"><br><sub>Kalkış tabelası</sub></td></tr>
+<tr><td><img src="screenshots/sparedeck/calm-digital.png" alt="Dijital saat"><br><sub>Dijital saat</sub></td><td><img src="screenshots/sparedeck/calm-wave.png" alt="Nokta dalga"><br><sub>Nokta dalga</sub></td></tr>
+</table>
+
+### Stream Deck sayfası
+
+Stream Deck gibi bir tuş sayfası: uygulamalar yalnızca kendi logolarıyla, çerçevesiz görünür; sistem tuşları (ses, sessiz, ekranı kapat, kilit) siyah zemin üzerinde beyaz ikonlardır. Bir tuş herhangi bir uygulamayı, bağlantıyı, klasörü ya da dosyayı açabilir, kısayol tuşu gönderebilir veya komut çalıştırabilir; bilgisayardaki **Ayarlar › Kısayollar** bölümünden eklenir ve düzenlenir.
+
+<p align="center"><img src="screenshots/sparedeck/deck.png" width="780" alt="Stream Deck sayfası: uygulama logoları ve siyah sistem tuşları"></p>
+
 ## Neler yapabilirsiniz?
 
 | Kullanım alanı | Telefonda görünenler |

@@ -56,6 +56,34 @@ SpareDeck pairs a full-screen **Android app** with a small **desktop agent**. Bu
 visual editor: **147 widgets**, **30 templates**, multiple pages and a live preview. Connect several phones with
 their own layouts, or switch one phone between paired computers.
 
+## What's different from PhoneBox
+
+SpareDeck keeps everything PhoneBox does and changes how the phone looks and feels on the desk:
+
+### Dashboard themes
+
+Six themes that dress every card, picked on the phone's own **Settings** screen or for every phone in the desktop settings.
+
+<table>
+<tr><td><img src="docs/screenshots/sparedeck/theme-porcelain.png" alt="Porcelain"><br><sub>Porcelain</sub></td><td><img src="docs/screenshots/sparedeck/theme-crt.png" alt="Green CRT"><br><sub>Green CRT</sub></td><td><img src="docs/screenshots/sparedeck/theme-crt-amber.png" alt="Amber CRT"><br><sub>Amber CRT</sub></td></tr>
+<tr><td><img src="docs/screenshots/sparedeck/theme-mac.png" alt="Classic Mac"><br><sub>Classic Mac</sub></td><td><img src="docs/screenshots/sparedeck/theme-mac-dark.png" alt="Classic Mac dark"><br><sub>Classic Mac dark</sub></td><td><img src="docs/screenshots/sparedeck/theme-mac-purple.png" alt="Classic Mac purple"><br><sub>Classic Mac purple</sub></td></tr>
+</table>
+
+### Calm screens
+
+The first page is a quiet screen for when you are not looking at numbers: an LED board with the sky, time and weather, a split-flap departures board, a big digital clock and a dot-wave landscape. Swipe up or down to switch.
+
+<table>
+<tr><td><img src="docs/screenshots/sparedeck/calm-board.png" alt="LED board"><br><sub>LED board</sub></td><td><img src="docs/screenshots/sparedeck/calm-flights.png" alt="Split-flap board"><br><sub>Split-flap board</sub></td></tr>
+<tr><td><img src="docs/screenshots/sparedeck/calm-digital.png" alt="Digital clock"><br><sub>Digital clock</sub></td><td><img src="docs/screenshots/sparedeck/calm-wave.png" alt="Dot wave"><br><sub>Dot wave</sub></td></tr>
+</table>
+
+### Stream Deck page
+
+A page of keys like a Stream Deck: an app shows its own logo, nothing around it, and system keys (volume, mute, screen off, lock) are black tiles with white icons. A key can open any app, link, folder or file, type a key combination or run a command; add and arrange them under **Settings › Shortcuts** on the computer.
+
+<p align="center"><img src="docs/screenshots/sparedeck/deck.png" width="780" alt="The Stream Deck page: app logos and black system keys"></p>
+
 ## What you can do
 
 | Use it for | What appears on the phone |

@@ -429,7 +429,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.wh.exRefresh": "Her şeyi şimdi yenile",
       "s.k.customIcon": "Özel simge resimleri",
       "s.k.customIconSaveFirst": "Özel bir ikon resmi yüklemek için burada bir kez kaydet.",
-      "s.k.customIconHint": "PNG, WEBP veya SVG, 512 KB maks. Telefonda emoji'yi (ve uygulamanın kendi ikonunu) değiştirir.",
+      "s.k.customIconHint": "PNG, JPEG, GIF, WEBP veya SVG, 4 MB maks. Telefonda emoji'yi (ve uygulamanın kendi ikonunu) değiştirir.",
       "s.k.iconSize": "Simge boyutu",
       "s.k.iconSizeDefault": "Varsayılan",
       "s.k.iconSizeM": "Orta",

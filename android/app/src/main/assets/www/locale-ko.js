@@ -1032,7 +1032,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.wh.exRefresh": "모든 것을 새로 고침",
       "s.k.customIcon": "사용자 정의 아이콘 이미지",
       "s.k.customIconSaveFirst": "여기에 사용자 지정 아이콘 이미지를 업로드하려면 한 번 저장합니다.",
-      "s.k.customIconHint": "PNG, WEBP 또는 SVG, 512 KB max. 이모티콘을 재정의 (및 앱의 아이콘) 전화에.",
+      "s.k.customIconHint": "PNG, JPEG, GIF, WEBP 또는 SVG, 4 MB max. 이모티콘을 재정의 (및 앱의 아이콘) 전화에.",
       "s.k.iconSize": "아이콘 크기",
       "s.k.iconSizeDefault": "기본값",
       "s.k.iconSizeM": "보통",

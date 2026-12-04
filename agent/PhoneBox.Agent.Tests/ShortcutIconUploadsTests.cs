@@ -82,8 +82,20 @@ public sealed class ShortcutIconUploadsTests : IDisposable
     [Fact]
     public void UnsupportedContentTypesAreRejected()
     {
-        Assert.Equal("Only PNG, WEBP or SVG icons are supported", _uploads.Save("terminal", "image/gif", [1, 2, 3]));
-        Assert.Equal("Only PNG, WEBP or SVG icons are supported", _uploads.Save("terminal", null, [1, 2, 3]));
+        Assert.Equal("Only PNG, JPEG, GIF, WEBP or SVG icons are supported", _uploads.Save("terminal", "image/bmp", [1, 2, 3]));
+        Assert.Equal("Only PNG, JPEG, GIF, WEBP or SVG icons are supported", _uploads.Save("terminal", null, [1, 2, 3]));
+    }
+
+    [Fact]
+    public void AGifOrAJpegIsAnIconToo()
+    {
+        byte[] gif = [.. "GIF89a"u8, 1, 0, 1, 0], jpeg = [0xFF, 0xD8, 0xFF, 0xE0, 0, 0x10];
+        void Holds(byte[] bytes, string type) { var got = _uploads.Read("terminal")!.Value; Assert.Equal(bytes, got.Bytes); Assert.Equal(type, got.ContentType); }
+        Assert.Null(_uploads.Save("terminal", "image/gif", gif));
+        Holds(gif, "image/gif");
+        Assert.Null(_uploads.Save("terminal", "image/jpeg", jpeg)); // and replaces the GIF
+        Holds(jpeg, "image/jpeg");
+        Assert.Contains("GIF", _uploads.Save("terminal", "image/gif", jpeg));
     }
 
     [Fact]
@@ -122,7 +134,7 @@ public sealed class ShortcutIconUploadsTests : IDisposable
     public void AnEmptyFileIsRejected() => Assert.Equal("The file is empty", _uploads.Save("terminal", "image/png", []));
 
     [Fact]
-    public void TooLargeAnUploadIsRejected() => Assert.Equal($"The icon is larger than {ShortcutIconUploads.MaxBytes / 1024} KB", _uploads.Save("terminal", "image/png", null));
+    public void TooLargeAnUploadIsRejected() => Assert.Equal($"The icon is larger than {ShortcutIconUploads.MaxBytes / 1024 / 1024} MB", _uploads.Save("terminal", "image/png", null));
 
     [Fact]
     public void UploadingAgainInADifferentFormatReplacesTheOldOne()

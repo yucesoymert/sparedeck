@@ -535,7 +535,7 @@ test('the Arabic template dialog inserts the saved page title literally', async 
 test('the shortcut delete button is localized in Arabic without changing its English label', async ({ page }) => {
   await page.goto('/settings/#shortcuts');
   await page.locator('#deck .key:not(.add)').first().click();
-  const deleteButton = page.locator('#editor button.danger');
+  const deleteButton = page.locator('#deck .key.sel .k-del');
   await expect(deleteButton).toHaveAccessibleName('Delete');
   const shortcut = page.locator('#deck .key:not(.add) .kl').first();
   const label = await shortcut.textContent();

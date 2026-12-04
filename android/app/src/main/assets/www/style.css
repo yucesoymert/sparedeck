@@ -971,7 +971,8 @@ html.beat-3 .sess.busy .st, html.beat-4 .sess.shell .st, html.beat-2 .sess.waiti
 }
 /* ponytail: :has() keeps this CSS-only; a WebView without it (Chrome < 105, iOS < 15.4) keeps the black tile behind the logo */
 .deck-grid .key:not(.k-cover):has(.k-icon-img) { background: none; box-shadow: none; }
-.deck-grid .key:not(.k-isz-m, .k-isz-l, .k-isz-max) .k-icon { color: #fff; font-size: 32px; font-size: 48cqmin; line-height: 1; }
+.deck-grid .key:not(.k-isz-m, .k-isz-l, .k-isz-max) .k-icon { font-size: 32px; font-size: 48cqmin; line-height: 1; }
+.deck-grid .key:not(.k-cover) .k-icon { color: #fff; color: var(--kc, #fff); } /* the key's colour, white by default (main.js) */
 .deck-grid .key:not(.k-isz-m, .k-isz-l, .k-isz-max) .k-icon .ico { margin: 0; }
 /* solid glyphs, as on a hardware key: the speaker, the lock's body and the moon are filled, their lines stay lines */
 .deck-grid .key .k-icon .ico:is([data-icon^="volume"], [data-icon^="lock"]) path:first-child,

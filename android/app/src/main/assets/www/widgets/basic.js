@@ -1254,18 +1254,23 @@ W.shortcuts = {
   needs: ['state'],
   create(box, { o }) {
     const all = cfg.shortcuts || [];
-    const ids = Array.isArray(o.ids) && o.ids.length ? o.ids : null;
+    // none ticked = every key, unless the Deck page was made empty in the settings (own)
+    const ids = Array.isArray(o.ids) && (o.ids.length || o.own) ? o.ids : null;
     const list = ids ? ids.map((id) => all.find((s) => s.id === id)).filter(Boolean) : all;
-    if (!list.length) {
+    if (!list.length && !(o.own && all.length) && !(ids && o.rows > 0)) {
       box.append(h('div', 'empty', all.length ? t('w.shortcutsMissing') : t('w.shortcutsWait')));
       return {};
     }
     const cols = Math.min(8, Math.max(1, o.columns || 4));
+    // a grid chosen in the settings (rows) is that many cells, a key or an empty space in each ('' in ids); otherwise
+    // the keys one after another, as many rows as they take
+    const fixed = ids && o.rows > 0 ? Math.min(6, o.rows) : 0;
+    const cells = fixed ? Array.from({ length: cols * fixed }, (_, n) => all.find((s) => s.id === ids[n]) || null) : list;
     // an uploaded picture fills its key, as on a hardware deck (options.cover: false keeps it a centred icon); a key with an
     // icon is an app tile, the icon alone (its name stays its aria-label); only a key without any icon shows its name
-    const grid = h('div', 'deck-grid', ...list.map((s) => keyButton(s, { cover: o.cover !== false, label: !s.icon && s.iconRev == null })));
-    const rows = Math.ceil(list.length / cols);
-    grid.style.gridTemplateColumns = `repeat(${Math.min(cols, list.length)}, 1fr)`;
+    const grid = h('div', 'deck-grid', ...cells.map((s) => (s ? keyButton(s, { cover: o.cover !== false, label: !s.icon && s.iconRev == null }) : h('div', 'deck-gap'))));
+    const rows = fixed || Math.ceil(list.length / cols);
+    grid.style.gridTemplateColumns = `repeat(${fixed ? cols : Math.min(cols, list.length)}, 1fr)`;
     grid.style.gridTemplateRows = `repeat(${rows}, 1fr)`;
     grid.style.setProperty('--rows', rows); // the square tiles are as tall as a row (style.css)
     box.append(grid);

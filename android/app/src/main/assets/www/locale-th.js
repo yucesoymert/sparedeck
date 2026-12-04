@@ -1032,7 +1032,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.wh.exRefresh": "รีเฟรชทุกอย่างตอนนี้",
       "s.k.customIcon": "รูปภาพไอคอนที่กำหนดเอง",
       "s.k.customIconSaveFirst": "บันทึกครั้งเดียว เพื่อโหลดภาพไอคอนที่กำหนดเองที่นี่",
-      "s.k.customIconHint": "PNG, WEBP หรือ SVG ขนาดสูงสุด 512 KB บันทึกภาพเอมโมจิ (และไอคอนของแอพ) ในโทรศัพท์",
+      "s.k.customIconHint": "PNG, JPEG, GIF, WEBP หรือ SVG ขนาดสูงสุด 4 MB บันทึกภาพเอมโมจิ (และไอคอนของแอพ) ในโทรศัพท์",
       "s.k.iconSize": "ขนาดไอคอน",
       "s.k.iconSizeDefault": "ค่าเริ่มต้น",
       "s.k.iconSizeM": "ปานกลาง",

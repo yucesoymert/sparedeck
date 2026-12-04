@@ -158,7 +158,7 @@ test('an error from the picture a repaint replaced does not take the new picture
 test('Open application lists the installed apps; a pick fills the key with the app, its name and logo', async ({ page }) => {
   await page.addInitScript(() => { window.__demoOs = 'macos'; });
   await page.goto('/settings/#shortcuts');
-  await page.locator('.key.add').click();
+  await page.locator('.key.add').first().click(); // the first empty cell
   await expect(page.locator('#editor .kinds button.on')).toHaveText('Open application'); // a new key on a Mac
   await page.locator('#editor .app-pick input').fill('saf');
   await expect(page.locator('#editor .app-list button')).toHaveText(['Safari']);

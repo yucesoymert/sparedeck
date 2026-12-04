@@ -955,6 +955,8 @@ export function keyButton(s, { cover = false, label = true } = {}) {
   const name = String(s.label || '').trim();
   if (!label || !name) b.setAttribute('aria-label', name || s.id);
   b.style.setProperty('--k', s.color || '#6b7280');
+  // on a Deck the key is a black tile and its symbol takes the key's colour; the default grey keeps it white
+  if (s.color && s.color !== '#6b7280') b.style.setProperty('--kc', s.color);
   if (ICON_SIZES.has(s.iconSize)) b.classList.add('k-isz-' + s.iconSize);
   b.dataset.id = s.id;
   b._cover = cover;
@@ -3067,6 +3069,7 @@ let swipeStartPage = 0;
 let swipeStartTime = 0;
 let swipeTracking = false;
 let swipeLastX = 0, swipeLastY = 0;
+let swipeOnDeck = false; // the swipe began on a Deck's keys: up and down switch between the Deck pages
 
 /**
  * Whether a sideways swipe that starts on el turns the page, as the browser decides it from touch-action: the wrap at
@@ -3093,6 +3096,7 @@ pager.addEventListener('touchstart', (e) => {
   swipeStartPage = curPage;
   swipeStartTime = Date.now();
   swipeLastX = swipeStartX; swipeLastY = swipeStartY;
+  swipeOnDeck = !!e.target.closest?.('.deck-grid');
   swipeTracking = true;
 }, { passive: true });
 
@@ -3115,6 +3119,11 @@ function finishSwipe(x, y) {
   if (dt < 700 && Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy) * 1.3) {
     if (dx < 0 && swipeStartPage === pages.length - 1 && curPage === pages.length - 1) wrapTo(0, 1);
     else if (dx > 0 && swipeStartPage === 0 && curPage === 0) wrapTo(pages.length - 1, -1);
+  } else if (swipeOnDeck && dt < 700 && Math.abs(dy) >= 40 && Math.abs(dy) > Math.abs(dx) * 1.3 && swipeStartPage === curPage) {
+    // each Deck page is a setup of its own: up goes to the next one, down to the one before, round in a circle
+    const decks = pages.flatMap((p, i) => (p.widgets?.length === 1 && p.widgets[0].type === 'shortcuts' ? [i] : [])); // a key grid alone
+    const at = decks.indexOf(curPage), dir = dy < 0 ? 1 : -1;
+    if (at >= 0 && decks.length > 1) wrapTo(decks[(at + dir + decks.length) % decks.length], dir, 'Y');
   }
 }
 
@@ -3122,14 +3131,15 @@ let wrapping = false;
 /**
  * The jump from one end to the other (dir 1: last to first, -1: first to last). A smooth scroll would rewind across
  * every page, so the jump stays instant, and the page slides out and the other one in, in the swipe's direction, so it
- * doesn't look like a cut (#956). No slide with reduced motion.
+ * doesn't look like a cut (#956). No slide with reduced motion. axis 'Y': the jump between Deck pages, which slides
+ * up or down with the swipe.
  */
-function wrapTo(i, dir) {
+function wrapTo(i, dir, axis = 'X') {
   if (wrapping) return;
   haptic();
   if (scrollBehavior() === 'auto' || typeof pager.animate !== 'function') { goPage(i, true); return; }
   wrapping = true;
-  const at = (s) => `translateX(${s * 8}%)`;
+  const at = (s) => `translate${axis}(${s * 8}%)`;
   // forwards, so the old page stays out of view until the new one starts to come in
   const out = pager.animate([{ transform: 'none', opacity: 1 }, { transform: at(-dir), opacity: 0 }],
     { duration: 120, easing: 'ease-in', fill: 'forwards' });

@@ -1032,7 +1032,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.wh.exRefresh": "تحديث جميع البيانات فورًا",
       "s.k.customIcon": "صورة الأيقونة المخصصة",
       "s.k.customIconSaveFirst": "احفظ الاختصار أولًا لتتمكن من رفع صورة مخصّصة لأيقونته.",
-      "s.k.customIconHint": "صورة بصيغة PNG أو WEBP أو SVG، بحد أقصى ⁦512 KB⁩. تحلّ محل الرمز التعبيري وأيقونة التطبيق على الهاتف.",
+      "s.k.customIconHint": "صورة بصيغة PNG أو JPEG أو GIF أو WEBP أو SVG، بحد أقصى ⁦4 MB⁩. تحلّ محل الرمز التعبيري وأيقونة التطبيق على الهاتف.",
       "s.k.iconSize": "حجم الأيقونة",
       "s.k.iconSizeDefault": "افتراضي",
       "s.k.iconSizeM": "متوسط",

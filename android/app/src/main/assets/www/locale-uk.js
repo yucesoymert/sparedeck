@@ -1032,7 +1032,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.wh.exRefresh": "Перезавантажити все зараз",
       "s.k.customIcon": "Нетипове зображення піктограми",
       "s.k.customIconSaveFirst": "Зберегти один раз, щоб вивантажити тут нетипове зображення піктограми.",
-      "s.k.customIconHint": "PNG, WEBP або SVG, максимум 512 КБ. Перезаписує емодж (і піктограму програми) на телефоні.",
+      "s.k.customIconHint": "PNG, JPEG, GIF, WEBP або SVG, максимум 4 МБ. Перезаписує емодж (і піктограму програми) на телефоні.",
       "s.k.iconSize": "Розмір значка",
       "s.k.iconSizeDefault": "За замовчуванням",
       "s.k.iconSizeM": "Середній",

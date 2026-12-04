@@ -1032,7 +1032,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.wh.exRefresh": "重新整理所有資料",
       "s.k.customIcon": "自定義圖標",
       "s.k.customIconSaveFirst": "儲存一次以在此上傳自定義圖標圖像。",
-      "s.k.customIconHint": "PNG, WEBP 或 SVG, 512 KB max. 覆盖表情符号 (和应用程序自己的图标) 在手机上.",
+      "s.k.customIconHint": "PNG, JPEG, GIF, WEBP 或 SVG, 4 MB max. 覆盖表情符号 (和应用程序自己的图标) 在手机上.",
       "s.k.iconSize": "圖示大小",
       "s.k.iconSizeDefault": "預設",
       "s.k.iconSizeM": "中",

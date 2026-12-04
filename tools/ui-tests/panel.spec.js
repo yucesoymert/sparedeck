@@ -566,8 +566,8 @@ test('the settings page loads and its sections open', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 860 });
   await page.goto('/settings/#pages');
   await expect(page.locator('#pageTabs .ptab')).not.toHaveCount(0);
-  for (const section of ['Shortcuts', 'Rules', 'Webhooks', 'General', 'Advanced', 'Pages']) {
-    await page.locator('#nav a', { hasText: section }).click();
+  for (const section of ['Deck', 'Rules', 'Webhooks', 'General', 'Advanced', 'Pages']) {
+    await page.locator('#nav').getByRole('link', { name: section, exact: true }).click();
     await expect(page.locator('section.on h2')).toHaveText(section);
   }
   expect(errors).toEqual([]);

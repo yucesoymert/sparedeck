@@ -15,7 +15,7 @@ $app = Join-Path $env:LOCALAPPDATA 'SpareDeck\app'
 $exe = Join-Path $app 'SpareDeckAgent.exe'
 $programs = Join-Path ([Environment]::GetFolderPath('Programs')) 'SpareDeck.lnk'
 $startup = Join-Path ([Environment]::GetFolderPath('Startup')) 'SpareDeck.lnk'
-$uninstallKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{F4854D0A-0000-4AB6-A333-D4E0280DCB74}_is1'
+$uninstallKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{996CF0B5-4BA7-49FB-9E3E-F6C122B83930}_is1'
 
 function Assert([bool]$ok, [string]$what) { if (-not $ok) { throw "FAILED: $what" } ; Write-Host "ok  $what" }
 function Install([string]$tasks, [string]$switch = 'TASKS') {

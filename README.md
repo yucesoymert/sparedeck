@@ -33,7 +33,7 @@
 PC stats, AI coding sessions, music and touch controls over USB or Wi-Fi.<br>
 Windows, Linux and macOS. No root, SpareDeck account or cloud service required.</p>
 
-<p align="center"><sub>SpareDeck is a fork of <a href="https://github.com/ersinkoc/phonebox">PhoneBox</a> by Ersin KOÇ (MIT).</sub></p>
+<p align="center"><sub>Built on <a href="https://github.com/ersinkoc/phonebox">PhoneBox</a> by Ersin KOÇ (MIT): a fork with a reworked look and feel.</sub></p>
 
 <p align="center">
   <a href="https://yucesoymert.github.io/sparedeck/"><b>Try the live demo</b></a> ·
@@ -58,7 +58,9 @@ their own layouts, or switch one phone between paired computers.
 
 ## What's different from PhoneBox
 
-SpareDeck keeps everything PhoneBox does and changes how the phone looks and feels on the desk:
+SpareDeck is built on [PhoneBox](https://github.com/ersinkoc/phonebox) by Ersin KOÇ. The agent, the widgets, the
+integrations and the layout editor are PhoneBox's work, and the credit for them is his. SpareDeck is a UI/UX-focused
+version of it: it keeps everything PhoneBox does and changes how the phone looks and feels on the desk:
 
 ### Dashboard themes
 
@@ -125,9 +127,8 @@ Setup downloads the latest release, checks its SHA-256 checksum, offers missing 
 and opens the settings at <http://127.0.0.1:8765>. It can also install the Android app over USB.
 Run setup again to update or repair the installation while keeping settings and pairings.
 
-> **Windows signing:** release agents are still unsigned: SignPath Foundation accepted SpareDeck and test signing works, and releases are signed once its release certificate is issued.
-> SmartScreen or antivirus software may warn or block them. See the [code signing policy](#code-signing-policy)
-> and [installation warnings](docs/SETUP.md#quick-start). USB debugging should be authorized only on computers you trust.
+> **Windows signing:** release agents are not code-signed.
+> SmartScreen or antivirus software may warn or block them. See the [installation warnings](docs/SETUP.md#quick-start). USB debugging should be authorized only on computers you trust.
 
 Read the scripts before running them: [Windows](setup.ps1) · [Linux/macOS](setup.sh).
 The [installation guide](docs/SETUP.md) covers options, dependencies, install paths, troubleshooting and uninstalling.
@@ -222,21 +223,6 @@ Musl Linux (such as Alpine) has no release build. See the [full compatibility ta
 
 The [UMIDIGI BISON extras](extras/umidigi-bison) contain the reversible, no-root tune-up used on the original development phone.
 
-## Community add-ons
-
-Add-ons are written and maintained by their authors. SpareDeck doesn't review or ship them. They run with your own
-rights on the computer and can change SpareDeck settings through `PUT /api/settings`, so read what an add-on does
-before you install it.
-
-| Add-on | What it does | What it sends outside the PC |
-|---|---|---|
-| [SpareDeck Games Tab](https://github.com/lucasaz/phonebox-games-tab) (Windows) | A Games page with live FPS, cover art and play time, through the push API and a Custom HTML widget | Store / Xbox apps' package names, with the Windows display language and region, to the Microsoft Store catalog (`displaycatalog.mp.microsoft.com`); Steam games' app IDs to the Steam store (`store.steampowered.com`), for the cover address; the phone loads cover images from Microsoft's image servers and from Steam's, whose URL contains the game's Steam app ID |
-| [SpareDeck for GNOME](https://github.com/Gabrielmororo180/phonebox-gnome) (Linux, GNOME) | CPU and the Claude session quota in the GNOME top bar; a click opens the panel, with page tabs, right below it. Also works as a desktop widget | Nothing of its own; the panel it opens makes the same requests as on the phone, such as the weather from `api.open-meteo.com` (see [PRIVACY.md](PRIVACY.md)) |
-| [Phonebox Keyboard Addon](https://github.com/Ultraalmir/Keyboard-Addon-for-SpareDeck) (Windows) | Global keyboard shortcuts for direct page navigation, plus Next / Previous controls and a tray settings panel | Nothing; it only calls the local agent on `127.0.0.1`|
-| [SpareDeck Spellbox](https://github.com/OtosanX/phonebox-spellbox) (Windows) | A companion app and a WoW Forever add-on: spells, action bars, macros, items and pet controls on the panel, through the push API and a Custom HTML widget | Character and action-bar data, launcher labels and pictures you add, to your paired SpareDeck panels only; no other server |
-| [DeskPane](https://github.com/tomarai85/deskpane) (iPhone, iOS 15+) | An unofficial iPhone app built from the iOS companion in [ios/PhoneBox](ios/PhoneBox/README.md), with an iOS look, built and signed by its author, not by SpareDeck; a [TestFlight beta](https://testflight.apple.com/join/9BQYYgP9) for people who don't build with Xcode (TestFlight itself needs iOS 16 or later) | Nothing of its own; the panel makes the same requests as in the Android app, such as the weather from `api.open-meteo.com` (see [PRIVACY.md](PRIVACY.md)). TestFlight sends crash reports, usage data such as session and install counts, and feedback you choose to send, to Apple and the developer |
-| [SpareDeck Reminders](https://github.com/Varucard/phonebox-reminders) (Windows) | Reminders and alarms written in a note on the panel and shown as SpareDeck notifications, through the push API, Note, Pushed value and Custom HTML widgets. Adds one page and two shortcuts to the SpareDeck settings, a desktop shortcut that opens a window to manage reminders from the computer, a Startup shortcut with a background PowerShell process, one Task Scheduler task per reminder, and a copy of `config.json` (which can hold your SpareDeck keys) in its folder; its uninstaller removes all of them | Nothing; it only calls the local agent on `127.0.0.1` |
-
 ## Security & privacy
 
 The desktop settings server listens on `127.0.0.1:8765`. USB reaches the agent through `adb reverse` on a loopback
@@ -266,43 +252,6 @@ python tools/demo-server.py
 Open <http://127.0.0.1:8790/panel/> or <http://127.0.0.1:8790/settings/>.
 See [development commands](docs/DEVELOPMENT.md#development) for running the agent, building the APK and testing changes.
 Contributions are welcome; start with [CONTRIBUTING.md](CONTRIBUTING.md).
-
-## Code signing policy
-
-Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by
-[SignPath Foundation](https://signpath.org/).
-
-- **Windows agent:** SignPath Foundation accepted the project and a test-signed build passed; releases stay unsigned
-  until the Foundation's release certificate is issued.
-  The intended signing target is `SpareDeckAgent.exe` in the `win-x64` and `win-arm64` release zips, built by the
-  [release workflow](.github/workflows/release.yml). Every signing request requires manual approval.
-  Bundled runtime and library notices are in [THIRD-PARTY-NOTICES.txt](agent/PhoneBox.Agent/THIRD-PARTY-NOTICES.txt).
-- **Android app:** release APKs use the project's own signing key, independently of SignPath.
-- **Team roles:** committer, reviewer and signing approver: [yucesoymert](https://github.com/yucesoymert).
-  Pull requests from other contributors are reviewed before merging.
-- **Privacy:** see the [privacy policy](PRIVACY.md).
-
-## Thanks
-
-People who tested SpareDeck on their own hardware:
-
-- [anandyakshit](https://github.com/anandyakshit): Android 7 support, on an Android 7.1.1 phone ([#73](https://github.com/yucesoymert/sparedeck/issues/73)).
-
-## Sponsor
-
-<!-- sponsor: WrongStack -->
-<p align="center">
-  <a href="https://wrongstack.com">
-    <img src="docs/sponsors/wrongstack.svg" width="900" alt="Sponsored by WrongStack — open-source AI coding with durable memory and multi-agent workflows. Explore wrongstack.com.">
-  </a>
-</p>
-<p align="center">
-  <strong>Supported by <a href="https://wrongstack.com">WrongStack</a></strong> ·
-  An open-source AI coding agent that remembers your codebase.<br>
-  <a href="https://wrongstack.com"><strong>Explore WrongStack →</strong></a> ·
-  <a href="https://github.com/wrongstack/wrongstack"><strong>View on GitHub &amp; give it a star ★</strong></a>
-</p>
-<!-- /sponsor: WrongStack -->
 
 ## Star History
 

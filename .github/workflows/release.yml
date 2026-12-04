@@ -225,7 +225,7 @@ jobs:
           cat >> notes.md <<'EOF'
 
           ---
-          [Code signing policy](https://github.com/yucesoymert/sparedeck#code-signing-policy) · [Privacy policy](https://github.com/yucesoymert/sparedeck/blob/main/PRIVACY.md)
+          [Privacy policy](https://github.com/yucesoymert/sparedeck/blob/main/PRIVACY.md)
           EOF
       - name: Create the release
         env:

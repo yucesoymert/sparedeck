@@ -1261,10 +1261,13 @@ W.shortcuts = {
       return {};
     }
     const cols = Math.min(8, Math.max(1, o.columns || 4));
-    // an uploaded picture fills its key, as on a Stream Deck (options.cover: false keeps it a centred icon)
-    const grid = h('div', 'deck-grid', ...list.map((s) => keyButton(s, { cover: o.cover !== false })));
+    // an uploaded picture fills its key, as on a Stream Deck (options.cover: false keeps it a centred icon); a key with an
+    // icon is an app tile, the icon alone (its name stays its aria-label); only a key without any icon shows its name
+    const grid = h('div', 'deck-grid', ...list.map((s) => keyButton(s, { cover: o.cover !== false, label: !s.icon && s.iconRev == null })));
+    const rows = Math.ceil(list.length / cols);
     grid.style.gridTemplateColumns = `repeat(${Math.min(cols, list.length)}, 1fr)`;
-    grid.style.gridTemplateRows = `repeat(${Math.ceil(list.length / cols)}, 1fr)`;
+    grid.style.gridTemplateRows = `repeat(${rows}, 1fr)`;
+    grid.style.setProperty('--rows', rows); // the square tiles are as tall as a row (style.css)
     box.append(grid);
     return { update: () => applyToggles(box) };
   },

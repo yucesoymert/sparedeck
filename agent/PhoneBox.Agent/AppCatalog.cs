@@ -200,7 +200,10 @@ public sealed partial class AppCatalog(ConfigStore config, ILogger<AppCatalog> l
         return true;
     }
 
-    private static byte[]? MakeIcon(AppEntry app)
+    internal static byte[]? MakeIcon(AppEntry app) => MakeIcon(app, 96);
+
+    /// <summary>A <paramref name="px"/> px PNG of the bundle's icon, kept on disk per size.</summary>
+    internal static byte[]? MakeIcon(AppEntry app, int px)
     {
         var dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "phonebox-app-icons");
         var id = IdOf(app.Path);
@@ -211,7 +214,7 @@ public sealed partial class AppCatalog(ConfigStore config, ILogger<AppCatalog> l
         try
         {
             Directory.CreateDirectory(dir);
-            var out1 = System.IO.Path.Combine(dir, id + ".png");
+            var out1 = System.IO.Path.Combine(dir, px == 96 ? id + ".png" : $"{id}-{px}.png");
             if (File.Exists(out1)) return File.ReadAllBytes(out1);
 
             // 1) the icon file the bundle names in Info.plist (.icns)
@@ -221,13 +224,13 @@ public sealed partial class AppCatalog(ConfigStore config, ILogger<AppCatalog> l
             {
                 if (!iconName.EndsWith(".icns", StringComparison.OrdinalIgnoreCase)) iconName += ".icns";
                 var icns = System.IO.Path.Combine(app.Path, "Contents", "Resources", System.IO.Path.GetFileName(iconName));
-                if (File.Exists(icns) && Run(8000, "/usr/bin/sips", "-s", "format", "png", "--resampleWidth", "96", icns, "--out", tmp) is not null && File.Exists(tmp))
+                if (File.Exists(icns) && Run(8000, "/usr/bin/sips", "-s", "format", "png", "--resampleWidth", px.ToString(System.Globalization.CultureInfo.InvariantCulture), icns, "--out", tmp) is not null && File.Exists(tmp))
                     return Publish(tmp, out1);
             }
 
             // 2) apps whose icon lives only in an asset catalog: Quick Look renders the bundle's icon
             Directory.CreateDirectory(ql);
-            Run(10_000, "/usr/bin/qlmanage", "-t", "-s", "96", "-o", ql, app.Path);
+            Run(10_000, "/usr/bin/qlmanage", "-t", "-s", px.ToString(System.Globalization.CultureInfo.InvariantCulture), "-o", ql, app.Path);
             if (Directory.EnumerateFiles(ql, "*.png").FirstOrDefault() is { } thumb) return Publish(thumb, out1);
         }
         catch { }

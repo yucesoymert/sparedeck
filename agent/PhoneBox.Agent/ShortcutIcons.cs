@@ -31,12 +31,12 @@ internal static class ShortcutIcons
     }
 
     /// <summary>Cheap check for whether <see cref="Icon"/> is worth asking for, without extracting one.</summary>
-    public static bool HasIcon(Shortcut sc) => CachedResolvePath(sc.Cmd) is not null;
+    public static bool HasIcon(Shortcut sc) => CachedResolvePath(Target(sc)) is not null;
 
     /// <summary>A value that changes when the detected program's own icon could have changed (it was reinstalled).</summary>
     public static long? Revision(Shortcut sc)
     {
-        if (CachedResolvePath(sc.Cmd) is not { } path) return null;
+        if (CachedResolvePath(Target(sc)) is not { } path) return null;
         // A plain write time can repeat under heavy load (Windows file timestamps tick in ~15ms steps); folding in
         // the path and size as well means only an actual reinstall (new bytes, almost never the same size) changes
         // this, and a program that merely gets touched without changing does not spuriously change it. A macOS
@@ -61,7 +61,7 @@ internal static class ShortcutIcons
 
     public static byte[]? Icon(Shortcut sc)
     {
-        var path = ResolvePath(sc.Cmd);
+        var path = ResolvePath(Target(sc));
         if (path is null) return null;
 #if WINDOWS
         try
@@ -76,10 +76,40 @@ internal static class ShortcutIcons
         catch { return null; }
 #else
         var name = Path.GetFileNameWithoutExtension(path);
+        // a bundle: 256 px through the All apps converter (it also covers apps whose icon is only in Assets.car), so the
+        // phone's app tiles stay sharp; the 64 px UnixProc icon is for the small process list
+        if (OperatingSystem.IsMacOS() && path.EndsWith(".app", StringComparison.OrdinalIgnoreCase))
+            return AppCatalog.MakeIcon(new AppEntry(AppCatalog.IdOf(path), name, path), 256);
         // UnixProc.Icon only recognises a macOS bundle when the path contains ".app/"; a bare "X.app" has nothing after it.
         var probe = path.EndsWith(".app", StringComparison.OrdinalIgnoreCase) ? path + "/" : path;
         return UnixProc.Icon(name, probe);
 #endif
+    }
+
+    /// <summary>The command whose icon a key shows. On macOS a key usually runs open(1): "open -a Name", "open X.app"
+    /// stand for that app, and "open ~/some/folder" for Finder, so the key gets the app's logo instead of none.</summary>
+    internal static string Target(Shortcut sc) =>
+        OperatingSystem.IsMacOS() && sc.Cmd.Trim() is "open" or "/usr/bin/open" ? MacOpenTarget(sc.Args) ?? sc.Cmd : sc.Cmd;
+
+    internal static readonly string[] MacAppDirs =
+    [
+        "/Applications", "/Applications/Utilities", "/System/Applications", "/System/Applications/Utilities",
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Applications"), "/System/Library/CoreServices",
+    ];
+
+    /// <summary>The .app bundle "open &lt;args&gt;" opens, or null (a URL, a file, an app that is not installed). With -a the
+    /// app is named, so anything after it ("-a Safari https://…", a file to open in it) still shows that app.</summary>
+    internal static string? MacOpenTarget(string? args, IReadOnlyList<string>? dirs = null)
+    {
+        var m = System.Text.RegularExpressions.Regex.Match(args ?? "", @"^\s*(?:-a\s+(?:""([^""]+)""|'([^']+)'|(\S+))(?:\s.*)?|(?:""([^""]+)""|'([^']+)'|(\S+))\s*)$");
+        if (!m.Success) return null;
+        var arg = m.Groups.Values.Skip(1).First(g => g.Success).Value;
+        var isApp = m.Groups[1].Success || m.Groups[2].Success || m.Groups[3].Success || arg.EndsWith(".app", StringComparison.OrdinalIgnoreCase);
+        if (arg.StartsWith('~')) arg = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile) + arg[1..];
+        if (!isApp) return arg.StartsWith('/') && Directory.Exists(arg) ? "/System/Library/CoreServices/Finder.app" : null; // a folder opens in Finder
+        if (arg.Contains('/')) return Directory.Exists(arg) ? arg : null;
+        var bundle = arg.EndsWith(".app", StringComparison.OrdinalIgnoreCase) ? arg : arg + ".app";
+        return (dirs ?? MacAppDirs).Select(d => Path.Combine(d, bundle)).FirstOrDefault(Directory.Exists);
     }
 
     /// <summary>

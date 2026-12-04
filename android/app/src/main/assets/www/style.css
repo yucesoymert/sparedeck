@@ -915,14 +915,11 @@ html.beat-3 .sess.busy .st, html.beat-4 .sess.shell .st, html.beat-2 .sess.waiti
    Chromium 105 (no container query units), where the rule after it is dropped. */
 .key.k-isz-m, .key.k-isz-l, .key.k-isz-max { container-type: size; }
 /* A sized key is a container, so the cq units in the rules every key shares would measure the key instead of the widget:
-   in a Shortcuts grid the name and a program's icon would shrink next to unsized neighbours. The grid computes the
-   widget-relative sizes once (a registered length is resolved where it is set) and a sized key reads them back. */
+   in a Shortcuts grid the name would shrink next to unsized neighbours. The grid computes the widget-relative size once
+   (a registered length is resolved where it is set) and every key reads it back; a program's logo fills its key (below). */
 @property --k-lbl { syntax: '<length>'; inherits: true; initial-value: 14px; }
-@property --k-img { syntax: '<length>'; inherits: true; initial-value: 30px; }
-.deck-grid { --k-lbl: clamp(10px, 3.6cqmin, 14px); --k-img: clamp(16px, 7cqmin, 30px); }
-.deck-grid .key.k-isz-m .k-label, .deck-grid .key.k-isz-l .k-label, .deck-grid .key.k-isz-max .k-label { font-size: var(--k-lbl); }
-.deck-grid .key.k-isz-m .k-icon.k-icon-img:not(.k-icon-up) img, .deck-grid .key.k-isz-l .k-icon.k-icon-img:not(.k-icon-up) img,
-.deck-grid .key.k-isz-max .k-icon.k-icon-img:not(.k-icon-up) img { width: var(--k-img); height: var(--k-img); }
+.deck-grid { --k-lbl: clamp(10px, 3.6cqmin, 14px); }
+.deck-grid .key .k-label { font-size: var(--k-lbl); } /* every key is a container below: all names read the grid's size */
 /* the inline emoji icon carries a trailing margin (.ico.m) meant for text; on a sized key it would push it off-centre */
 .key.k-isz-m .k-icon .ico, .key.k-isz-l .k-icon .ico, .key.k-isz-max .k-icon .ico { margin: 0; }
 .key.k-isz-m .k-icon { font-size: 36px; font-size: min(46cqh, 50cqw); }
@@ -958,6 +955,33 @@ html.beat-3 .sess.busy .st, html.beat-4 .sess.shell .st, html.beat-2 .sess.waiti
 .key.toggle::before { content: ""; position: absolute; top: 9px; right: 9px; width: 9px; height: 9px; border-radius: 50%; background: rgba(255, 255, 255, .16); transition: background .2s, box-shadow .2s; }
 .key.toggle.on::before { background: #4ade80; box-shadow: 0 0 9px #4ade80; }
 .key.toggle.on { filter: brightness(1.18) saturate(1.2); }
+/* Shortcut grid, like a dock or a Stream Deck. A key with the program's own logo (the agent sends it at 256 px) is that
+   logo alone, no tile or frame: the logo has its own shape. Every other key (mute, screen off, lock, an emoji) is a
+   black rounded tile with its icon in white, all in one style; the key's colour is not used here. The key is as tall
+   as a grid row, or as wide as a column when that is less; WebViews without container units keep it filling its cell.
+   A key with its own icon size keeps the sizes above. */
+.deck-grid { container-type: size; place-items: center; }
+@supports (width: 1cqh) {
+  .deck-grid .key { width: min(100%, calc((100cqh - (var(--rows, 1) - 1) * 8px) / var(--rows, 1))); height: auto; aspect-ratio: 1; }
+}
+.deck-grid .key { container-type: size; border-radius: 22%; }
+.deck-grid .key:not(.k-cover) {
+  background: linear-gradient(180deg, #2a2a2c, #0a0a0b);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), inset 0 0 0 1px rgba(255, 255, 255, .05), 0 4px 14px rgba(0, 0, 0, .35);
+}
+/* ponytail: :has() keeps this CSS-only; a WebView without it (Chrome < 105, iOS < 15.4) keeps the black tile behind the logo */
+.deck-grid .key:not(.k-cover):has(.k-icon-img) { background: none; box-shadow: none; }
+.deck-grid .key:not(.k-isz-m, .k-isz-l, .k-isz-max) .k-icon { color: #fff; font-size: 32px; font-size: 48cqmin; line-height: 1; }
+.deck-grid .key:not(.k-isz-m, .k-isz-l, .k-isz-max) .k-icon .ico { margin: 0; }
+/* solid glyphs, as on a Stream Deck: the speaker, the lock's body and the moon are filled, their lines stay lines */
+.deck-grid .key .k-icon .ico:is([data-icon^="volume"], [data-icon^="lock"]) path:first-child,
+.deck-grid .key .k-icon .ico[data-icon="moon"] path { fill: currentColor; }
+/* mute: the slash is drawn twice (main.js), the first copy wide in the tile's colour, so a gap parts it from the speaker */
+.deck-grid .key .k-icon .ico[data-icon="volume-off"] path:nth-child(2) { stroke: #19191a; stroke-width: 5.5; }
+/* a program's logo carries its own margin (macOS draws the tile at 80% of the canvas): the black tiles match its size */
+.deck-grid .key:not(.k-cover):not(:has(.k-icon-img)) { scale: .82; }
+/* a program's logo fills its key whatever the key's icon size (that size is for an upload) */
+.deck-grid .key .k-icon.k-icon-img:not(.k-icon-up) img { width: 64px; height: 64px; width: 100cqmin; height: 100cqmin; border-radius: 0; filter: drop-shadow(0 3px 8px rgba(0, 0, 0, .35)); }
 
 /* ---------- world clocks ---------- */
 .w-worldclock { padding: 6px 4px; }

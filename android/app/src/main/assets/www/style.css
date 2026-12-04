@@ -158,6 +158,10 @@ button { font: inherit; color: inherit; background: none; border: 0; }
 #dots .dot.aim i { background: rgba(255, 255, 255, 0.9); transform: scale(1.5); }
 #dots i { transition: width .25s, background .25s, transform .15s; }
 body.dots-hidden #dots { display: none; }
+/* the dots show while the page changes (or a finger or the keyboard is on them), in a dark pill, then fade (main.js flashDots) */
+#dots:not(.pagebar) { padding-block: 5px; background: rgba(0, 0, 0, .55); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  opacity: 0; transform: translate(-50%, 6px); transition: opacity .35s, transform .35s cubic-bezier(.2, .8, .2, 1); }
+#dots:not(.pagebar):is(.show, :focus-within) { opacity: 1; transform: translateX(-50%); }
 /* the page bar (Settings › Display › Page navigation): the same buttons with the page's icon and name */
 #dots .dot-ic, #dots .dot-nm { display: none; }
 #dots.pagebar {
@@ -979,8 +983,9 @@ html.beat-3 .sess.busy .st, html.beat-4 .sess.shell .st, html.beat-2 .sess.waiti
 .deck-grid .key .k-icon .ico[data-icon="moon"] path { fill: currentColor; }
 /* mute: the slash is drawn twice (main.js), the first copy wide in the tile's colour, so a gap parts it from the speaker */
 .deck-grid .key .k-icon .ico[data-icon="volume-off"] path:nth-child(2) { stroke: #19191a; stroke-width: 5.5; }
-/* a program's logo carries its own margin (macOS draws the tile at 80% of the canvas): the black tiles match its size */
-.deck-grid .key:not(.k-cover):not(:has(.k-icon-img)) { scale: .82; }
+/* a program's logo carries its own margin (macOS draws the tile at 80% of the canvas): the black tiles and an uploaded
+   picture (a GIF too) match its size */
+.deck-grid .key:not(:has(.k-icon-img)) { scale: .82; }
 /* a program's logo fills its key whatever the key's icon size (that size is for an upload) */
 .deck-grid .key .k-icon.k-icon-img:not(.k-icon-up) img { width: 64px; height: 64px; width: 100cqmin; height: 100cqmin; border-radius: 0; filter: drop-shadow(0 3px 8px rgba(0, 0, 0, .35)); }
 
@@ -2717,6 +2722,9 @@ body[data-theme^="crt"] .page:not(:has(.scene-stack))::after { /* scanlines over
   content: ""; position: absolute; inset: 0; z-index: 5; pointer-events: none;
   background: repeating-linear-gradient(transparent 0 2px, rgba(0, 0, 0, .28) 2px 3px);
 }
+/* a Deck page (a key grid alone) is a plain black screen in every theme: no stripe, no scanlines, no backdrop */
+.page:has(.deck-grid):not(:has(.w:not(.w-shortcuts))) { background: #000; }
+.page:has(.deck-grid):not(:has(.w:not(.w-shortcuts)))::before, .page:has(.deck-grid):not(:has(.w:not(.w-shortcuts)))::after { display: none; }
 
 /* Classic Mac: bitmap type, square panels with striped title bars and a checkerboard foot, drawn in two colours:
    --ink and --paper. Three palettes share the rules ([data-theme^="mac"]): black on white (mac, a light theme), white on

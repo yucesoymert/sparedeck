@@ -56,3 +56,15 @@ test("a Deck key's symbol takes the key's colour, and the default grey keeps it 
   await expect.poll(() => ink('red')).toBe('rgb(239, 68, 68)');
   expect(await ink('k')).toBe('rgb(255, 255, 255)');
 });
+
+test('the page dots show while the page changes, then fade', async ({ page }) => {
+  await page.addInitScript((config) => localStorage.setItem('pb-demo-config', config), JSON.stringify({
+    night: { enabled: false }, rules: [], shortcuts: SHORTCUTS, display: { idleReturnSec: 0 }, pages: [deck('d1'), deck('d2')],
+  }));
+  await page.goto('/panel/');
+  const opacity = () => page.locator('#dots').evaluate((d) => getComputedStyle(d).opacity);
+  await expect.poll(opacity, { timeout: 4000 }).toBe('0'); // at rest: out of sight
+  await page.evaluate(() => window.onAndroidKey('next'));
+  await expect.poll(opacity).toBe('1');                    // the page changes: there
+  await expect.poll(opacity, { timeout: 4000 }).toBe('0'); // and gone again
+});

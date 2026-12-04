@@ -285,11 +285,11 @@ test('a value that changes under a filter drops its row out of the list', async 
   await expect(row, 'the label no longer says off, so the filter must drop the row').toBeHidden();
 });
 
-test('an index row carries no icon box, and the open entry stays in the column', async ({ page }) => {
+test('every index row has its icon, and the open entry stays in the column', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/settings/#s/layout');
-  const box = await page.evaluate(() => getComputedStyle(document.querySelector('#nav a[href^="#s/"]'), '::before').content);
-  expect(box, 'a setting row is a name and a value, not an empty icon box').toBe('none');
+  const bare = await page.evaluate(() => [...document.querySelectorAll('#nav a')].filter((a) => !a.querySelector('svg.ico')).map((a) => a.textContent));
+  expect(bare, 'each row is an icon, a name and a value').toEqual([]);
   const tall = await page.evaluate(() => { const n = document.getElementById('nav'); return n.scrollHeight > n.clientHeight + 1; });
   expect(tall, 'the index is taller than the window at this size, or this test says nothing').toBe(true);
   const row = page.locator('#nav a[data-slug]').last();
@@ -312,26 +312,27 @@ test('an index row carries no icon box, and the open entry stays in the column',
   });
   expect(fresh.above, 'a fresh load must not leave the open row above the window').toBeGreaterThanOrEqual(-1);
   expect(fresh.below, 'a fresh load must not leave the open row below the window').toBeGreaterThanOrEqual(-1);
-  // the column also clears the sticky header above it and the window's bottom edge
+  // the column stands inside the window, beside the sticky toolbar and never under it
   const box2 = await page.evaluate(() => {
     const n = document.getElementById('nav').getBoundingClientRect();
     const hdr = document.getElementById('hdr').getBoundingClientRect();
-    return { top: Math.round(n.top), bottom: Math.round(n.bottom), headerBottom: Math.round(hdr.bottom), window: window.innerHeight };
+    return { top: Math.round(n.top), bottom: Math.round(n.bottom), right: Math.round(n.right), headerLeft: Math.round(hdr.left), window: window.innerHeight };
   });
-  expect(box2.top, 'the column must start below the sticky header').toBeGreaterThanOrEqual(box2.headerBottom - 1);
+  expect(box2.top, 'the column must start inside the window').toBeGreaterThanOrEqual(0);
+  expect(box2.right, 'the toolbar must not cover the column').toBeLessThanOrEqual(box2.headerLeft);
   expect(box2.bottom, 'the column must end above the window edge').toBeLessThanOrEqual(box2.window);
 });
 
-test('the column follows the header when the header grows', async ({ page }) => {
-  // above 800 px the header still sticks and its buttons wrap onto a second line at 820: a fixed offset would leave the
-  // filter under it
-  await page.setViewportSize({ width: 820, height: 700 });
-  await page.goto('/settings/#s/layout'); // the list's own scroll is not part of this: the column is at its top
-  await expect.poll(() => page.evaluate(() => document.getElementById('hdr').offsetHeight)).toBeGreaterThan(61);
-  const header = await page.evaluate(() => document.getElementById('hdr').offsetHeight);
-  await expect(page.locator('#nav'), 'the column starts under the header, whatever its height').toHaveCSS('top', `${header}px`);
-  await expect.poll(() => page.evaluate(() => Math.round(document.querySelector('.idx-filter input').getBoundingClientRect().top)))
-    .toBeGreaterThanOrEqual(await page.evaluate(() => Math.round(document.getElementById('hdr').getBoundingClientRect().bottom) - 1));
+test('the column stays clear of the toolbar however tall the toolbar grows', async ({ page }) => {
+  // at 920 px the toolbar's buttons wrap onto a second line: the column beside it keeps its filter in view
+  await page.setViewportSize({ width: 920, height: 700 });
+  await page.goto('/settings/#s/layout');
+  const box = await page.evaluate(() => {
+    const filter = document.querySelector('.idx-filter input').getBoundingClientRect(), hdr = document.getElementById('hdr').getBoundingClientRect();
+    return { filterRight: Math.round(filter.right), filterTop: Math.round(filter.top), headerLeft: Math.round(hdr.left) };
+  });
+  expect(box.filterTop).toBeGreaterThanOrEqual(0);
+  expect(box.filterRight, 'the toolbar must not cover the filter').toBeLessThanOrEqual(box.headerLeft);
 });
 
 test('stacked at a narrow width, the setting that opens is on screen', async ({ page }) => {

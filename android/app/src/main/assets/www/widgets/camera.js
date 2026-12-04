@@ -9,17 +9,21 @@ import { W } from '../registry.js';
 // swapped in, so the picture never goes blank between frames.
 const DEFAULT_FPS = 5; // CameraFeeds.DefaultFps
 const STATES = {
-  pick: 'w.camera.pick', starting: 'w.camera.starting', 'no-ffmpeg': 'w.camera.noFfmpeg', unreachable: 'w.camera.unreachable',
+  idle: 'w.tabcast.idle', pick: 'w.camera.pick', starting: 'w.camera.starting', 'no-ffmpeg': 'w.camera.noFfmpeg', unreachable: 'w.camera.unreachable',
   login: 'w.camera.login', 'no-picture': 'w.camera.noPicture', busy: 'w.camera.busy', unknown: 'w.camera.save',
 };
 
+// Tab cast (TabCast.cs) is the same picture loop with another source: a browser tab the SpareDeck extension sends, as
+// often as it comes (the extension sends up to 30 a second).
 W.camera = {
   needs: ['tick'],
   create(box, { o, page, w }) {
+    const tab = w.type === 'tabcast';
     box.classList.add('cam');
     const layers = [h('img', 'cam-img'), h('img', 'cam-img')];
     for (const img of layers) { img.alt = ''; img.style.objectFit = o.fit === 'contain' ? 'contain' : 'cover'; }
-    const note = h('div', 'empty cam-note', t('w.camera.starting'));
+    const waiting = tab ? 'w.tabcast.idle' : 'w.camera.starting';
+    const note = h('div', 'empty cam-note', t(waiting));
     box.append(...layers);
     if (o.caption) box.append(h('div', 'cam-cap', String(o.caption)));
     box.append(note);
@@ -28,7 +32,7 @@ W.camera = {
     let alive = true, running = false, inflight = null, front = 0;
     const urls = [null, null]; // the picture in each layer
     // how often to ask: the camera's own rate (its settings), from the public config
-    const every = () => 1000 / Math.max(1, Math.min(10, +(Array.isArray(cfg.cameras) ? cfg.cameras : []).find((c) => c.id === o.camera)?.fps || DEFAULT_FPS));
+    const every = () => tab ? 1000 / 30 : 1000 / Math.max(1, Math.min(10, +(Array.isArray(cfg.cameras) ? cfg.cameras : []).find((c) => c.id === o.camera)?.fps || DEFAULT_FPS));
 
     // document.hidden: the app went to the background (another app, screen off)
     const visible = () => alive && box.isConnected && !document.hidden && !document.body.classList.contains('night')
@@ -55,7 +59,7 @@ W.camera = {
         // nothing on screen (just shown again, or the last download failed): ask for the latest picture even if this widget
         // was sent it before, instead of an "unchanged" 204
         const fresh = urls[front] ? '' : '&fresh=true';
-        const r = await Promise.race([fetch(`${API}/camera?${wq}${fresh}`, { cache: 'no-store', headers: PANEL_HEADERS, signal: ctl.signal }), deadline]);
+        const r = await Promise.race([fetch(`${API}/${tab ? 'tabcast' : 'camera'}?${wq}${fresh}`, { cache: 'no-store', headers: PANEL_HEADERS, signal: ctl.signal }), deadline]);
         if (r.status === 204) return every(); // the agent has nothing newer than what is shown
         if (r.ok) {
           const url = URL.createObjectURL(await Promise.race([r.blob(), deadline]));
@@ -103,7 +107,7 @@ W.camera = {
       } finally {
         running = false;
         // out of sight: the agent stops the camera soon, so don't keep its last picture for when the widget comes back
-        if (!visible()) { clear(); say(t('w.camera.starting')); }
+        if (!visible()) { clear(); say(t(waiting)); }
       }
     };
 
@@ -117,3 +121,4 @@ W.camera = {
     };
   },
 };
+W.tabcast = W.camera;

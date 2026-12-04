@@ -2731,6 +2731,12 @@ body[data-theme^="crt"] .page:not(:has(.scene-stack))::after { /* scanlines over
 .page:has(.w-pixel):not(:has(.w:not(.w-pixel))) { background: #000; }
 .page:has(.w-pixel):not(:has(.w:not(.w-pixel)))::before, .page:has(.w-pixel):not(:has(.w:not(.w-pixel)))::after { display: none; }
 
+/* and a page of Tab cast alone */
+.page:has(.w-tabcast):not(:has(.w:not(.w-tabcast))) { background: #000; }
+.page:has(.w-tabcast):not(:has(.w:not(.w-tabcast)))::before, .page:has(.w-tabcast):not(:has(.w:not(.w-tabcast)))::after { display: none; }
+.page:has(.w-tabcast):not(:has(.w:not(.w-tabcast))) .w-tabcast { border: 0; border-radius: 0; box-shadow: none; }
+.page:has(.w-tabcast):not(:has(.w:not(.w-tabcast))) .w-tabcast::before, .page:has(.w-tabcast):not(:has(.w:not(.w-tabcast))) .w-tabcast::after { display: none; }
+
 /* Classic Mac: bitmap type, square panels with striped title bars and a checkerboard foot, drawn in two colours:
    --ink and --paper. Three palettes share the rules ([data-theme^="mac"]): black on white (mac, a light theme), white on
    black (mac-dark) and lavender on dark purple (mac-purple). */

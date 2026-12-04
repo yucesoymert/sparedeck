@@ -224,6 +224,37 @@ table.items td.val { font-family: Consolas, monospace; font-size: 12px; max-widt
 .key.add:hover .ki { color: var(--text); }
 .key.dragging { opacity: .35; }
 .key.over { outline: 2px dashed var(--accent); outline-offset: 2px; }
+/* The Deck as the phone shows it (.deck-phone; .phone is the Pages editor's frame): a phone on its side, its black screen, the keys as bare icons in rows (the name is
+   the key's title, and its accessible name). The selected key carries two round buttons: run it, delete it. */
+.deck-phone { max-width: 960px; aspect-ratio: 2.16; margin: 22px 0 44px; padding: 14px; border-radius: 46px; background: #121316;
+  box-shadow: inset 0 0 0 2px #2b2d33, 0 12px 32px rgba(0, 0, 0, .25); }
+.deck-phone .deck { height: 100%; margin: 0; padding: 3.5% 5%; border-radius: 34px; background: #000; gap: 16px 3%; place-items: center; container-type: size; }
+/* a square key, as big as its cell allows: never taller than a row, centred in it, the outline round the key itself */
+.deck-phone .key { min-height: 0; width: min(100%, calc((100cqh - (var(--rows, 1) - 1) * 16px) / var(--rows, 1))); height: auto; aspect-ratio: 1;
+  padding: 0; gap: 0; border-radius: 22%; background: none; box-shadow: none; color: #fff; container-type: size; }
+.deck-phone .deck.picking { display: grid; place-items: center; grid-template: none !important; }
+.grid-pick { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
+.grid-pick button { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 14px 16px; border: 0; border-radius: 14px;
+  background: #1c1d21; color: #e8e9ec; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.grid-pick button:hover { background: #2a2b30; }
+.gp-mini { display: grid; gap: 4px; width: 96px; }
+.gp-mini i { aspect-ratio: 1; border-radius: 4px; background: #3a3c42; }
+.deck-grids { margin-left: auto; }
+.deck-grids button:disabled { opacity: .4; cursor: default; }
+.deck-phone .key:hover:not(.sel) { background: rgba(255, 255, 255, .07); }
+.deck-phone .key .ki { width: 100%; font-size: 58cqmin; background: #2c2d31; color: var(--kc, #fff); } /* a built-in command's tile, grey on the black screen as on the phone */
+.deck-phone .key .ki:has(img) { background: none; }
+.deck-phone .key .ki .ico { width: 1em; height: 1em; }
+.deck-phone .key .kl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.deck-phone .key.sel { outline: 2px solid #fff; outline-offset: 3px; }
+.deck-phone .key.add { outline: 2px dashed #2c2e33; outline-offset: -2px; background: none; }
+.deck-phone .key.add .ki { color: #5d6169; background: none; font-size: 34cqmin; }
+.deck-phone .key.add:hover .ki { color: #fff; }
+.key .k-act { position: absolute; top: -10px; z-index: 1; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center;
+  font-size: 15px; cursor: pointer; background: #fff; color: #111; box-shadow: 0 1px 4px rgba(0, 0, 0, .45); }
+.key .k-test { left: -10px; }
+.key .k-del { right: -10px; background: #e5484d; color: #fff; }
+.key .k-act:hover { filter: brightness(1.1); }
 /* the editor: what a key does, as a list to pick from, and the installed apps with their logos */
 .kinds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 .kinds button { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 10px; border: 0; background: var(--field); color: var(--text); font: inherit; text-align: start; cursor: pointer; }
@@ -249,6 +280,40 @@ table.items td.val { font-family: Consolas, monospace; font-size: 12px; max-widt
 .emojis { display: flex; gap: 2px; flex-wrap: wrap; margin-top: 4px; }
 .emojis button { border: 0; background: none; font-size: 18px; width: 30px; height: 30px; border-radius: 6px; cursor: pointer; color: inherit; display: inline-grid; place-items: center; }
 .emojis button:hover { background: var(--panel-2); }
+/* the chosen tab is bold, and no wider for it: each name keeps the room its bold self takes (an invisible bold copy) */
+.bold-safe { display: inline-grid; }
+.bold-safe::after { content: attr(data-text); font-weight: 600; height: 0; overflow: hidden; visibility: hidden; }
+#deckTabs .seg button { display: inline-flex; align-items: center; gap: .35em; }
+#deckTabs .seg button .ico { margin: 0; }
+.deck-grids button { width: 62px; padding-inline: 0; } /* the grids are a fixed set: fixed widths, the chosen one bold */
+.deck-head { gap: 8px; margin-top: 12px; }
+.deck-head .deck-ico { font-size: 20px; width: 40px; height: 40px; padding: 0; display: inline-grid; place-items: center; }
+.deck-head .deck-ico .ico { margin: 0; }
+/* an icon choice drops down under its button, over what is below it */
+.ico-drop { position: relative; }
+.ico-drop .emojis { position: absolute; top: calc(100% + 6px); left: 0; z-index: 20; width: 336px; margin: 0; padding: 8px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 10px 30px rgba(0, 0, 0, .28); }
+.ico-drop .emojis[hidden] { display: none; }
+.ico-drop .emojis .icon-input { width: 100%; margin-top: 6px; font-size: 16px; }
+/* the key editor, compact: the icon, its picture and its size on one line; the colours as a row of swatches */
+.key-ico { font-size: 22px; width: 44px; height: 44px; padding: 0; display: inline-grid; place-items: center; }
+.key-ico .ico { margin: 0; }
+.ico-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.swatches .sw-default { background: #fff; box-shadow: inset 0 0 0 1px var(--line); }
+.swatches input[type="color"] { width: 22px; height: 22px; padding: 0; border: 0; border-radius: 6px; background: none; cursor: pointer; }
+.kinds { gap: 4px; }
+/* the key's right-click menu */
+.key-menu { position: fixed; z-index: 50; width: 300px; padding: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+  box-shadow: 0 12px 34px rgba(0, 0, 0, .32); }
+.key-menu .km-head { font-size: 11.5px; font-weight: 600; color: var(--muted); margin: 4px 4px 2px; }
+.key-menu .emojis { margin: 0 0 6px; }
+.key-menu .swatches { margin: 2px 4px 8px; }
+.key-menu .km-sep { height: 1px; background: var(--line); margin: 4px 0; }
+.key-menu .km-item { display: flex; align-items: center; width: 100%; gap: 4px; padding: 8px; border: 0; border-radius: 8px; background: none; color: var(--text); font: inherit; font-size: 13.5px; text-align: start; cursor: pointer; }
+.key-menu .km-item:hover:not(:disabled) { background: var(--panel-2); }
+.key-menu .km-item:disabled { opacity: .45; cursor: default; }
+.key-menu .km-note { font-size: 12px; color: var(--muted); margin: -4px 8px 4px 30px; }
+.kinds button { padding: 6px 10px; font-size: 13px; }
 input[type=color] { width: 42px; height: 34px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel-2); padding: 2px; }
 .icon-input { width: 70px; text-align: center; font-size: 20px; }
 .custom-icon-preview { width: 30px; height: 30px; object-fit: contain; border-radius: 6px; background: var(--panel-2); }
@@ -724,7 +789,9 @@ header #save { padding-inline: 16px; }
     <section id="shortcuts">
       <h2 data-i18n="s.nav.shortcuts">Deck</h2>
       <p class="lead" data-i18n="s.shortcuts.lead">Select a key to edit. Drag to reorder.</p>
-      <div class="deck" id="deck"></div>
+      <div class="row" id="deckTabs" style="margin-top:18px"></div>
+      <div id="deckHead"></div>
+      <div class="deck-phone"><div class="deck" id="deck"></div></div>
       <div class="editor" id="editor"></div>
     </section>
 
@@ -1381,7 +1448,7 @@ const h = (tag, attrs = {}, ...kids) => {
   const e = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) {
     if (k === 'class') e.className = v;
-    else if (k === 'style' && typeof v === 'object') Object.assign(e.style, v);
+    else if (k === 'style' && typeof v === 'object') for (const [p, x] of Object.entries(v)) p.startsWith('--') ? e.style.setProperty(p, x) : (e.style[p] = x); // a custom property only takes setProperty
     else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
     else if (v === true) e.setAttribute(k, '');
     else if (v !== false && v != null) e.setAttribute(k, v);
@@ -1531,6 +1598,7 @@ const ICONS = {
   'shuffle': '<path d="m18 14 4 4-4 4"/><path d="m18 2 4 4-4 4"/><path d="M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22"/><path d="M2 6h1.972a4 4 0 0 1 3.6 2.2"/><path d="M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45"/>',
   'sliders-vertical': '<path d="M4 21L4 14"/><path d="M4 10L4 3"/><path d="M12 21L12 12"/><path d="M12 8L12 3"/><path d="M20 21L20 16"/><path d="M20 12L20 3"/><path d="M2 14L6 14"/><path d="M10 8L14 8"/><path d="M18 16L22 16"/>',
   'trash-2': '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><path d="M10 11L10 17"/><path d="M14 11L14 17"/>',
+  'mic': '<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/>',
   'umbrella': '<path d="M22 12a10.06 10.06 1 0 0-20 0Z"/><path d="M12 12v8a2 2 0 0 0 4 0"/><path d="M12 2v1"/>',
   'volume-1': '<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/>',
 };
@@ -1564,6 +1632,8 @@ const rich = (text) => {
 // The same text without those emoji, for places that cannot hold an icon (<option>, title tooltips).
 const plain = (text) => String(text == null ? '' : text).replace(EMOJI_RE, '').replace(/\s+/g, ' ').trim();
 
+const DEFAULT_KEY_COLOR = '#6b7280'; // the agent's own default: the symbol stays white on the Deck
+const keyInk = (s) => (s.color && s.color !== DEFAULT_KEY_COLOR ? s.color : '#fff'); // as the phone draws it (main.js keyButton)
 const COLORS = ['#ef4444', '#f97316', '#f59e0b', '#e5b84b', '#84cc16', '#22c55e', '#14b8a6', '#0ea5e9', '#2f80ed', '#6366f1', '#a855f7', '#ec4899', '#d97757', '#64748b', '#9ca3af'];
 const EMOJIS = ['⌨️', '💻', '📁', '📝', '🌐', '🎧', '🎵', '💬', '📧', '📅', '🧮', '⚙️', '✂️', '📊', '🔇', '🔊', '🌙', '🔒', '🚀', '🐙', '🐳', '🧪', '🛠️', '📦', '🎮', '📷', '🎙️', '⭐', '✳️', '🦊'];
 let osName = 'windows';
@@ -1613,6 +1683,7 @@ let saved = '';        // last saved JSON (dirty check)
 let cfgVersion = null; // version of the settings file this page loaded; a save over a newer one is refused
 let spotifyOpen = false; // the Spotify connection section stays open across the re-render a save does
 let selKey = 0;
+let deckPage = -1; // the page of the Deck section's tab (an index into cfg.pages); -1 = the first Deck page
 
 // ---------------------------------------------------------------- helpers
 function toast(msg, err = false) {
@@ -1761,8 +1832,57 @@ const widgetDef = (type) => catalog.widgets.find((w) => w.type === type) || { ty
 const curPage = () => cfg.pages[selPage];
 
 function deckCols() {
-  for (const p of cfg.pages) for (const w of p.widgets || []) if (w.type === 'shortcuts') return w.options?.columns || 4;
-  return 4;
+  return curDeck()?.w.options?.columns || 4;
+}
+// The Deck pages: every page that is a key grid alone, each a setup of its own (the phone switches between them with a
+// swipe up or down; a page with a few keys among other widgets is not one). A grid shows its ticked keys; none ticked =
+// every key, unless the grid was made empty here (options.own). A grid with rows is a fixed grid of columns × rows
+// cells, its ids one per cell and '' for an empty one.
+const deckPages = () => cfg.pages.flatMap((p, i) => (p.widgets?.length === 1 && p.widgets[0].type === 'shortcuts' ? [{ p, i, w: p.widgets[0] }] : []));
+const curDeck = () => { const d = deckPages(); return d.find((x) => x.i === deckPage) || d[0] || null; };
+const deckIds = (w) => (Array.isArray(w?.options?.ids) && (w.options.ids.length || w.options.own) ? w.options.ids : null);
+// a key a page lists needs its id before the first save (the agent keeps an id it is given); such an id is not the
+// agent's until the save, so the key cannot take an upload yet (load() starts the list over)
+const earlyIds = new Set();
+const keyId = (s) => s.id || (earlyIds.add(s.id = 'k-' + crypto.randomUUID().slice(0, 8)), s.id);
+/** The page's keys as its own list, from the first change on: a page that showed every key keeps the ones it shows. */
+const pinDeck = (w) => deckIds(w) || Object.assign(w.options ??= {}, { ids: cfg.shortcuts.map(keyId), own: true }).ids;
+// the grids offered, columns × rows
+const DECK_GRIDS = [[3, 2], [4, 2], [4, 3], [5, 3], [6, 3], [6, 4]];
+/** The Deck page's cells: the id in each (or ''), and its grid. A grid not chosen yet is as many rows as the keys take,
+ *  with a cell to spare for a new key. No Deck page at all: every key, in the order of the list. */
+function deckGrid(w) {
+  const o = w?.options || {}, cols = o.columns || 4;
+  const ids = (w && deckIds(w)) || cfg.shortcuts.map((s) => s.id);
+  const rows = o.rows || Math.ceil((ids.length + 1) / cols);
+  return { cols, rows, chosen: !!o.rows, cells: Array.from({ length: cols * rows }, (_, n) => ids[n] || '') };
+}
+function setDeckGrid(w, cols, rows) {
+  const ids = pinDeck(w);
+  ids.length = Math.min(ids.length, cols * rows); // only empty cells are cut: a grid too small for the keys is not offered
+  Object.assign(w.options, { columns: cols, rows });
+  renderDeck(); changed();
+}
+/** Puts what is in cell a into cell b and the other way round. */
+function swapCells(w, a, b) {
+  const ids = pinDeck(w);
+  while (ids.length <= Math.max(a, b)) ids.push('');
+  [ids[a], ids[b]] = [ids[b], ids[a]];
+  renderDeck(); changed();
+}
+// the icon choice closes on a click anywhere else, or Escape
+document.addEventListener('pointerdown', (e) => { for (const d of document.querySelectorAll('.ico-drop')) if (!d.contains(e.target)) d.querySelector('.emojis').hidden = true; });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.querySelectorAll('.ico-drop .emojis').forEach((x) => (x.hidden = true)); });
+function addDeckPage() {
+  // the Deck pages that show every key keep the keys they show now, or the new page's keys would turn up on them too
+  for (const { w } of deckPages()) pinDeck(w);
+  // no grid yet: the Deck section asks for one first
+  const w = { type: 'shortcuts', x: 0, y: 0, w: 12, h: 6, options: { ...defaultOptions('shortcuts'), columns: deckCols(), ids: [], own: true } };
+  let n = deckPages().length + 1;
+  while (cfg.pages.some((p) => p.title === `Deck ${n}`)) n++;
+  cfg.pages.push({ id: '', title: `Deck ${n}`, icon: '🎛️', enabled: true, widgets: [w] });
+  deckPage = cfg.pages.length - 1;
+  renderPages(); renderDeck(); changed();
 }
 
 // A Clock or AI quotas widget without a Providers list of its own follows the shared one in AI quotas › Tracked AI
@@ -4323,33 +4443,83 @@ function paintDeckIcon(ki, s) {
 /** Repaints one shortcut's card after its icon was uploaded or removed, without rebuilding the grid (and losing focus). */
 function repaintDeckIcon(id) {
   const i = cfg.shortcuts.findIndex((x) => x.id === id);
-  const k = i < 0 ? null : $('deck').querySelectorAll('.key:not(.add)')[i];
+  const k = i < 0 ? null : $('deck').querySelector(`.key[data-k="${i}"]`);
   if (!k) return;
   forgetDeckPic(id);
   paintDeckIcon(k.querySelector('.ki'), cfg.shortcuts[i]);
 }
+/** A Deck tab's face: its icon, and its name in a box as wide as the name in bold. */
+const tabFace = (p) => [p.icon ? rich(p.icon) : null, h('span', { class: 'bold-safe', 'data-text': p.title || '' }, p.title || '')];
 function renderDeck() {
-  const deck = $('deck');
-  deck.style.setProperty('--cols', deckCols());
+  const deck = $('deck'), cur = curDeck(), g = deckGrid(cur?.w);
+  $('deckTabs').replaceChildren(h('div', { class: 'seg', role: 'group' }, ...deckPages().map((d) => h('button', { type: 'button', class: d.i === cur?.i ? 'on' : '',
+    'aria-pressed': String(d.i === cur?.i), onclick: () => { deckPage = d.i; renderDeck(); } }, ...tabFace(d.p)))),
+  h('button', { class: 'btn sm', onclick: addDeckPage }, t('s.js.newPage')));
+  // the Deck page's own icon (a tap opens the choice) and name, as in Pages
+  const tab = $('deckTabs').querySelector('.seg .on'), p = cur?.p;
+  const tabText = () => tab?.replaceChildren(...tabFace(p));
+  const pick = h('div', { class: 'emojis', hidden: true }, ...['🎛️', ...EMOJIS].map((em) => h('button', { type: 'button', 'aria-label': em,
+    onclick: () => { p.icon = em; ico.replaceChildren(rich(em)); pick.hidden = true; tabText(); renderTabsOnly(); changed(); } }, rich(em))));
+  const ico = p && h('button', { type: 'button', class: 'btn deck-ico', title: t('s.z.iconEmoji'), 'aria-label': t('s.z.iconEmoji'), onclick: () => { pick.hidden = !pick.hidden; } }, rich(p.icon || '◻'));
+  $('deckHead').replaceChildren(...(p ? [h('div', { class: 'row deck-head' }, h('div', { class: 'ico-drop' }, ico, pick),
+    h('input', { type: 'text', value: p.title || '', placeholder: t('s.js.pageName'), 'aria-label': t('s.js.pageName'), style: { maxWidth: '320px', fontWeight: '600' },
+      oninput: (e) => { p.title = e.target.value; tabText(); renderTabsOnly(); changed(); } }),
+    // as Pages' own Delete page: the keys stay in the list of keys, for another page or a rule
+    h('button', { class: 'btn sm danger', disabled: cfg.pages.length === 1, onclick: () => {
+      if (!confirm(t('s.js.deletePageConfirm', { title: p.title }))) return;
+      cfg.pages.splice(cur.i, 1);
+      if (selPage > cur.i || selPage >= cfg.pages.length) selPage--;
+      deckPage = -1; selWidget = -1; renderPages(); renderDeck(); changed();
+    } }, t('s.js.deletePage')), gridPick(false))] : []));
+  // the grid: a choice of columns × rows, drawn small; one too small for the keys placed is not offered
+  function gridPick(big) {
+    const last = g.cells.findLastIndex(Boolean);
+    return h('div', { class: big ? 'grid-pick' : 'seg deck-grids', role: 'group' }, ...DECK_GRIDS.map(([c, r]) => h('button', { type: 'button',
+      class: g.chosen && c === g.cols && r === g.rows ? 'on' : '', disabled: c * r <= last, 'aria-pressed': String(g.chosen && c === g.cols && r === g.rows),
+      onclick: () => setDeckGrid(cur.w, c, r) },
+      big ? h('span', { class: 'gp-mini', style: { gridTemplateColumns: `repeat(${c}, 1fr)` } }, ...Array.from({ length: c * r }, () => h('i'))) : null, `${c} × ${r}`)));
+  }
+  const shown = new Set(g.cells.map((id) => cfg.shortcuts.findIndex((s) => s.id === id)));
+  if (!shown.has(selKey)) selKey = g.cells.map((id) => cfg.shortcuts.findIndex((s) => s.id === id)).find((i) => i >= 0) ?? -1;
   deck.textContent = '';
-  cfg.shortcuts.forEach((s, i) => {
+  deck.classList.toggle('picking', !!cur && !g.chosen && !g.cells.some(Boolean));
+  if (deck.classList.contains('picking')) { deck.append(gridPick(true)); renderEditor(); return; }
+  // as the phone lays them out: the page's columns and rows, a key or an empty cell in each
+  deck.style.setProperty('--rows', g.rows);
+  deck.style.gridTemplateColumns = `repeat(${g.cols}, minmax(0, 1fr))`;
+  deck.style.gridTemplateRows = `repeat(${g.rows}, minmax(0, 1fr))`;
+  const cell = (k, n) => {
+    k.dataset.i = n;
+    k.draggable = !!cur && !k.classList.contains('add');
+    k.addEventListener('dragstart', (e) => { k.classList.add('dragging'); e.dataTransfer.setData('text/plain', n); });
+    k.addEventListener('dragend', () => k.classList.remove('dragging'));
+    k.addEventListener('dragover', (e) => { e.preventDefault(); k.classList.add('over'); });
+    k.addEventListener('dragleave', () => k.classList.remove('over'));
+    k.addEventListener('drop', (e) => { e.preventDefault(); k.classList.remove('over'); const from = +e.dataTransfer.getData('text/plain'); if (!Number.isNaN(from) && from !== n) swapCells(cur.w, from, n); });
+    return k;
+  };
+  g.cells.forEach((id, n) => {
+    const i = id ? cfg.shortcuts.findIndex((x) => x.id === id) : -1, s = cfg.shortcuts[i];
+    if (!s) { deck.append(cell(h('div', { class: 'key add', onclick: () => addShortcut(n) }, h('span', { class: 'ki' }, icon('plus')), h('span', { class: 'kl' }, t('s.k.newShortcut'))), n)); return; }
     const ki = h('span', { class: 'ki' }, rich(s.icon || '•'));
     paintDeckIcon(ki, s);
-    const k = h('div', { class: 'key' + (i === selKey ? ' sel' : ''), draggable: 'true', 'data-i': i, style: { '--k': s.color || '#6b7280' },
-      onclick: () => { selKey = i; renderDeck(); } },
-      ki, h('span', { class: 'kl' }, s.label || '(untitled)'));
-    k.style.setProperty('--k', s.color || '#6b7280');
-    dragSort(k, cfg.shortcuts, (from, to) => { selKey = to; renderDeck(); changed(); });
-    deck.append(k);
+    const act = (cls, name, label, run) => h('button', { type: 'button', class: 'k-act ' + cls, title: label, 'aria-label': label,
+      onclick: (e) => { e.stopPropagation(); run(); } }, icon(name));
+    deck.append(cell(h('div', { class: 'key' + (i === selKey ? ' sel' : ''), 'data-k': i, title: s.label || '', style: { '--kc': keyInk(s) },
+      onclick: () => { selKey = i; renderDeck(); }, oncontextmenu: (e) => { selKey = i; renderDeck(); keyMenu(e, s); } },
+      ki, h('span', { class: 'kl' }, s.label || '(untitled)'),
+      i === selKey ? [act('k-test', 'play', t('s.test'), testKey), act('k-del', 'trash-2', t('s.r.del'), delKey)] : null), n));
   });
-  deck.append(h('div', { class: 'key add', onclick: addShortcut }, h('span', { class: 'ki' }, icon('plus')), h('span', { class: 'kl' }, t('s.k.newShortcut'))));
   renderEditor();
 }
 
-function addShortcut() {
+/** A new key, in cell n of the Deck page shown. */
+function addShortcut(n) {
   const s = { id: '', label: t('s.k.newShortcut'), icon: '⭐', color: '#0ea5e9', cmd: '' };
   keyType.set(s, osName === 'macos' ? 'app' : 'web'); // the usual new key; the list above the fields changes it
+  const w = curDeck()?.w, ids = w && pinDeck(w); // pinned before the new key is in the list
   cfg.shortcuts.push(s);
+  if (ids) { while (ids.length <= n) ids.push(''); ids[n] = keyId(s); }
   selKey = cfg.shortcuts.length - 1;
   renderDeck();
   changed();
@@ -4359,7 +4529,9 @@ function addShortcut() {
 function renderEditor() {
   const ed = $('editor');
   ed.textContent = '';
-  const s = cfg.shortcuts[selKey];
+  const s = cfg.shortcuts[selKey], cur = curDeck();
+  // the selected key's cell; with no Deck page, its place in the list of keys
+  const cells = cur ? deckGrid(cur.w).cells : cfg.shortcuts, at = cur ? cells.indexOf(s?.id) : selKey;
   if (!s) { ed.append(h('p', { class: 'lead', style: { margin: 0 } }, t('s.k.noShortcuts'))); return; }
 
   const upd = (key, val, rerender = true) => { s[key] = val; if (rerender) renderDeckKeysOnly(); changed(); };
@@ -4367,10 +4539,16 @@ function renderEditor() {
     h('input', { type: 'text', class: key === 'label' ? '' : 'technical-input', value: s[key] ?? '', placeholder: ph, oninput: (e) => upd(key, e.target.value) }),
     hint ? h('span', { class: 'hint' }, hint) : null);
 
-  const iconIn = h('input', { type: 'text', class: 'icon-input', value: s.icon || '', maxlength: 8, oninput: (e) => upd('icon', e.target.value) });
-  const colorIn = h('input', { type: 'color', value: s.color || '#6b7280', oninput: (e) => { upd('color', e.target.value); markSwatch(); } });
-  const sw = h('div', { class: 'swatches' }, ...COLORS.map((c) => h('button', { title: c, style: { background: c }, 'data-c': c,
-    onclick: () => { colorIn.value = c; upd('color', c); markSwatch(); } })));
+  // the icon: a button showing it, its choices dropping down (any other emoji can be typed in there)
+  const icoBtn = h('button', { type: 'button', class: 'btn key-ico', title: t('s.z.iconEmoji'), 'aria-label': t('s.z.iconEmoji'), onclick: () => { drop.hidden = !drop.hidden; } }, rich(s.icon || '•'));
+  const setIcon = (em) => { upd('icon', em); icoBtn.replaceChildren(rich(em || '•')); };
+  const iconIn = h('input', { type: 'text', class: 'icon-input', value: s.icon || '', maxlength: 8, 'aria-label': t('s.z.iconEmoji'), oninput: (e) => setIcon(e.target.value) });
+  const drop = h('div', { class: 'emojis', hidden: true }, ...EMOJIS.map((em) => h('button', { type: 'button', 'data-emoji': em, title: em, 'aria-label': em,
+    onclick: () => { iconIn.value = em; setIcon(em); drop.hidden = true; } }, rich(em))), iconIn);
+  // the colour of the key's symbol on the Deck (an app's logo or a picture keeps its own); white is the default
+  const colorIn = h('input', { type: 'color', title: t('s.z.colour'), value: s.color || '#6b7280', oninput: (e) => { upd('color', e.target.value); markSwatch(); } });
+  const sw = h('div', { class: 'swatches' }, ...[[DEFAULT_KEY_COLOR, 'sw-default'], ...COLORS.map((c) => [c, ''])].map(([c, cls]) => h('button', { type: 'button', class: cls, title: c, style: cls ? {} : { background: c }, 'data-c': c,
+    onclick: () => { colorIn.value = c; upd('color', c); markSwatch(); } })), colorIn);
   const markSwatch = () => sw.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.c === s.color));
   markSwatch();
   const cmdIn = h('input', { type: 'text', class: 'technical-input', value: s.cmd || '', placeholder: t('s.k.cmdPlaceholder'), oninput: (e) => upd('cmd', e.target.value, false) });
@@ -4381,18 +4559,14 @@ function renderEditor() {
     h('div', { class: 'row', style: { justifyContent: 'space-between', marginBottom: '12px' } },
       h('h3', {}, t('s.k.edit')),
       h('div', { class: 'row', style: { gap: '6px' } },
-        h('button', { class: 'btn sm', onclick: () => moveKey(-1), disabled: selKey === 0 }, t('s.js.earlier')),
-        h('button', { class: 'btn sm', onclick: () => moveKey(1), disabled: selKey === cfg.shortcuts.length - 1 }, t('s.js.later')),
-        h('button', { class: 'btn sm', onclick: testKey }, icon('play', 'm'), t('s.test')),
-        h('button', { class: 'btn sm danger', onclick: delKey }, t('s.r.del')))),
+        h('button', { class: 'btn sm', onclick: () => moveKey(-1), disabled: at <= 0 }, t('s.js.earlier')),
+        h('button', { class: 'btn sm', onclick: () => moveKey(1), disabled: at === cells.length - 1 }, t('s.js.later')))),
     h('div', { class: 'grid2' },
       h('div', {},
         text('label', t('s.k.label'), t('s.k.labelHint')),
-        h('div', { class: 'field' }, h('label', {}, t('s.z.iconEmoji')), h('div', { class: 'row' }, iconIn),
-          h('div', { class: 'emojis' }, ...EMOJIS.map((em) => h('button', { 'data-emoji': em, title: em, 'aria-label': em, onclick: () => { iconIn.value = em; upd('icon', em); } }, rich(em))))),
-        customIconField(s),
+        h('div', { class: 'field' }, h('label', {}, t('s.z.iconEmoji')), h('div', { class: 'ico-row' }, h('div', { class: 'ico-drop' }, icoBtn, drop), customIconField(s))),
         iconSizeField(s, upd),
-        h('div', { class: 'field' }, h('label', {}, t('s.z.colour')), h('div', { class: 'row' }, colorIn), sw)),
+        h('div', { class: 'field' }, h('label', {}, t('s.z.colour')), sw)),
       h('div', {}, ...actionFields(s, upd, text, cmdIn, preset),
         h('div', { class: 'field' }, h('label', {}, tc('Id')), s.id ? h('code', {}, s.id) : h('span', { class: 'hint' }, t('s.k.genOnSave'))))));
 }
@@ -4406,17 +4580,73 @@ function iconSizeField(s, upd) {
         upd('iconSize', v || undefined);
         for (const b of seg.children) { const on = b === e.currentTarget; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }
       } }, label)));
-  return h('div', { class: 'field' }, h('label', {}, t('s.k.iconSize')), h('div', { class: 'row' }, seg),
-    h('span', { class: 'hint' }, t('s.k.iconSizeHint')));
+  return h('div', { class: 'field', title: t('s.k.iconSizeHint') }, h('label', {}, t('s.k.iconSize')), h('div', { class: 'row' }, seg));
 }
 
 // A custom icon image (PNG, WEBP or SVG) overrides both the emoji and the auto-detected program icon on the phone.
 // Needs a saved shortcut id, so a brand new one must be saved once before it can be uploaded.
-function customIconField(s) {
-  if (!s.id) return h('div', { class: 'field' }, h('label', {}, t('s.k.customIcon')),
-    h('span', { class: 'hint' }, t('s.k.customIconSaveFirst')));
+// A key's own picture (PNG, JPEG, GIF, WEBP or SVG: a GIF moves on the phone too) goes to the agent at once, by the key's
+// saved id; the key's card shows it as soon as it is there.
+const ICON_TYPES = '.png,.jpg,.jpeg,.gif,.webp,.svg,image/png,image/jpeg,image/gif,image/webp,image/svg+xml';
+async function iconRequest(s, method, body) {
+  const headers = body ? { 'Content-Type': body.type } : {};
+  if (cfgVersion) headers['X-Config-Version'] = cfgVersion;
+  const res = await fetch(`/api/settings/shortcut-icon?id=${encodeURIComponent(s.id)}`, { method, headers, body });
+  const j = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(j.error || t(method === 'POST' ? 's.k.uploadFailed' : 's.k.removeFailed'));
+  if (j.version) cfgVersion = j.version;
+  toast(t(method === 'POST' ? 's.k.iconUploaded' : 's.k.iconRemoved'));
+  repaintDeckIcon(s.id);
+}
+/** A hidden file input that uploads the picture picked for the key, then calls done. */
+const iconFileInput = (s, done = () => {}) => h('input', { type: 'file', accept: ICON_TYPES, style: { display: 'none' }, onchange: async (e) => {
+  const f = e.target.files[0];
+  e.target.value = '';
+  if (!f) return;
+  try { await iconRequest(s, 'POST', f); } catch (err) { toast(err.message, true); }
+  done();
+} });
+async function removeKeyPicture(s) { try { await iconRequest(s, 'DELETE'); } catch (err) { toast(err.message, true); } }
 
-  const preview = h('img', { class: 'custom-icon-preview', alt: '', onerror: () => (preview.style.visibility = 'hidden'), onload: () => (preview.style.visibility = 'visible') });
+// Right-click on a key: its icon, its colour, a picture (or GIF) of its own, and back to the default (a white symbol)
+function keyMenu(e, s) {
+  e.preventDefault();
+  closeKeyMenu();
+  const saved = s.id && !earlyIds.has(s.id);
+  const apply = (key, val) => { s[key] = val; renderDeckKeysOnly(); renderEditor(); changed(); };
+  const file = saved ? iconFileInput(s, () => { if (selKey === cfg.shortcuts.indexOf(s)) renderEditor(); }) : null;
+  const row = (ico, label, run, disabled = false, cls = '') => h('button', { type: 'button', class: 'km-item ' + cls, disabled, onclick: () => { closeKeyMenu(); run(); } }, icon(ico, 'm'), label);
+  const menu = h('div', { class: 'key-menu', id: 'keyMenu', role: 'menu' },
+    h('div', { class: 'km-head' }, t('s.z.iconEmoji')),
+    h('div', { class: 'emojis' }, ...EMOJIS.map((em) => h('button', { type: 'button', 'data-emoji': em, title: em, 'aria-label': em, onclick: () => { apply('icon', em); closeKeyMenu(); } }, rich(em)))),
+    h('div', { class: 'km-head' }, t('s.z.colour')),
+    h('div', { class: 'swatches' }, ...[DEFAULT_KEY_COLOR, ...COLORS].map((c) => h('button', { type: 'button', title: c, class: (c === DEFAULT_KEY_COLOR ? 'sw-default' : '') + (c === (s.color || DEFAULT_KEY_COLOR) ? ' on' : ''),
+      style: c === DEFAULT_KEY_COLOR ? {} : { background: c }, onclick: () => { apply('color', c); closeKeyMenu(); } }))),
+    h('div', { class: 'km-sep' }),
+    file,
+    row('image', t('s.k.upload') + '…', () => file.click(), !saved),
+    saved ? null : h('div', { class: 'km-note' }, t('s.k.customIconSaveFirst')),
+    row('rotate-ccw', t('s.k.iconSizeDefault'), async () => {
+      delete s.iconSize;
+      apply('color', DEFAULT_KEY_COLOR);
+      if (saved && deckPics.get(s.id)?.url) await removeKeyPicture(s); // only a key that shows a picture has one to remove
+    }));
+  document.body.append(menu);
+  // at the pointer, kept inside the window
+  const r = menu.getBoundingClientRect();
+  menu.style.left = Math.min(e.clientX, innerWidth - r.width - 8) + 'px';
+  menu.style.top = Math.min(e.clientY, innerHeight - r.height - 8) + 'px';
+}
+function closeKeyMenu() { $('keyMenu')?.remove(); }
+document.addEventListener('pointerdown', (e) => { if (!e.target.closest?.('#keyMenu')) closeKeyMenu(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeKeyMenu(); });
+addEventListener('scroll', closeKeyMenu, true);
+
+/** The picture that replaces the icon: inline, next to the icon's button (its explanation is the buttons' tooltip). */
+function customIconField(s) {
+  if (!s.id || earlyIds.has(s.id)) return h('span', { class: 'hint' }, t('s.k.customIconSaveFirst'));
+
+  const preview = h('img', { class: 'custom-icon-preview', alt: '', hidden: true, onerror: () => (preview.hidden = true), onload: () => (preview.hidden = false) });
   // fetch(), not <img src>: an <img> whose request 404s (most shortcuts have no icon at all) logs a console error;
   // fetch()'s own failure does not, and a plain 404 is not an error here — there may be nothing to show.
   let previewUrl = null;
@@ -4425,7 +4655,7 @@ function customIconField(s) {
     // guards against two overlapping calls (load, then an upload before it settles): a superseded call must not
     // revoke the newer call's URL out from under the <img>, or overwrite it with its own (stale) response
     const mine = ++refreshSeq;
-    preview.style.visibility = 'hidden';
+    preview.hidden = true;
     if (previewUrl) { URL.revokeObjectURL(previewUrl); previewUrl = null; }
     try {
       const res = await fetch(`/api/shortcuts/icon?id=${encodeURIComponent(s.id)}&v=${Date.now()}`);
@@ -4437,41 +4667,11 @@ function customIconField(s) {
     } catch (_) {}
   };
   refresh();
-  const file = h('input', { type: 'file', accept: '.png,.webp,.svg,image/png,image/webp,image/svg+xml', style: { display: 'none' },
-    onchange: async (e) => {
-      const f = e.target.files[0];
-      e.target.value = '';
-      if (!f) return;
-      try {
-        const headers = { 'Content-Type': f.type };
-        if (cfgVersion) headers['X-Config-Version'] = cfgVersion;
-        const res = await fetch(`/api/settings/shortcut-icon?id=${encodeURIComponent(s.id)}`, { method: 'POST', headers, body: f });
-        const j = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(j.error || t('s.k.uploadFailed'));
-        if (j.version) cfgVersion = j.version;
-        toast(t('s.k.iconUploaded'));
-        repaintDeckIcon(s.id);
-      } catch (err) { toast(err.message, true); }
-      refresh();
-    } });
-  return h('div', { class: 'field' }, h('label', {}, t('s.k.customIcon')),
-    h('div', { class: 'row', style: { alignItems: 'center', gap: '8px' } },
+  const file = iconFileInput(s, refresh);
+  return h('div', { class: 'row', role: 'group', 'aria-label': t('s.k.customIcon'), title: t('s.k.customIconHint'), style: { alignItems: 'center', gap: '8px' } },
       preview, file,
       h('button', { class: 'btn sm', type: 'button', onclick: () => file.click() }, t('s.k.upload') + '…'),
-      h('button', { class: 'btn sm', type: 'button', onclick: async () => {
-        try {
-          const headers = {};
-          if (cfgVersion) headers['X-Config-Version'] = cfgVersion;
-          const res = await fetch(`/api/settings/shortcut-icon?id=${encodeURIComponent(s.id)}`, { method: 'DELETE', headers });
-          const j = await res.json().catch(() => ({}));
-          if (!res.ok) throw new Error(j.error || t('s.k.removeFailed'));
-          if (j.version) cfgVersion = j.version;
-          toast(t('s.k.iconRemoved'));
-          repaintDeckIcon(s.id);
-        } catch (err) { toast(err.message, true); }
-        refresh();
-      } }, t('s.k.remove'))),
-    h('span', { class: 'hint' }, t('s.k.customIconHint')));
+      h('button', { class: 'btn sm', type: 'button', onclick: async () => { await removeKeyPicture(s); refresh(); } }, t('s.k.remove')));
 }
 
 // What a key does, picked from a list: a website, an app (with its logo, from the installed apps), a file or folder,
@@ -4548,7 +4748,7 @@ function appPicker(s) {
         onclick: () => {
           s.cmd = 'open'; s.args = `-a ${quoteArg(a.name)}`; s.label = a.name;
           pickedIcon.set(s, appIconUrl(a.id)); // shown at once; once saved, the agent finds the same logo itself
-          const i = cfg.shortcuts.indexOf(s), k = $('deck').querySelectorAll('.key:not(.add)')[i];
+          const k = $('deck').querySelector(`.key[data-k="${cfg.shortcuts.indexOf(s)}"]`);
           if (k) paintDeckIcon(k.querySelector('.ki'), s);
           changed(); renderDeckKeysOnly(); renderEditor();
         } }, h('img', { src: appIconUrl(a.id), alt: '', loading: 'lazy' }), h('span', {}, a.name))) : [h('span', { class: 'hint', style: { padding: '8px' } }, tc('No apps found'))]));
@@ -4680,17 +4880,19 @@ function valueFields(s) {
 }
 
 function renderDeckKeysOnly() {
-  const keys = $('deck').querySelectorAll('.key:not(.add)');
   cfg.shortcuts.forEach((s, i) => {
-    const k = keys[i];
+    const k = $('deck').querySelector(`.key[data-k="${i}"]`);
     if (!k) return;
-    k.style.setProperty('--k', s.color || '#6b7280');
+    k.style.setProperty('--kc', keyInk(s));
     // the emoji is the fallback: a card whose uploaded picture arrived keeps the picture
     if (!deckPics.get(s.id)?.url && !pickedIcon.has(s)) k.querySelector('.ki').replaceChildren(rich(s.icon || '•'));
     k.querySelector('.kl').textContent = s.label || '(untitled)';
   });
 }
+/** The selected key one cell earlier or later, swapping with what is there (a key or an empty cell). */
 function moveKey(d) {
+  const w = curDeck()?.w;
+  if (w) { const a = deckGrid(w).cells.indexOf(cfg.shortcuts[selKey].id); swapCells(w, a, a + d); return; }
   const j = selKey + d;
   [cfg.shortcuts[selKey], cfg.shortcuts[j]] = [cfg.shortcuts[j], cfg.shortcuts[selKey]];
   selKey = j; renderDeck(); changed();
@@ -4701,6 +4903,8 @@ function delKey() {
   cfg.shortcuts.splice(selKey, 1);
   // a key that cycles through the deleted one no longer lists it (the select would otherwise show another key for it)
   for (const o of cfg.shortcuts) if (Array.isArray(o.cycle)) o.cycle = o.cycle.filter((id) => id !== s.id);
+  // the pages that listed it keep its cell, empty, and stay their own: a list left empty would mean every key
+  for (const { w } of deckPages()) { const ids = deckIds(w); if (ids?.includes(s.id)) Object.assign(w.options, { ids: ids.map((id) => (id === s.id ? '' : id)), own: true }); }
   selKey = Math.max(0, selKey - 1);
   renderDeck(); changed();
 }
@@ -5458,6 +5662,7 @@ async function load({ keepView = false } = {}) {
   // in English that has display.language = "vi" would otherwise render every editor in English and never rebuild them
   if (window.PhoneBoxI18n) applyLanguageUi(cfg.display?.language || 'auto');
   else localizeCatalog();
+  earlyIds.clear();
   forgetDeckPics(); // the settings were just re-read: an icon may have been uploaded or removed elsewhere
   renderPages(); renderDeck(); renderRules(); renderCalendars(); renderFeeds(); renderCameras(); renderConsole(); renderNetAdapters(); renderCharge(); bindForm();
   // the editors fill in the sections and fields they own (feeds, cameras, an action's "enabled", ...), so the

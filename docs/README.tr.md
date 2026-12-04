@@ -30,7 +30,7 @@
 </p>
 
 <p align="center"><b>Eski bir Android telefonu bilgisayarınız için bir masaüstü kontrol paneline dönüştürün.</b><br>
-USB veya Wi-Fi üzerinden PC istatistikleri, yapay zekâ kodlama oturumları, müzik ve dokunmatik kontroller.<br>
+USB veya Wi-Fi üzerinden PC istatistikleri, yapay zekâ kodlama oturumları, müzik, dokunmatik kontroller ve ikinci ekran olarak bir tarayıcı sekmesi.<br>
 Windows, Linux ve macOS. Root, SpareDeck hesabı veya bulut hizmeti gerekmez.</p>
 
 <p align="center"><sub>Ersin KOÇ'un <a href="https://github.com/ersinkoc/phonebox">PhoneBox</a> projesi (MIT) üzerine kuruludur: görünümü ve kullanımı yenilenmiş bir çatal.</sub></p>
@@ -60,39 +60,60 @@ SpareDeck, Ersin KOÇ'un [PhoneBox](https://github.com/ersinkoc/phonebox) projes
 entegrasyonlar ve düzen editörü PhoneBox'ın emeğidir ve bunların hakkı ona aittir. SpareDeck bunun UI/UX odaklı bir
 sürümüdür: PhoneBox'ın yaptığı her şeyi korur, telefonun masadaki görünümünü ve hissini değiştirir:
 
+### Sekme yayını (Tab cast): telefon ikinci ekran olarak
+
+Bir tarayıcı sekmesini telefona koyun, bilgisayarda çalışmaya devam edin: bir video, bir canlı yayın, bir pano. Sekme arka planda kalabilir ya da pencere küçültülebilir; Chrome yayınlanan bir sekmeyi çizmeye devam eder, böylece görüntü telefonda akmaya, ses de bilgisayarda çalmaya devam eder.
+
+- **SpareDeck Tab Cast** eklentisine bir tıklama yayını başlatır, bir tıklama daha durdurur. Chrome, Edge, Brave ve Arc'ta çalışır.
+- USB üzerinden saniyede 30 kareye kadar; eklentinin rozeti telefona kaç kare gittiğini gösterir.
+- YouTube'da bir videoda `F`'ye basın, telefonu yalnızca video doldursun: Chrome yayınlanan sekmenin tam ekranını sekmenin içinde tutar.
+- Yayın açıkken gece ekranı gelmez, yayın bitince geri gelir.
+- Kareler yalnızca bilgisayarınızdaki ajana gider, ajan da onları yalnızca bu eklentiden kabul eder.
+
+[extras/tabcast](../extras/tabcast) klasöründen kurun (`chrome://extensions` içinde Paketlenmemiş öğe yükle), ardından **Tab cast** widget'ını kendi sayfasına ekleyin.
+
+<p align="center"><img src="screenshots/sparedeck/tabcast.png" width="780" alt="Arka plandaki bir sekmeden video gösteren Tab cast sayfası"></p>
+
+### Yapay zekâ kullanımı bir bakışta
+
+Bir ajan çalışırken önemli olan her şey, masanın öbür ucundan okunacak şekilde: her planın 5 saatlik ve haftalık limitlerinin ne kadarı kullanıldı, ne zaman sıfırlanıyor ve bu hızla limit ondan önce doluyor mu; her Claude Code, Codex, Grok ve Cursor oturumu, ne yaptığı ve hangisinin sizi beklediği; ve hepsinin çalıştığı bilgisayar. Burada Amber CRT temasıyla.
+
+<table>
+<tr><td><img src="screenshots/sparedeck/ai-amber.png" width="440" alt="AI kotaları: Claude ve Codex limitleri ve hız"><br><sub>AI kotaları: Claude ve Codex limitleri ve hız</sub></td><td><img src="screenshots/sparedeck/sessions-amber.png" width="440" alt="Oturumlar ve GitHub incelemeleri"><br><sub>Oturumlar ve GitHub incelemeleri</sub></td></tr>
+<tr><td><img src="screenshots/sparedeck/system-amber.png" width="440" alt="CPU, GPU, bellek ve ağ"><br><sub>CPU, GPU, bellek ve ağ</sub></td><td><img src="screenshots/sparedeck/dashboard-amber.png" width="440" alt="Pano: saat, göstergeler, müzik ve tuşlar"><br><sub>Pano: saat, göstergeler, müzik ve tuşlar</sub></td></tr>
+</table>
+
 ### Pano temaları
 
 Her kartı giydiren altı tema; telefonun kendi **Ayarlar** ekranından ya da masaüstü ayarlarından tüm telefonlar için seçilir.
 
 <table>
-<tr><td><img src="screenshots/sparedeck/theme-porcelain.png" alt="Porcelain"><br><sub>Porcelain</sub></td><td><img src="screenshots/sparedeck/theme-crt.png" alt="Green CRT"><br><sub>Green CRT</sub></td><td><img src="screenshots/sparedeck/theme-crt-amber.png" alt="Amber CRT"><br><sub>Amber CRT</sub></td></tr>
-<tr><td><img src="screenshots/sparedeck/theme-mac.png" alt="Classic Mac"><br><sub>Classic Mac</sub></td><td><img src="screenshots/sparedeck/theme-mac-dark.png" alt="Classic Mac dark"><br><sub>Classic Mac dark</sub></td><td><img src="screenshots/sparedeck/theme-mac-purple.png" alt="Classic Mac purple"><br><sub>Classic Mac purple</sub></td></tr>
+<tr><td><img src="screenshots/sparedeck/theme-porcelain.png" width="300" alt="Porcelain"><br><sub>Porcelain</sub></td><td><img src="screenshots/sparedeck/theme-crt.png" width="300" alt="Green CRT"><br><sub>Green CRT</sub></td><td><img src="screenshots/sparedeck/theme-crt-amber.png" width="300" alt="Amber CRT"><br><sub>Amber CRT</sub></td></tr>
+<tr><td><img src="screenshots/sparedeck/theme-mac.png" width="300" alt="Classic Mac"><br><sub>Classic Mac</sub></td><td><img src="screenshots/sparedeck/theme-mac-dark.png" width="300" alt="Classic Mac dark"><br><sub>Classic Mac dark</sub></td><td><img src="screenshots/sparedeck/theme-mac-purple.png" width="300" alt="Classic Mac purple"><br><sub>Classic Mac purple</sub></td></tr>
 </table>
 
 ### Sakin ekranlar
 
-İlk sayfa, rakamlara bakmadığınız zamanlar için sakin bir ekrandır: gökyüzü, saat ve hava durumu gösteren bir LED pano, havalimanı tarzı kalkış tabelası, büyük dijital saat ve noktalardan bir dalga manzarası. Aralarında yukarı ya da aşağı kaydırarak geçilir.
+İlk sayfa, rakamlara bakmadığınız zamanlar için sakin bir ekrandır: gökyüzü, saat ve hava durumuyla bir LED pano, bir split-flap kalkış panosu, büyük bir dijital saat ve noktalardan bir dalga manzarası. Değiştirmek için yukarı ya da aşağı kaydırın.
 
 <table>
-<tr><td><img src="screenshots/sparedeck/calm-board.png" alt="LED pano"><br><sub>LED pano</sub></td><td><img src="screenshots/sparedeck/calm-flights.png" alt="Kalkış tabelası"><br><sub>Kalkış tabelası</sub></td></tr>
-<tr><td><img src="screenshots/sparedeck/calm-digital.png" alt="Dijital saat"><br><sub>Dijital saat</sub></td><td><img src="screenshots/sparedeck/calm-wave.png" alt="Nokta dalga"><br><sub>Nokta dalga</sub></td></tr>
+<tr><td><img src="screenshots/sparedeck/calm-board.png" width="440" alt="LED pano"><br><sub>LED pano</sub></td><td><img src="screenshots/sparedeck/calm-flights.png" width="440" alt="Split-flap pano"><br><sub>Split-flap pano</sub></td></tr>
+<tr><td><img src="screenshots/sparedeck/calm-digital.png" width="440" alt="Dijital saat"><br><sub>Dijital saat</sub></td><td><img src="screenshots/sparedeck/calm-wave.png" width="440" alt="Nokta dalgası"><br><sub>Nokta dalgası</sub></td></tr>
 </table>
 
-### Deck sayfası
+### Deck sayfaları
 
-Deck, düz siyah ekranda bir tuş sayfasıdır: uygulamalar yalnızca kendi logolarıyla, çerçevesiz görünür; sistem tuşları (ses, sessiz, ekranı kapat, kilit) siyah zemin üzerinde beyaz ikonlardır. Bir tuş herhangi bir uygulamayı, bağlantıyı, klasörü ya da dosyayı açabilir, kısayol tuşu gönderebilir veya komut çalıştırabilir; ikonu yerine kendi resminizi ya da bir GIF'i de gösterebilir. İstediğiniz kadar Deck sayfası açabilirsiniz, her birinin kendi ızgarası olur (3×2'den 6×4'e); tuşların üzerinde yukarı ya da aşağı kaydırarak birinden diğerine geçilir. Bilgisayardaki **Ayarlar › Deck** bölümünden eklenir ve düzenlenir.
+Deck, düz siyah ekranda bir tuş sayfasıdır: uygulamalar yalnızca kendi logolarıyla, çerçevesiz görünür; sistem tuşları (ses, sessiz, ekranı kapat, kilit) siyah zemin üzerinde beyaz ikonlardır.
+
+- Bir tuş bir uygulamayı, bağlantıyı, klasörü ya da dosyayı açar, kısayol tuşu ya da metin yazar, medyayı kontrol eder, makro ya da komut çalıştırır.
+- İstediğiniz kadar Deck sayfası açın, her birinin kendi ızgarası olsun (3×2, 4×2, 4×3, 5×3, 6×3 ya da 6×4); tuşların üzerinde yukarı ya da aşağı kaydırarak birinden diğerine geçin.
+- Bir tuş, ikonu yerine kendi resminizi ya da bir GIF'i (4 MB'a kadar) gösterebilir.
 
 <p align="center"><img src="screenshots/sparedeck/deck.png" width="780" alt="Deck sayfası: uygulama logoları ve siyah sistem tuşları"></p>
 
-### Sekme yayını (Tab cast)
-
-Bir tarayıcı sekmesini, sekme arka plandayken ya da pencere küçültülmüşken telefonda gösterin: bir video, bir canlı yayın, bir pano. Chrome'da (ya da Edge, Brave, Arc'ta) **SpareDeck Tab Cast** eklentisine bir tıklama yayını başlatır, bir tıklama daha durdurur. Görüntü saniyede 30 kareye kadar gelir, ses bilgisayarda çalmaya devam eder ve yayın açıkken gece ekranı gelmez. YouTube'da bir videoda `F`'ye basarsanız telefonda yalnızca video görünür. Eklenti [extras/tabcast](../extras/tabcast) klasöründedir ve yalnızca bilgisayarınızdaki ajanla konuşur.
-
-<p align="center"><img src="screenshots/sparedeck/tabcast.png" width="780" alt="Arka plandaki bir sekmeden video gösteren Tab cast sayfası"></p>
-
 ### Pixel art
 
-Kendi klasörünüzdeki pixel art ve GIF'lerden oluşan, siyah ekranda bir sayfa. Küçük resimler keskin piksellerle büyütülür, GIF'ler hareket etmeye devam eder; klasör sistemin klasör seçme penceresiyle seçilir. iCloud'un yalnızca çevrimiçi tuttuğu resimler gösterilirken indirilir.
+Kendi klasörünüzdeki pixel art ve GIF'lerden oluşan, siyah ekranda bir sayfa. Küçük resimler keskin piksellerle büyütülür, GIF'ler hareket etmeye devam eder; tek bir resim sabitlenebilir ya da hepsi sırayla gösterilebilir. Klasör sistemin klasör seçme penceresiyle seçilir; iCloud'un yalnızca çevrimiçi tuttuğu resimler gösterilirken indirilir.
 
 ### Daha sakin bir telefon
 
@@ -100,13 +121,17 @@ Sayfa noktaları yalnızca sayfa değişirken görünür; tuş, pixel art ya da 
 
 ### Masaüstü ayarları
 
-Bilgisayardaki ayarlar sayfası da yenilendi: grafit bir kenar çubuğu, beyaz bir çalışma alanı ve her uygulamanın kendi ikonuyla fiziksel tuşlar gibi çizilen Deck. Her Deck sayfasının kendi sekmesi vardır: ızgarasını seçin, tuşların yerini sürükleyerek değiştirin, bir tuşa sağ tıklayıp ikonunu, rengini ya da resmini değiştirin. Bir tuşun türü listeden seçilir: web sitesi, uygulama, dosya veya klasör, kısayol tuşu, metin, multimedya, sistem, makro, döngü ya da komut. **Uygulama aç**, Mac'te yüklü uygulamaları ikonlarıyla listeler; tek tıkla tuşun adını, komutunu ve logosunu doldurur. Açık ve koyu görünüm sistemi izler.
+Bilgisayardaki ayarlar sayfası da yenilendi: grafit bir kenar çubuğu, beyaz bir çalışma alanı ve telefonun gösterdiği gibi, tuşu tuşuna bir telefon çerçevesinin içinde çizilen Deck. Açık ve koyu görünüm sistemi izler.
+
+- **Her Deck sayfası için bir sekme:** adını değiştirin, ikon verin, ızgarasını seçin, sayfa ekleyin ya da silin.
+- **Bir tuşu diğerinin üzerine sürükleyin**, yerleri değişsin; bir tuşu seçip doğrudan üzerinde deneyin ya da silin.
+- **Bir tuşa sağ tıklayın**: ikonunu ya da rengini değiştirin, resim ya da GIF yükleyin veya varsayılana dönün.
+- **Uygulama aç**, Mac'te yüklü uygulamaları ikonlarıyla listeler; tek tıkla tuşun adını, komutunu ve logosunu doldurur.
 
 <table>
-<tr><td><img src="screenshots/sparedeck/settings-deck.png" alt="Ayarlar › Deck, açık"><br><sub>Açık</sub></td><td><img src="screenshots/sparedeck/settings-deck-dark.png" alt="Ayarlar › Deck, koyu"><br><sub>Koyu</sub></td></tr>
+<tr><td><img src="screenshots/sparedeck/settings-deck.png" width="440" alt="Ayarlar › Deck, açık"><br><sub>Ayarlar › Deck, açık</sub></td><td><img src="screenshots/sparedeck/settings-deck-dark.png" width="440" alt="Ayarlar › Deck, koyu"><br><sub>Ayarlar › Deck, koyu</sub></td></tr>
+<tr><td><img src="screenshots/sparedeck/settings-key-menu.png" width="440" alt="Tuşa sağ tık: ikon, renk, resim"><br><sub>Tuşa sağ tık: ikon, renk, resim</sub></td><td><img src="screenshots/sparedeck/settings-app-picker.png" width="440" alt="Tuş düzenleyici ve yüklü uygulamalar"><br><sub>Tuş düzenleyici ve yüklü uygulamalar</sub></td></tr>
 </table>
-
-<p align="center"><img src="screenshots/sparedeck/settings-app-picker.png" width="780" alt="Tuş düzenleyici: tuş türleri ve yüklü uygulamalar ikonlarıyla"></p>
 
 ## Neler yapabilirsiniz?
 

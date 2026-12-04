@@ -30,7 +30,7 @@
 </p>
 
 <p align="center"><b>Turn an old Android phone into a desk panel for your computer.</b><br>
-PC stats, AI coding sessions, music and touch controls over USB or Wi-Fi.<br>
+PC stats, AI coding sessions, music, touch controls and a browser tab as a second screen, over USB or Wi-Fi.<br>
 Windows, Linux and macOS. No root, SpareDeck account or cloud service required.</p>
 
 <p align="center"><sub>Built on <a href="https://github.com/ersinkoc/phonebox">PhoneBox</a> by Ersin KOÇ (MIT): a fork with a reworked look and feel.</sub></p>
@@ -62,13 +62,36 @@ SpareDeck is built on [PhoneBox](https://github.com/ersinkoc/phonebox) by Ersin 
 integrations and the layout editor are PhoneBox's work, and the credit for them is his. SpareDeck is a UI/UX-focused
 version of it: it keeps everything PhoneBox does and changes how the phone looks and feels on the desk:
 
+### Tab cast: the phone as a second screen
+
+Put a browser tab on the phone and keep working on the computer: a video, a live stream, a dashboard. The tab can sit in the background or the window can be minimized; Chrome keeps drawing a tab while it is cast, so the picture keeps moving on the phone and the sound keeps playing on the computer.
+
+- One click on the **SpareDeck Tab Cast** extension starts it, another stops it. Works in Chrome, Edge, Brave and Arc.
+- Up to 30 frames a second over USB; the extension's badge shows how many reach the phone.
+- Press `F` on a YouTube video and only the video fills the phone: Chrome keeps a cast tab's fullscreen inside the tab.
+- The night screen waits while a cast is on, and comes back when it ends.
+- Frames go only to the agent on your computer, and the agent takes them only from this extension.
+
+Install it from [extras/tabcast](extras/tabcast) (Load unpacked in `chrome://extensions`), then add the **Tab cast** widget to a page of its own.
+
+<p align="center"><img src="docs/screenshots/sparedeck/tabcast.png" width="780" alt="The Tab cast page showing a video from a background tab"></p>
+
+### AI usage at a glance
+
+What matters while an agent works, readable from across the desk: how much of each plan's 5-hour and weekly limits is used, when they reset and whether the current pace runs out before then; every Claude Code, Codex, Grok and Cursor session with what it is doing and which one waits for you; and the computer it all runs on. Shown here in Amber CRT.
+
+<table>
+<tr><td><img src="docs/screenshots/sparedeck/ai-amber.png" width="440" alt="AI quotas: Claude and Codex limits with pace"><br><sub>AI quotas: Claude and Codex limits with pace</sub></td><td><img src="docs/screenshots/sparedeck/sessions-amber.png" width="440" alt="Sessions and GitHub reviews"><br><sub>Sessions and GitHub reviews</sub></td></tr>
+<tr><td><img src="docs/screenshots/sparedeck/system-amber.png" width="440" alt="CPU, GPU, memory and network"><br><sub>CPU, GPU, memory and network</sub></td><td><img src="docs/screenshots/sparedeck/dashboard-amber.png" width="440" alt="Dashboard: clock, gauges, music and keys"><br><sub>Dashboard: clock, gauges, music and keys</sub></td></tr>
+</table>
+
 ### Dashboard themes
 
 Six themes that dress every card, picked on the phone's own **Settings** screen or for every phone in the desktop settings.
 
 <table>
-<tr><td><img src="docs/screenshots/sparedeck/theme-porcelain.png" alt="Porcelain"><br><sub>Porcelain</sub></td><td><img src="docs/screenshots/sparedeck/theme-crt.png" alt="Green CRT"><br><sub>Green CRT</sub></td><td><img src="docs/screenshots/sparedeck/theme-crt-amber.png" alt="Amber CRT"><br><sub>Amber CRT</sub></td></tr>
-<tr><td><img src="docs/screenshots/sparedeck/theme-mac.png" alt="Classic Mac"><br><sub>Classic Mac</sub></td><td><img src="docs/screenshots/sparedeck/theme-mac-dark.png" alt="Classic Mac dark"><br><sub>Classic Mac dark</sub></td><td><img src="docs/screenshots/sparedeck/theme-mac-purple.png" alt="Classic Mac purple"><br><sub>Classic Mac purple</sub></td></tr>
+<tr><td><img src="docs/screenshots/sparedeck/theme-porcelain.png" width="300" alt="Porcelain"><br><sub>Porcelain</sub></td><td><img src="docs/screenshots/sparedeck/theme-crt.png" width="300" alt="Green CRT"><br><sub>Green CRT</sub></td><td><img src="docs/screenshots/sparedeck/theme-crt-amber.png" width="300" alt="Amber CRT"><br><sub>Amber CRT</sub></td></tr>
+<tr><td><img src="docs/screenshots/sparedeck/theme-mac.png" width="300" alt="Classic Mac"><br><sub>Classic Mac</sub></td><td><img src="docs/screenshots/sparedeck/theme-mac-dark.png" width="300" alt="Classic Mac dark"><br><sub>Classic Mac dark</sub></td><td><img src="docs/screenshots/sparedeck/theme-mac-purple.png" width="300" alt="Classic Mac purple"><br><sub>Classic Mac purple</sub></td></tr>
 </table>
 
 ### Calm screens
@@ -76,25 +99,23 @@ Six themes that dress every card, picked on the phone's own **Settings** screen 
 The first page is a quiet screen for when you are not looking at numbers: an LED board with the sky, time and weather, a split-flap departures board, a big digital clock and a dot-wave landscape. Swipe up or down to switch.
 
 <table>
-<tr><td><img src="docs/screenshots/sparedeck/calm-board.png" alt="LED board"><br><sub>LED board</sub></td><td><img src="docs/screenshots/sparedeck/calm-flights.png" alt="Split-flap board"><br><sub>Split-flap board</sub></td></tr>
-<tr><td><img src="docs/screenshots/sparedeck/calm-digital.png" alt="Digital clock"><br><sub>Digital clock</sub></td><td><img src="docs/screenshots/sparedeck/calm-wave.png" alt="Dot wave"><br><sub>Dot wave</sub></td></tr>
+<tr><td><img src="docs/screenshots/sparedeck/calm-board.png" width="440" alt="LED board"><br><sub>LED board</sub></td><td><img src="docs/screenshots/sparedeck/calm-flights.png" width="440" alt="Split-flap board"><br><sub>Split-flap board</sub></td></tr>
+<tr><td><img src="docs/screenshots/sparedeck/calm-digital.png" width="440" alt="Digital clock"><br><sub>Digital clock</sub></td><td><img src="docs/screenshots/sparedeck/calm-wave.png" width="440" alt="Dot wave"><br><sub>Dot wave</sub></td></tr>
 </table>
 
-### Deck page
+### Deck pages
 
-The Deck is a page of keys on a plain black screen: an app shows its own logo, nothing around it, and system keys (volume, mute, screen off, lock) are black tiles with white icons. A key can open any app, link, folder or file, type a key combination or run a command, and can show a picture or a GIF of your own instead of its icon. Make as many Deck pages as you like, each with its own grid (3×2 up to 6×4), and swipe up or down on the keys to go from one to the next. Add and arrange them under **Settings › Deck** on the computer.
+The Deck is a page of keys on a plain black screen: an app shows its own logo, nothing around it, and system keys (volume, mute, screen off, lock) are black tiles with white icons.
+
+- A key opens an app, a link, a folder or a file, types a key combination or text, controls media, runs a macro or a command.
+- Make as many Deck pages as you like, each with its own grid (3×2, 4×2, 4×3, 5×3, 6×3 or 6×4); swipe up or down on the keys to go from one to the next.
+- A key can show a picture or a GIF of your own (up to 4 MB) instead of its icon.
 
 <p align="center"><img src="docs/screenshots/sparedeck/deck.png" width="780" alt="The Deck page: app logos and black system keys"></p>
 
-### Tab cast
-
-Show a browser tab on the phone while the tab sits in the background or the window is minimized: a video, a stream, a dashboard. One click on the **SpareDeck Tab Cast** extension in Chrome (or Edge, Brave, Arc) starts it, another stops it. The picture comes at up to 30 frames a second, the sound keeps playing on the computer, and the night screen waits while a cast is on. Press `F` on a YouTube video and only the video fills the phone. The extension is in [extras/tabcast](extras/tabcast) and talks only to the agent on your computer.
-
-<p align="center"><img src="docs/screenshots/sparedeck/tabcast.png" width="780" alt="The Tab cast page showing a video from a background tab"></p>
-
 ### Pixel art
 
-A page of pixel art and GIFs from a folder of your own, on a black screen. Small pictures are enlarged with sharp pixels, a GIF keeps moving, and the folder is chosen with the system's folder dialog. Pictures that iCloud keeps only online are downloaded when shown.
+A page of pixel art and GIFs from a folder of your own, on a black screen. Small pictures are enlarged with sharp pixels, a GIF keeps moving, and one picture can be pinned or all shown in turn. The folder is chosen with the system's folder dialog, and pictures that iCloud keeps only online are downloaded when shown.
 
 ### Quieter phone
 
@@ -102,13 +123,17 @@ The page dots show only while the page changes, and a page of keys, pixel art or
 
 ### Desktop settings
 
-The settings page on the computer is rebuilt as well: a graphite sidebar, a white workspace, and the Deck drawn as physical keys with each app's own icon. Each Deck page has its own tab: pick its grid, drag keys to swap them, and right-click a key to change its icon, colour or picture. A key's type is picked from a list (website, app, file or folder, hotkey, text, media, system, macro, cycle or command). **Open application** lists the apps installed on the Mac with their icons and fills in the key's name, command and logo in one click. Light and dark follow the system.
+The settings page on the computer is rebuilt as well: a graphite sidebar, a white workspace, and the Deck drawn inside a phone frame, key for key as the phone shows it. Light and dark follow the system.
+
+- **A tab per Deck page:** rename it, give it an icon, pick its grid, add a page or delete one.
+- **Drag a key onto another** to swap them; select a key to test it or delete it right on the key.
+- **Right-click a key** to change its icon or colour, upload a picture or a GIF, or go back to the default.
+- **Open application** lists the apps installed on the Mac with their icons and fills in the key's name, command and logo in one click.
 
 <table>
-<tr><td><img src="docs/screenshots/sparedeck/settings-deck.png" alt="Settings › Deck, light"><br><sub>Light</sub></td><td><img src="docs/screenshots/sparedeck/settings-deck-dark.png" alt="Settings › Deck, dark"><br><sub>Dark</sub></td></tr>
+<tr><td><img src="docs/screenshots/sparedeck/settings-deck.png" width="440" alt="Settings › Deck, light"><br><sub>Settings › Deck, light</sub></td><td><img src="docs/screenshots/sparedeck/settings-deck-dark.png" width="440" alt="Settings › Deck, dark"><br><sub>Settings › Deck, dark</sub></td></tr>
+<tr><td><img src="docs/screenshots/sparedeck/settings-key-menu.png" width="440" alt="Right-click a key: icon, colour, picture"><br><sub>Right-click a key: icon, colour, picture</sub></td><td><img src="docs/screenshots/sparedeck/settings-app-picker.png" width="440" alt="The key editor and the installed apps"><br><sub>The key editor and the installed apps</sub></td></tr>
 </table>
-
-<p align="center"><img src="docs/screenshots/sparedeck/settings-app-picker.png" width="780" alt="The key editor: key types and the installed apps with their icons"></p>
 
 ## What you can do
 

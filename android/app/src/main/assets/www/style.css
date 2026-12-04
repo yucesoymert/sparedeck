@@ -703,6 +703,9 @@ body.offline .w-media.phone-song .offline-msg { display: none; }
 .q-rings { flex: 1; display: flex; justify-content: space-around; align-items: center; gap: 8px; min-height: 0; }
 .q-ring { display: flex; flex-direction: column; align-items: center; min-width: 0; flex: 1; }
 .q-dial { position: relative; width: min(50cqh, 170px); max-width: 100%; aspect-ratio: 1; }
+/* a card with the session details under its rings (Codex) has less room: rings sized for the whole widget ran into the
+   details and their labels were drawn over each other */
+.q-card:has(.q-details) .q-dial { width: min(34cqh, 124px); }
 .q-dial svg { width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
 .q-dial .pace-outline { display: none; }
 .q-dial .pace { stroke: rgba(255, 255, 255, .85); stroke-width: 2.5; stroke-linecap: round; }

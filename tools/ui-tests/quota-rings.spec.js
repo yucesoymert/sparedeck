@@ -80,3 +80,26 @@ for (const { language, left } of [{ language: 'en', left: /in 2 h/ }, { language
     await context.close();
   });
 }
+
+// A Codex card with its session details under the rings has less room: the rings and their labels must end above the details.
+// The demo's own CodexBar page (Claude and Codex side by side, Codex with a pace line) ran them into each other.
+for (const theme of ['porcelain', 'crt-amber']) test(`the Codex rings end above the session details (${theme})`, async ({ page }) => {
+  await page.setViewportSize({ width: 780, height: 360 });
+  await page.goto('/panel/style.css');
+  await page.evaluate((theme) => { localStorage.clear(); localStorage.setItem('pb-theme', JSON.stringify(theme)); }, theme);
+  await page.goto('/panel/');
+  await expect.poll(() => page.evaluate(() => !!localStorage.getItem('pb-demo-config'))).toBe(true);
+  await page.evaluate(() => {
+    const c = JSON.parse(localStorage.getItem('pb-demo-config'));
+    c.night = { enabled: false }; c.rules = []; c.pages = c.pages.filter((p) => p.id === 'codexbar');
+    localStorage.setItem('pb-demo-config', JSON.stringify(c));
+  });
+  await page.goto('/panel/');
+  await expect(page.locator('.q-card .q-details')).toHaveCount(1);
+  const { ringsBottom, detailsTop } = await page.evaluate(() => {
+    const card = document.querySelector('.q-card:has(.q-details)');
+    return { ringsBottom: Math.max(...[...card.querySelectorAll('.q-ring > *')].map((e) => e.getBoundingClientRect().bottom)),
+      detailsTop: card.querySelector('.q-details').getBoundingClientRect().top };
+  });
+  expect(ringsBottom).toBeLessThanOrEqual(detailsTop + 1);
+});

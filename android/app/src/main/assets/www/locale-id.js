@@ -1032,7 +1032,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.wh.exRefresh": "Segarkan semuanya sekarang",
       "s.k.customIcon": "Gambar ikon tersuai",
       "s.k.customIconSaveFirst": "Simpan sekali untuk mengunggah gambar ikon sendiri di sini.",
-      "s.k.customIconHint": "PNG, WEBP atau SVG, 512 KB max. Mengabaikan emoji (dan ikon aplikasi sendiri) di telepon.",
+      "s.k.customIconHint": "PNG, JPEG, GIF, WEBP atau SVG, 4 MB max. Mengabaikan emoji (dan ikon aplikasi sendiri) di telepon.",
       "s.k.iconSize": "Ukuran ikon",
       "s.k.iconSizeDefault": "Default",
       "s.k.iconSizeM": "Sedang",

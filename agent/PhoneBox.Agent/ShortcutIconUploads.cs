@@ -4,17 +4,19 @@ using System.Xml;
 namespace PhoneBox.Agent;
 
 /// <summary>
-/// Custom icon images the user uploads for a shortcut in the settings page (PNG, WEBP or SVG), kept under the config
+/// Custom icon images the user uploads for a shortcut in the settings page (PNG, JPEG, GIF, WEBP or SVG), kept under the config
 /// folder as icons/&lt;shortcut id&gt;.&lt;ext&gt;. A custom icon takes priority over the shortcut's auto-detected
 /// program icon (<see cref="ShortcutIcons"/>) and, below that, the emoji.
 /// </summary>
 public sealed class ShortcutIconUploads(string? iconsDir = null)
 {
-    public const int MaxBytes = 512 * 1024;
+    public const int MaxBytes = 4 * 1024 * 1024; // room for an animated GIF or a photo
 
     private static readonly Dictionary<string, string> ExtensionByContentType = new(StringComparer.OrdinalIgnoreCase)
     {
         ["image/png"] = ".png",
+        ["image/jpeg"] = ".jpg",
+        ["image/gif"] = ".gif",
         ["image/webp"] = ".webp",
         ["image/svg+xml"] = ".svg",
     };
@@ -80,10 +82,10 @@ public sealed class ShortcutIconUploads(string? iconsDir = null)
     /// <returns>An error message, or null on success.</returns>
     public string? Save(string id, string? contentType, byte[]? bytes)
     {
-        if (bytes is null) return $"The icon is larger than {MaxBytes / 1024} KB";
+        if (bytes is null) return $"The icon is larger than {MaxBytes / 1024 / 1024} MB";
         if (bytes.Length == 0) return "The file is empty";
         var type = contentType?.Split(';')[0].Trim() ?? "";
-        if (!ExtensionByContentType.TryGetValue(type, out var ext)) return "Only PNG, WEBP or SVG icons are supported";
+        if (!ExtensionByContentType.TryGetValue(type, out var ext)) return "Only PNG, JPEG, GIF, WEBP or SVG icons are supported";
         if (!LooksValid(ext, bytes)) return $"That does not look like a valid {ext[1..].ToUpperInvariant()} file";
 
         Directory.CreateDirectory(_dir);
@@ -162,6 +164,8 @@ public sealed class ShortcutIconUploads(string? iconsDir = null)
     private static bool LooksValid(string ext, byte[] b) => ext switch
     {
         ".png" => b.Length >= 8 && b[0] == 0x89 && b[1] == 0x50 && b[2] == 0x4E && b[3] == 0x47 && b[4] == 0x0D && b[5] == 0x0A && b[6] == 0x1A && b[7] == 0x0A,
+        ".jpg" => b.Length >= 3 && b[0] == 0xFF && b[1] == 0xD8 && b[2] == 0xFF,
+        ".gif" => b.Length >= 6 && b[0] == 'G' && b[1] == 'I' && b[2] == 'F' && b[3] == '8' && (b[4] == '7' || b[4] == '9') && b[5] == 'a',
         ".webp" => b.Length >= 12 && b[0] == 'R' && b[1] == 'I' && b[2] == 'F' && b[3] == 'F' && b[8] == 'W' && b[9] == 'E' && b[10] == 'B' && b[11] == 'P',
         ".svg" => IsSvg(b),
         _ => false,

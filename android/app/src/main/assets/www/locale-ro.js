@@ -1027,7 +1027,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.wh.exRefresh": "Reîmprospătează totul acum",
       "s.k.customIcon": "Imagine personalizată pentru pictogramă",
       "s.k.customIconSaveFirst": "Salvează o dată ca să poți încărca aici o imagine personalizată pentru pictogramă.",
-      "s.k.customIconHint": "PNG, WEBP sau SVG, maximum 512 KB. Înlocuiește emoji-ul (și pictograma proprie a aplicației) pe telefon.",
+      "s.k.customIconHint": "PNG, JPEG, GIF, WEBP sau SVG, maximum 4 MB. Înlocuiește emoji-ul (și pictograma proprie a aplicației) pe telefon.",
       "s.k.iconSize": "Dimensiunea pictogramei",
       "s.k.iconSizeDefault": "Implicită",
       "s.k.iconSizeM": "Medie",

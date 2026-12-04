@@ -1032,7 +1032,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.wh.exRefresh": "अब सब कुछ ताज़ा करें",
       "s.k.customIcon": "मनपसंद प्रतीक छवि",
       "s.k.customIconSaveFirst": "मनपसंद प्रतीक छवि को यहाँ अपलोड करने के लिए एक बार सहेजें.",
-      "s.k.customIconHint": "PNG, WEBP या SVG, 512 KB अधिकतम. फोन पर इमोजिस (और एप्लीकेशन का अपना प्रतीक) को ओवरराइड करता है।",
+      "s.k.customIconHint": "PNG, JPEG, GIF, WEBP या SVG, 4 MB अधिकतम. फोन पर इमोजिस (और एप्लीकेशन का अपना प्रतीक) को ओवरराइड करता है।",
       "s.k.iconSize": "आइकन का आकार",
       "s.k.iconSizeDefault": "डिफ़ॉल्ट",
       "s.k.iconSizeM": "मध्यम",

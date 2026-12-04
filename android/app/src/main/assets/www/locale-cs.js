@@ -1032,7 +1032,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "s.wh.exRefresh": "Obnovit vše teď",
       "s.k.customIcon": "Vlastní ikona obrázek",
       "s.k.customIconSaveFirst": "Uložte jednou pro nahrání vlastní ikony zde.",
-      "s.k.customIconHint": "PNG, WEBP nebo SVG, 512 KB max. Přepíše emodži (a ikonu aplikace) na telefonu.",
+      "s.k.customIconHint": "PNG, JPEG, GIF, WEBP nebo SVG, 4 MB max. Přepíše emodži (a ikonu aplikace) na telefonu.",
       "s.k.iconSize": "Velikost ikony",
       "s.k.iconSizeDefault": "Výchozí",
       "s.k.iconSizeM": "Střední",

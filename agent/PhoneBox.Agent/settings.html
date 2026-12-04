@@ -243,7 +243,11 @@ table.items td.val { font-family: Consolas, monospace; font-size: 12px; max-widt
 .deck-grids button:disabled { opacity: .4; cursor: default; }
 .deck-phone .key:hover:not(.sel) { background: rgba(255, 255, 255, .07); }
 .deck-phone .key .ki { width: 100%; font-size: 58cqmin; background: #2c2d31; color: var(--kc, #fff); } /* a built-in command's tile, grey on the black screen as on the phone */
-.deck-phone .key .ki:has(img) { background: none; }
+.deck-phone .key .ki:has(img) { background: none; overflow: hidden; } /* a square picture keeps the key's round corners, as on the phone */
+.deck-phone .key .ki img { width: 100%; height: 100%; object-fit: cover; }
+.deck-phone .key .ki.ki-up { scale: .82; } /* an upload, as big as a program's logo, which carries its own margin (as on the phone) */
+.deck-phone .key.over { outline: 2px solid #5b8def; outline-offset: 3px; }
+.deck-phone .key.dragging { opacity: .35; }
 .deck-phone .key .ki .ico { width: 1em; height: 1em; }
 .deck-phone .key .kl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .deck-phone .key.sel { outline: 2px solid #fff; outline-offset: 3px; }
@@ -1846,7 +1850,11 @@ const deckIds = (w) => (Array.isArray(w?.options?.ids) && (w.options.ids.length 
 const earlyIds = new Set();
 const keyId = (s) => s.id || (earlyIds.add(s.id = 'k-' + crypto.randomUUID().slice(0, 8)), s.id);
 /** The page's keys as its own list, from the first change on: a page that showed every key keeps the ones it shows. */
-const pinDeck = (w) => deckIds(w) || Object.assign(w.options ??= {}, { ids: cfg.shortcuts.map(keyId), own: true }).ids;
+const pinDeck = (w) => {
+  const ids = deckIds(w) || Object.assign(w.options ??= {}, { ids: cfg.shortcuts.map(keyId), own: true }).ids;
+  w.options.rows ||= deckGrid(w).rows; // the grid shown stays as it is: only a pick above changes it, not a new key
+  return ids;
+};
 // the grids offered, columns × rows
 const DECK_GRIDS = [[3, 2], [4, 2], [4, 3], [5, 3], [6, 3], [6, 4]];
 /** The Deck page's cells: the id in each (or ''), and its grid. A grid not chosen yet is as many rows as the keys take,
@@ -1868,7 +1876,13 @@ function swapCells(w, a, b) {
   const ids = pinDeck(w);
   while (ids.length <= Math.max(a, b)) ids.push('');
   [ids[a], ids[b]] = [ids[b], ids[a]];
+  const was = new Map([...$('deck').querySelectorAll('.key[data-k]')].map((k) => [k.dataset.k, k.getBoundingClientRect()]));
   renderDeck(); changed();
+  for (const k of $('deck').querySelectorAll('.key[data-k]')) {
+    const from = was.get(k.dataset.k), to = k.getBoundingClientRect();
+    if (from && (from.left !== to.left || from.top !== to.top) && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+      k.animate([{ transform: `translate(${from.left - to.left}px, ${from.top - to.top}px)` }, { transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.2, .8, .2, 1)' });
+  }
 }
 // the icon choice closes on a click anywhere else, or Escape
 document.addEventListener('pointerdown', (e) => { for (const d of document.querySelectorAll('.ico-drop')) if (!d.contains(e.target)) d.querySelector('.emojis').hidden = true; });
@@ -4390,8 +4404,10 @@ function deckUploadsKnown() {
 }
 /** Puts a card's uploaded picture in place, and the emoji back when the browser cannot decode what the agent sent: a
  *  damaged file or an SVG it refuses still arrives as a 200, and every later render would show the broken glyph. */
-function paintDeckPicture(ki, s, url) {
+function paintDeckPicture(ki, s, url, up = false) {
+  ki.classList.toggle('ki-up', up); // an upload, not a program's logo (which carries its own margin)
   const img = h('img', { src: url, alt: '', onerror: () => {
+    ki.classList.remove('ki-up');
     URL.revokeObjectURL(url);
     // the emoji goes back only into a card this image still fills: an error arrives late, and a repaint puts the next
     // picture in the same element, where the error of the picture it replaced must not take its place
@@ -4410,13 +4426,13 @@ function paintDeckIcon(ki, s) {
   if (!s.id) return;
   const known = deckPics.get(s.id);
   if (known) {
-    if (known.url) paintDeckPicture(ki, s, known.url);
+    if (known.url) paintDeckPicture(ki, s, known.url, known.up);
     else if (known.waiting) known.waiting.add(ki); // rebuilt while the picture was on its way: paint this one too
     return;
   }
   const mine = { waiting: new Set([ki]) };
   deckPics.set(s.id, mine);
-  const paint = (url) => { for (const k of mine.waiting) if (k.isConnected) paintDeckPicture(k, s, url); };
+  const paint = (url, up) => { for (const k of mine.waiting) if (k.isConnected) paintDeckPicture(k, s, url, up); };
   // only a shortcut the agent says has an upload is asked for: a request for one that has none is a 404 it answers, and
   // the browser logs it, on every render. An agent that cannot say leaves the grid asking as it did before.
   deckUploadsKnown().then((uploads) => {
@@ -4435,8 +4451,9 @@ function paintDeckIcon(ki, s) {
       }
       const url = URL.createObjectURL(await res.blob());
       if (deckPics.get(s.id) !== mine) { URL.revokeObjectURL(url); return; }
-      deckPics.set(s.id, { url });
-      paint(url);
+      const up = which === '&upload=true';
+      deckPics.set(s.id, { url, up });
+      paint(url, up);
     }).catch(() => { if (deckPics.get(s.id) === mine) deckPics.delete(s.id); });
   });
 }

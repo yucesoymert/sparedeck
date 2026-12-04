@@ -2410,8 +2410,19 @@ export function updateDots() {
   dotsFollow();
 }
 
+/** Shows the dots for a moment: they appear while the page changes and fade when it is done. */
+let dotsShowTimer = 0;
+function flashDots() {
+  $('dots').classList.add('show');
+  clearTimeout(dotsShowTimer);
+  dotsShowTimer = setTimeout(() => $('dots').classList.remove('show'), 1600);
+}
+$('dots').addEventListener('pointerdown', flashDots);
+$('dots').addEventListener('pointermove', flashDots);
+
 /** The dots follow the pager as it moves: the current page's line shortens while the next page's dot grows into one. */
 function dotsFollow() {
+  flashDots();
   const pos = pager.scrollLeft / (pager.clientWidth || window.innerWidth); // pageWidth(), declared further down
   $('dots').querySelectorAll('.dot').forEach((d, i) => d.style.setProperty('--on', Math.max(0, 1 - Math.abs(pos - i)).toFixed(3)));
 }

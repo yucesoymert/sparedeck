@@ -82,3 +82,14 @@ test("a key's right-click menu sets its icon, colour and picture, and resets the
   await expect(key().locator('.ki img')).toHaveCount(0);
   expect((await opts()).color).toBe('#6b7280'); // the default: a white symbol
 });
+
+// The grid changes only when one is picked: a key added in the last free cell does not add a row
+test('adding a key keeps the grid as it is', async ({ page }) => {
+  await page.goto('/settings/#shortcuts');
+  await page.waitForFunction(() => document.querySelectorAll('#deck .key').length > 0);
+  const rows = () => page.evaluate(() => getComputedStyle(document.getElementById('deck')).gridTemplateRows.split(' ').length);
+  const before = await rows();
+  while (await page.locator('#deck .key.add').count()) await page.locator('#deck .key.add').first().click();
+  expect(await rows()).toBe(before);
+  await expect(page.locator('#deck .key.add')).toHaveCount(0); // full: a bigger grid is picked by hand
+});

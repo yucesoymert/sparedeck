@@ -153,8 +153,9 @@ test('widget and template catalog entries are available in every interface langu
     }
     // A choice whose label is a plain number ("1", "2", "3" for the feeds line count) is the value itself, not text.
     const isValue = (s) => /^[\d.,%\-/+ ]+$/.test(s);
-    // TRY is the Turkish lira code, used as a currency label: translating it would turn the code into a word.
-    const NOT_TRANSLATED = new Set(['TRY']);
+    // TRY is the Turkish lira code, used as a currency label: translating it would turn the code into a word. Deck is
+    // the name of SpareDeck's key page (the deck template), the same in every language.
+    const NOT_TRANSLATED = new Set(['TRY', 'Deck']);
     const missing = I18n.LANGUAGES.filter(({ code }) => code !== 'en').flatMap(({ code }) => {
       const dict = I18n.CATALOG[code] || {};
       return [...wanted].filter((s) => !dict[s]?.trim() && !NOT_TRANSLATED.has(s) && !isValue(s))

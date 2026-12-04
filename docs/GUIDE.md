@@ -67,7 +67,7 @@ Every page is a 12 × 6 grid. Start a page from one of the 30 templates (or from
 | <img src="screenshots/markets.png" alt="Markets"> | <img src="screenshots/feeds.png" alt="Feeds"> |
 | **Daily** — checklist, time progress, timer, counter, stopwatch | **World** — world clocks, hourly forecast, calendar |
 | <img src="screenshots/daily.png" alt="Daily"> | <img src="screenshots/world.png" alt="World"> |
-| **Music** — a big now-playing card | **Shortcuts** — Stream Deck–style keys |
+| **Music** — a big now-playing card | **Deck** — keys for apps, links and actions |
 | <img src="screenshots/music.png" alt="Music"> | <img src="screenshots/deck.png" alt="Shortcuts"> |
 | **Planner** — next up, month, agenda, checklist | **Automation** — rules, on air, pushed values, device batteries, notifications |
 | <img src="screenshots/planner.png" alt="Planner"> | <img src="screenshots/automation.png" alt="Automation"> |

@@ -33,7 +33,7 @@
 USB veya Wi-Fi üzerinden PC istatistikleri, yapay zekâ kodlama oturumları, müzik ve dokunmatik kontroller.<br>
 Windows, Linux ve macOS. Root, SpareDeck hesabı veya bulut hizmeti gerekmez.</p>
 
-<p align="center"><sub>SpareDeck, Ersin KOÇ'un <a href="https://github.com/ersinkoc/phonebox">PhoneBox</a> projesinin bir çatalıdır (MIT).</sub></p>
+<p align="center"><sub>Ersin KOÇ'un <a href="https://github.com/ersinkoc/phonebox">PhoneBox</a> projesi (MIT) üzerine kuruludur: görünümü ve kullanımı yenilenmiş bir çatal.</sub></p>
 
 <p align="center">
   <a href="https://yucesoymert.github.io/sparedeck/"><b>Canlı demoyu dene</b></a> ·
@@ -56,7 +56,9 @@ SpareDeck, tam ekran bir **Android uygulamasını** küçük bir **masaüstü aj
 
 ## PhoneBox'tan farkı
 
-SpareDeck, PhoneBox'ın yaptığı her şeyi korur; telefonun masadaki görünümünü ve hissini değiştirir:
+SpareDeck, Ersin KOÇ'un [PhoneBox](https://github.com/ersinkoc/phonebox) projesi üzerine kuruludur. Ajan, widget'lar,
+entegrasyonlar ve düzen editörü PhoneBox'ın emeğidir ve bunların hakkı ona aittir. SpareDeck bunun UI/UX odaklı bir
+sürümüdür: PhoneBox'ın yaptığı her şeyi korur, telefonun masadaki görünümünü ve hissini değiştirir:
 
 ### Pano temaları
 
@@ -76,11 +78,11 @@ Her kartı giydiren altı tema; telefonun kendi **Ayarlar** ekranından ya da ma
 <tr><td><img src="screenshots/sparedeck/calm-digital.png" alt="Dijital saat"><br><sub>Dijital saat</sub></td><td><img src="screenshots/sparedeck/calm-wave.png" alt="Nokta dalga"><br><sub>Nokta dalga</sub></td></tr>
 </table>
 
-### Stream Deck sayfası
+### Deck sayfası
 
-Stream Deck gibi bir tuş sayfası: uygulamalar yalnızca kendi logolarıyla, çerçevesiz görünür; sistem tuşları (ses, sessiz, ekranı kapat, kilit) siyah zemin üzerinde beyaz ikonlardır. Bir tuş herhangi bir uygulamayı, bağlantıyı, klasörü ya da dosyayı açabilir, kısayol tuşu gönderebilir veya komut çalıştırabilir; bilgisayardaki **Ayarlar › Kısayollar** bölümünden eklenir ve düzenlenir.
+Deck, bir tuş sayfasıdır: uygulamalar yalnızca kendi logolarıyla, çerçevesiz görünür; sistem tuşları (ses, sessiz, ekranı kapat, kilit) siyah zemin üzerinde beyaz ikonlardır. Bir tuş herhangi bir uygulamayı, bağlantıyı, klasörü ya da dosyayı açabilir, kısayol tuşu gönderebilir veya komut çalıştırabilir; bilgisayardaki **Ayarlar › Deck** bölümünden eklenir ve düzenlenir.
 
-<p align="center"><img src="screenshots/sparedeck/deck.png" width="780" alt="Stream Deck sayfası: uygulama logoları ve siyah sistem tuşları"></p>
+<p align="center"><img src="screenshots/sparedeck/deck.png" width="780" alt="Deck sayfası: uygulama logoları ve siyah sistem tuşları"></p>
 
 ## Neler yapabilirsiniz?
 
@@ -117,7 +119,7 @@ curl -fsSL https://raw.githubusercontent.com/yucesoymert/sparedeck/main/setup.sh
 
 Kurulum en son sürümü indirir, SHA-256 sağlama toplamını doğrular, eksik bağımlılıkları ve oturum açılışında başlatmayı sunar ve <http://127.0.0.1:8765> adresinde ayarları açar. Android uygulamasını USB üzerinden de yükleyebilir. Ayarları ve eşleştirmeleri koruyarak güncellemek veya onarmak için kurulumu tekrar çalıştırabilirsiniz.
 
-> **Windows imzalama:** sürüm ajanları henüz imzasızdır: SignPath Foundation SpareDeck'ı kabul etti ve test imzalama çalışıyor; sürümler, Foundation'ın sürüm sertifikası verilince imzalanacak. SmartScreen veya antivirüs yazılımları uyarı verebilir. Bkz. [kod imzalama politikası](#kod-imzalama-politikası) ve [kurulum uyarıları](SETUP.md#quick-start). USB hata ayıklamaya yalnızca güvendiğiniz bilgisayarlarda izin verin.
+> **Windows imzalama:** sürüm ajanları kod imzalı değildir. SmartScreen veya antivirüs yazılımları uyarı verebilir. Bkz. [kurulum uyarıları](SETUP.md#quick-start). USB hata ayıklamaya yalnızca güvendiğiniz bilgisayarlarda izin verin.
 
 Çalıştırmadan önce betikleri inceleyin: [Windows](../setup.ps1) · [Linux/macOS](../setup.sh).
 [Kurulum kılavuzu](SETUP.md) seçenekleri, bağımlılıkları, kurulum yollarını, sorun gidermeyi ve kaldırmayı kapsar.
@@ -188,41 +190,6 @@ python tools/demo-server.py
 ```
 
 <http://127.0.0.1:8790/panel/> veya <http://127.0.0.1:8790/settings/> adresini açın.
-
-## Kod imzalama politikası
-
-Ücretsiz kod imzalama [SignPath.io](https://about.signpath.io/) tarafından, sertifika ise [SignPath Foundation](https://signpath.org/) tarafından sağlanmaktadır.
-
-- **Windows ajanı:** SignPath Foundation projeyi kabul etti ve test imzalı bir derleme başarılı oldu; sürümler, Foundation'ın sürüm sertifikası verilene kadar imzasız kalır.
-- **Android uygulaması:** Sürüm APK'ları SignPath'ten bağımsız olarak projenin kendi imzalama anahtarını kullanır.
-- **Ekip rolleri:** Commit, inceleme ve imzalama onaylayıcısı: [yucesoymert](https://github.com/yucesoymert).
-- **Gizlilik:** Bkz. [gizlilik politikası](../PRIVACY.md).
-
-## Sponsor
-
-<!-- sponsor: WrongStack -->
-<p align="center">
-  <a href="https://wrongstack.com">
-    <img src="sponsors/wrongstack.svg" width="900" alt="WrongStack tarafından desteklenmektedir">
-  </a>
-</p>
-<p align="center">
-  <strong><a href="https://wrongstack.com">WrongStack</a> tarafından desteklenmektedir</strong> ·
-  Kod tabanınızı hatırlayan açık kaynaklı yapay zekâ kodlama ajanı.<br>
-  <a href="https://wrongstack.com"><strong>WrongStack'i Keşfet →</strong></a> ·
-  <a href="https://github.com/wrongstack/wrongstack"><strong>GitHub'da görüntüle ve yıldız ver ★</strong></a>
-</p>
-<!-- /sponsor: WrongStack -->
-
-## Star History
-
-<a href="https://www.star-history.com/#yucesoymert/sparedeck&Date">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=yucesoymert/sparedeck&type=Date&theme=dark">
-    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=yucesoymert/sparedeck&type=Date">
-    <img alt="yucesoymert/sparedeck yıldız geçmişi" src="https://api.star-history.com/svg?repos=yucesoymert/sparedeck&type=Date">
-  </picture>
-</a>
 
 ## Lisans
 

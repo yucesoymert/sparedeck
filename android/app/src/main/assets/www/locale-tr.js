@@ -1131,7 +1131,7 @@ window.PhoneBoxLocaleData = Object.assign(window.PhoneBoxLocaleData || {}, {
       "Step": "Adım",
       "Stopwatch": "Stopwatch",
       "Store app (shell:AppsFolder\\AppID)": "Uygulamayı depola (shell:AppsFolder\\AppID)",
-      "Stream Deck–style keys.": "Stream Deck-style anahtarları.",
+      "Keys for apps, links and actions.": "Uygulamalar, bağlantılar ve eylemler için tuşlar.",
       "Streaming deck": "Akış değirmen",
       "Streaming deck with configurable controls.": "Konfigure edilebilir kontrollerle akışı depo.",
       "Strong vibration": "Güçlü titreşim",

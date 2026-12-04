@@ -97,9 +97,8 @@ Instalarea descarcă ultima versiune, îi verifică suma de control SHA-256, ofe
 apoi deschide setările la <http://127.0.0.1:8765>. Poate instala și aplicația Android prin USB.
 Rulează din nou instalarea pentru a actualiza sau repara instalarea; setările și asocierile se păstrează.
 
-> **Semnare pe Windows:** agenții publicați sunt încă nesemnați: SignPath Foundation a acceptat SpareDeck și semnarea de test funcționează, iar versiunile vor fi semnate după emiterea certificatului de lansare.
-> SmartScreen sau antivirusul te pot avertiza sau îi pot bloca. Vezi [politica de semnare a codului](#politica-de-semnare-a-codului)
-> și [avertismentele de instalare](SETUP.md#quick-start). Autorizează depanarea USB doar pe computere în care ai încredere.
+> **Semnare pe Windows:** agenții publicați nu sunt semnați digital.
+> SmartScreen sau antivirusul te pot avertiza sau îi pot bloca. Vezi [avertismentele de instalare](SETUP.md#quick-start). Autorizează depanarea USB doar pe computere în care ai încredere.
 
 Citește scripturile înainte să le rulezi: [Windows](../setup.ps1) · [Linux/macOS](../setup.sh).
 [Ghidul de instalare](SETUP.md) acoperă opțiunile, dependențele, căile de instalare, depanarea și dezinstalarea.
@@ -192,19 +191,6 @@ Linux cu musl (de exemplu Alpine) nu are build publicat. Vezi [tabelul complet d
 
 [Suplimentele pentru UMIDIGI BISON](../extras/umidigi-bison) conțin optimizarea reversibilă, fără root, folosită pe telefonul inițial de dezvoltare.
 
-## Extensii din comunitate
-
-Extensiile sunt scrise și întreținute de autorii lor. SpareDeck nu le verifică și nu le distribuie. Ele rulează cu propriile tale
-drepturi pe computer și pot modifica setările SpareDeck prin `PUT /api/settings`, așa că citește ce face o extensie
-înainte să o instalezi.
-
-| Extensie                                                                                       | Ce face                                                                                                                                           | Ce trimite în afara PC-ului                                                                                                                                                                                                                                                                                                                                                                       |
-| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [SpareDeck Games Tab](https://github.com/lucasaz/phonebox-games-tab) (Windows)                  | O pagină Games cu FPS în timp real, coperți și timp de joc, prin API-ul push și un widget Custom HTML                                                     | Numele pachetelor aplicațiilor Store / Xbox, împreună cu limba de afișare și regiunea Windows, către catalogul Microsoft Store (`displaycatalog.mp.microsoft.com`); ID-urile aplicațiilor jocurilor Steam către magazinul Steam (`store.steampowered.com`), pentru adresa copertei; telefonul încarcă imaginile copertelor de pe serverele de imagini Microsoft și Steam, al căror URL conține ID-ul aplicației Steam a jocului |
-| [SpareDeck for GNOME](https://github.com/Gabrielmororo180/phonebox-gnome) (Linux, GNOME)        | CPU și cota sesiunii Claude în bara de sus GNOME; un clic deschide panoul, cu file de pagini, chiar sub ea. Funcționează și ca widget de desktop  | Nimic propriu; panoul pe care îl deschide face aceleași cereri ca pe telefon, de exemplu vremea de la `api.open-meteo.com` (vezi [PRIVACY.md](../PRIVACY.md))                                                                                                                                                                                                                                        |
-| [Phonebox Keyboard Addon](https://github.com/Ultraalmir/Keyboard-Addon-for-SpareDeck) (Windows) | Scurtături globale de tastatură pentru navigarea directă între pagini, plus comenzi Următoarea / Anterioara și un panou de setări în bara de sistem | Nimic; apelează doar agentul local pe `127.0.0.1`                                                                                                                                                                                                                                                                                                                                                 |
-| [SpareDeck Spellbox](https://github.com/OtosanX/phonebox-spellbox) (Windows) | O aplicație însoțitoare și un add-on WoW Forever: vrăji, bare de acțiuni, macrocomenzi, obiecte și comenzi pentru animale pe panou, prin API-ul push și un widget Custom HTML | Datele personajului și ale barelor de acțiuni, etichetele lansatorului și imaginile adăugate de tine, doar către panourile SpareDeck asociate; niciun alt server |
-
 ## Securitate și confidențialitate
 
 Serverul de setări de pe desktop ascultă pe `127.0.0.1:8765`. Prin USB, telefonul ajunge la agent prin `adb reverse` pe un port
@@ -234,53 +220,6 @@ python tools/demo-server.py
 Deschide <http://127.0.0.1:8790/panel/> sau <http://127.0.0.1:8790/settings/>.
 Vezi [comenzile de dezvoltare](DEVELOPMENT.md#development) pentru rularea agentului, compilarea APK-ului și testarea modificărilor.
 Contribuțiile sunt binevenite; începe cu [CONTRIBUTING.md](../CONTRIBUTING.md).
-
-## Politica de semnare a codului
-
-Semnare gratuită a codului oferită de [SignPath.io](https://about.signpath.io/), certificat oferit de
-[SignPath Foundation](https://signpath.org/).
-
-- **Agentul Windows:** SignPath Foundation a acceptat proiectul și un build semnat de test a trecut verificarea; versiunile rămân nesemnate
-  până la emiterea certificatului de lansare al Fundației.
-  Ținta de semnare prevăzută este `SpareDeckAgent.exe` din arhivele zip `win-x64` și `win-arm64`, compilate de
-  [fluxul de lansare](../.github/workflows/release.yml). Fiecare cerere de semnare necesită aprobare manuală.
-  Notificările pentru mediul de rulare și bibliotecile incluse se află în [THIRD-PARTY-NOTICES.txt](../agent/PhoneBox.Agent/THIRD-PARTY-NOTICES.txt).
-- **Aplicația Android:** APK-urile publicate folosesc cheia de semnare proprie a proiectului, independent de SignPath.
-- **Roluri în echipă:** committer, reviewer și aprobator de semnare: [yucesoymert](https://github.com/yucesoymert).
-  Pull request-urile altor contribuitori sunt verificate înainte de îmbinare.
-- **Confidențialitate:** vezi [politica de confidențialitate](../PRIVACY.md).
-
-## Mulțumiri
-
-Persoane care au testat SpareDeck pe propriul hardware:
-
-- [anandyakshit](https://github.com/anandyakshit): suport pentru Android 7, pe un telefon cu Android 7.1.1 ([#73](https://github.com/yucesoymert/sparedeck/issues/73)).
-
-## Sponsor
-
-<!-- sponsor: WrongStack -->
-<p align="center">
-  <a href="https://wrongstack.com">
-    <img src="sponsors/wrongstack.svg" width="900" alt="Sponsored by WrongStack — open-source AI coding with durable memory and multi-agent workflows. Explore wrongstack.com.">
-  </a>
-</p>
-<p align="center">
-  <strong>Susținut de <a href="https://wrongstack.com">WrongStack</a></strong> ·
-  Un agent de programare AI open-source care îți ține minte codul.<br>
-  <a href="https://wrongstack.com"><strong>Descoperă WrongStack →</strong></a> ·
-  <a href="https://github.com/wrongstack/wrongstack"><strong>Vezi pe GitHub și dă-i o stea ★</strong></a>
-</p>
-<!-- /sponsor: WrongStack -->
-
-## Istoricul stelelor
-
-<a href="https://www.star-history.com/#yucesoymert/sparedeck&Date">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=yucesoymert/sparedeck&type=Date&theme=dark">
-    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=yucesoymert/sparedeck&type=Date">
-    <img alt="Star history of yucesoymert/sparedeck" src="https://api.star-history.com/svg?repos=yucesoymert/sparedeck&type=Date">
-  </picture>
-</a>
 
 ## Licență
 

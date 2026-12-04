@@ -154,3 +154,18 @@ test('an error from the picture a repaint replaced does not take the new picture
   await page.evaluate(() => window.__replacedPicture.dispatchEvent(new Event('error')));
   expect(await page.evaluate(() => window.__newPicture.isConnected)).toBe(true); // the new picture stays on the card
 });
+
+test('Open application lists the installed apps; a pick fills the key with the app, its name and logo', async ({ page }) => {
+  await page.addInitScript(() => { window.__demoOs = 'macos'; });
+  await page.goto('/settings/#shortcuts');
+  await page.locator('.key.add').click();
+  await expect(page.locator('#editor .kinds button.on')).toHaveText('Open application'); // a new key on a Mac
+  await page.locator('#editor .app-pick input').fill('saf');
+  await expect(page.locator('#editor .app-list button')).toHaveText(['Safari']);
+  await page.locator('#editor .app-list button', { hasText: 'Safari' }).click();
+  await expect(page.locator('#deck .key.sel .kl')).toHaveText('Safari');
+  await expect(page.locator('#deck .key.sel .ki img')).toBeVisible(); // the app's logo, before the key is even saved
+  await expect(page.locator('#editor .app-now')).toHaveText('Safari');
+  // the key is a plain `open -a` shortcut, which the agent and the phone already run
+  expect(await page.evaluate(() => cfg.shortcuts.at(-1))).toMatchObject({ cmd: 'open', args: '-a Safari', label: 'Safari' });
+});

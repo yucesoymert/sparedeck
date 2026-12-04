@@ -60,7 +60,7 @@ h2 { font-size: 20px; margin: 0 0 4px; }
 .opt-section { margin: 18px 0 10px; padding-top: 12px; border-top: 1px solid var(--line, #e5e7eb); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
 .field .hint { font-size: 12px; color: var(--muted); }
 #adbFound { overflow-wrap: anywhere; }
-input[type=text], input[type=number], input[type=time], select, textarea {
+input[type=text], input[type=url], input[type=search], input[type=number], input[type=time], select, textarea {
   background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; outline: none; min-width: 0;
 }
 input:focus, select:focus, textarea:focus { border-color: var(--accent); }
@@ -199,21 +199,49 @@ table.items td.val { font-family: Consolas, monospace; font-size: 12px; max-widt
 .cal-row input[type=color] { width: 44px; height: 34px; padding: 2px; }
 @media (max-width: 700px) { .cal-row { grid-template-columns: 1fr 44px auto; } .feed-row { grid-template-columns: 1fr 1fr auto; } .cam-row { grid-template-columns: 1fr 80px 80px auto; } .cal-row .cal-url { grid-column: 1 / -1; grid-row: 2; } }
 
-/* shortcuts */
-.deck { display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+/* shortcuts: the Deck, drawn as the phone draws it. A key with a logo (the program's own, or an upload) is the logo
+   alone; any other key is a black rounded tile with its icon in white. The name sits under the key. */
+.deck { display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); gap: 14px 10px; margin-bottom: 18px; }
 .key {
-  position: relative; aspect-ratio: 1.75; border-radius: 14px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-  background: linear-gradient(160deg, color-mix(in srgb, var(--k) 28%, #11151b), #11151b); color: #eef2f6;
-  border: 2px solid color-mix(in srgb, var(--k) 45%, transparent); user-select: none;
+  position: relative; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 8px;
+  padding: 10px 4px 8px; border-radius: 16px; border: 2px solid transparent; color: var(--text); user-select: none;
 }
-.key .ki { font-size: 26px; line-height: 1; }
-/* the picture the user uploaded for the key, in place of the emoji, at the emoji's own size */
-.key .ki img { width: 1em; height: 1em; object-fit: contain; display: block; }
-.key .kl { font-size: 12.5px; font-weight: 500; max-width: 92%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.key.sel { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent); }
-.key.add { background: transparent; color: var(--muted); border: 2px dashed var(--line); }
+.key:hover { background: var(--panel-2); }
+.key .ki {
+  width: min(100%, 92px); aspect-ratio: 1; border-radius: 22%; display: grid; place-items: center; font-size: 38px; line-height: 1; color: #fff;
+  background: linear-gradient(180deg, #2a2a2c, #0a0a0b); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 4px 12px rgba(0, 0, 0, .22);
+  scale: .84; /* a logo carries its own margin (macOS draws its tile at 80% of the canvas): the black tiles match its size */
+}
+.key .ki .ico { margin: 0; }
+.key .ki:has(img) { background: none; box-shadow: none; scale: 1; }
+.key .ki img { width: 100%; height: 100%; object-fit: contain; display: block; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, .25)); }
+/* solid glyphs, as on the phone: the speaker, the lock's body and the moon are filled; mute's slash is cut out of the speaker */
+.key .ki .ico:is([data-icon^="volume"], [data-icon^="lock"]) path:first-child, .key .ki .ico[data-icon="moon"] path { fill: currentColor; }
+.key .ki .ico[data-icon="volume-off"] path:nth-child(2) { stroke: #19191a; stroke-width: 5.5; }
+.key .kl { font-size: 12.5px; font-weight: 500; max-width: 96%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.key.sel { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.key.add { color: var(--muted); }
+.key.add .ki { background: none; box-shadow: none; border: 2px dashed var(--line); color: var(--muted); font-size: 30px; }
 .key.dragging { opacity: .35; }
 .key.over { outline: 2px dashed var(--accent); outline-offset: 2px; }
+/* the editor: what a key does, as a list to pick from, and the installed apps with their logos */
+.kinds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.kinds button { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel-2); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.kinds button .ico { width: 18px; height: 18px; flex: none; color: var(--muted); }
+.kinds button:hover { border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); }
+.kinds button.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--panel-2)); font-weight: 600; }
+.kinds button.on .ico { color: var(--accent); }
+.app-pick { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.app-pick .app-now { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: var(--panel-2); font-weight: 600; }
+.app-pick .app-now img, .app-list img { width: 32px; height: 32px; object-fit: contain; flex: none; }
+.app-pick input { border: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); border-radius: 0; width: 100%; }
+.app-list { max-height: 264px; overflow-y: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; padding: 6px; }
+.app-list button { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border: 0; border-radius: 8px; background: none; color: var(--text); font: inherit; font-size: 13px; text-align: left; cursor: pointer; min-width: 0; }
+.app-list button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app-list button:hover, .app-list button.on { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.choices { display: flex; flex-wrap: wrap; gap: 6px; }
+.choices button { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel-2); color: var(--text); font: inherit; cursor: pointer; }
+.choices button.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--panel-2)); font-weight: 600; }
 .editor .grid2 { align-items: start; }
 .swatches { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
 .swatches button { width: 22px; height: 22px; border-radius: 6px; border: 2px solid transparent; cursor: pointer; }
@@ -615,7 +643,7 @@ body.solo #general > h2, body.solo #general > .lead { display: none; }
     </section>
 
     <section id="shortcuts">
-      <h2 data-i18n="s.nav.shortcuts">Shortcuts</h2>
+      <h2 data-i18n="s.nav.shortcuts">Deck</h2>
       <p class="lead" data-i18n="s.shortcuts.lead">The keys shown by Shortcut grid and Big button widgets. Click a key to edit it, drag to reorder. The phone only sends the key's id; commands never leave this computer.</p>
       <div class="deck" id="deck"></div>
       <div class="card editor" id="editor"></div>
@@ -1257,6 +1285,7 @@ body.solo #general > h2, body.solo #general > .lead { display: none; }
 <script src="../panel/locale-zz-torch.js"></script>
 <script src="../panel/locale-zz-klipper.js"></script>
 <script src="../panel/locale-zz-changelog.js"></script>
+<script src="../panel/locale-zz-deck.js"></script>
 <script src="../panel/i18n.js"></script>
 <script src="../panel/appearance.js"></script>
 <script>
@@ -1953,7 +1982,7 @@ function renderPageEditor() {
           icon('home', 'm'), isHome(p) ? t('s.js.homePage') : t('s.js.makeHome')),
         h('label', { class: 'hint', title: t('s.js.backHomeAfterHint') }, t('s.js.backHomeAfter'),
           h('select', { onchange: (e) => { p.idleSec = e.target.value === '' ? null : +e.target.value; changed(); } },
-            ...[['', `${tc('default')} (${fmtIdle(cfg.display.idleReturnSec ?? 10800)})`], ['0', tc('never')], ['30', tcv('{n} s', { n: 30 })], ['60', tcv('{n} min', { n: 1 })], ['120', tcv('{n} min', { n: 2 })], ['300', tcv('{n} min', { n: 5 })], ['900', tcv('{n} min', { n: 15 })], ['3600', tc('1 hour')]]
+            ...[['', `${tc('default')} (${fmtIdle(cfg.display.idleReturnSec ?? 0)})`], ['0', tc('never')], ['30', tcv('{n} s', { n: 30 })], ['60', tcv('{n} min', { n: 1 })], ['120', tcv('{n} min', { n: 2 })], ['300', tcv('{n} min', { n: 5 })], ['900', tcv('{n} min', { n: 15 })], ['3600', tc('1 hour')]]
               .map(([v, l]) => h('option', { value: v, selected: String(p.idleSec ?? '') === v }, l)))),
         h('button', { class: 'btn sm danger', disabled: cfg.pages.length === 1, onclick: () => {
           if (!confirm(t('s.js.deletePageConfirm', { title: p.title }))) return;
@@ -4125,14 +4154,16 @@ function dragSort(el, arr, done) {
 }
 
 // ---------------------------------------------------------------- shortcuts
-// The picture the user uploaded for each shortcut, by id: its card shows it instead of the emoji, as the phone's key
-// already does. Asked for once and kept — fetch(), not an <img src>, because most shortcuts have no upload at all and a
+// The picture for each shortcut, by id: the one the user uploaded, or else the program's own logo; its card shows it
+// instead of the emoji, as the phone's key does. Asked for once and kept — fetch(), not an <img src>, because most shortcuts have no upload at all and a
 // 404 from an <img> would log a console error — and dropped when an upload is added or removed, or the settings reload.
 const deckPics = new Map(); // id -> { url } once it arrived, absent while in flight, { none: true } when there is no upload
 // Which shortcuts have an upload, from the agent's own answer (/api/config's iconUpload, the fact the phone's own keys
 // read): a shortcut without one is not asked for at all, so the browser logs no 404 for it on every load, save, Revert
 // and Apply JSON. Kept with the pictures, and dropped with them when the settings are re-read.
-let deckUploads = null; // promise of a Map id -> bool; undefined when the agent could not say, and every card asks
+let deckUploads = null; // promise of a Map id -> { iconUpload, iconRev }; undefined when the agent could not say, and every card asks for an upload
+// A logo shown before the key is saved: the app just picked in the editor (the agent finds it itself once saved).
+const pickedIcon = new WeakMap(); // shortcut object -> /api/apps/icon URL
 function forgetDeckPics() {
   for (const p of deckPics.values()) if (p.url) URL.revokeObjectURL(p.url);
   deckPics.clear();
@@ -4151,7 +4182,7 @@ function deckUploadsKnown() {
       if (!res.ok) return undefined;
       const j = await res.json().catch(() => null);
       const list = j?.config?.shortcuts;
-      return Array.isArray(list) ? new Map(list.map((x) => [x.id, x.iconUpload === true])) : undefined;
+      return Array.isArray(list) ? new Map(list.map((x) => [x.id, x])) : undefined;
     })
     .catch(() => undefined);
   return deckUploads;
@@ -4174,6 +4205,7 @@ function paintDeckPicture(ki, s, url) {
 /** Fills a card's .ki with the shortcut's emoji, and then with its uploaded picture when the agent has one. */
 function paintDeckIcon(ki, s) {
   ki.replaceChildren(rich(s.icon || '•'));
+  if (pickedIcon.has(s)) { ki.replaceChildren(h('img', { src: pickedIcon.get(s), alt: '' })); return; }
   if (!s.id) return;
   const known = deckPics.get(s.id);
   if (known) {
@@ -4188,9 +4220,12 @@ function paintDeckIcon(ki, s) {
   // the browser logs it, on every render. An agent that cannot say leaves the grid asking as it did before.
   deckUploadsKnown().then((uploads) => {
     if (deckPics.get(s.id) !== mine) return; // replaced or removed while this was in flight
-    if (uploads?.get(s.id) === false) { deckPics.set(s.id, { none: true }); return; }
-    // upload=true: only a picture the user chose replaces the emoji here; a program's own icon never does
-    return fetch(`/api/shortcuts/icon?id=${encodeURIComponent(s.id)}&upload=true`).then(async (res) => {
+    const known = uploads?.get(s.id);
+    // nothing to ask for: no upload and no program logo (a built-in key, or a program the agent cannot find)
+    if (uploads && known?.iconUpload !== true && known?.iconRev == null) { deckPics.set(s.id, { none: true }); return; }
+    // the upload when there is one (or when the agent could not say), otherwise the program's own logo, as on the phone
+    const which = !uploads || known?.iconUpload === true ? '&upload=true' : `&rev=${encodeURIComponent(known.iconRev)}`;
+    return fetch(`/api/shortcuts/icon?id=${encodeURIComponent(s.id)}${which}`).then(async (res) => {
       if (deckPics.get(s.id) !== mine) return; // replaced or removed while this was in flight
       if (!res.ok) {
         // a 404 is the agent saying this key has no upload; any other status may pass, so the next card asks again
@@ -4231,7 +4266,9 @@ function renderDeck() {
 }
 
 function addShortcut() {
-  cfg.shortcuts.push({ id: '', label: t('s.k.newShortcut'), icon: '⭐', color: '#0ea5e9', cmd: '' });
+  const s = { id: '', label: t('s.k.newShortcut'), icon: '⭐', color: '#0ea5e9', cmd: '' };
+  keyType.set(s, osName === 'macos' ? 'app' : 'web'); // the usual new key; the list above the fields changes it
+  cfg.shortcuts.push(s);
   selKey = cfg.shortcuts.length - 1;
   renderDeck();
   changed();
@@ -4356,24 +4393,130 @@ function customIconField(s) {
     h('span', { class: 'hint' }, t('s.k.customIconHint')));
 }
 
-// What a key does: run a program, press keys, type text or run a macro; plus the on / off (toggle) options.
-const KINDS = () => ({ run: t('s.k.runProgram'), keys: t('s.k.pressKeys'), text: t('s.k.typeText'), macro: t('s.k.runMacro'), cycle: t('s.k.cycle') });
-const kindOf = (s) => (s.cmd === 'builtin:keys' ? 'keys' : s.cmd === 'builtin:text' ? 'text' : s.cmd === 'builtin:macro' ? 'macro' : s.cmd === 'builtin:cycle' ? 'cycle' : 'run');
+// What a key does, picked from a list: a website, an app (with its logo, from the installed apps), a file or folder,
+// a hotkey, text, a media key, a system action, a macro, a cycle, or any command. Each is an existing shortcut shape
+// (cmd/args), so the agent and the phone need nothing new; the type is read back from the shape.
+const KINDS = () => [
+  ['web', 'globe', tc('Website')], ...(osName === 'macos' ? [['app', 'app-window', tc('Open application')]] : []), ['open', 'folder-open', tc('Open file or folder')],
+  ['keys', 'keyboard', tc('Hotkey')], ['text', 'type', tc('Text')], ['media', 'play', tc('Multimedia')], ['system', 'laptop', tc('System')],
+  ['macro', 'scroll-text', tc('Macro')], ['cycle', 'shuffle', tc('Cycle')], ['run', 'sliders-horizontal', tc('Command')],
+];
+// media keys: what builtin:keys presses (playpause, next…), or builtin:mute; [emoji, label key]
+const MEDIA = { playpause: ['⏯️', 'Play / pause'], next: ['⏭️', 'Next track'], prev: ['⏮️', 'Previous track'], volumeup: ['🔊', 'Volume up'], volumedown: ['🔉', 'Volume down'], mute: ['🔇', 'Mute'] };
+const SYSTEM = () => ({ 'builtin:lock': ['🔒', 'Lock'], 'builtin:monitor-off': ['🌙', 'Screen off'], 'builtin:wake': ['⚡', 'Wake a computer'],
+  ...(osName === 'windows' ? { 'builtin:phone-mic': ['🎙️', 'Phone mic'] } : {}) });
+const OPENER = () => (osName === 'macos' ? 'open' : osName === 'linux' ? 'xdg-open' : 'explorer.exe');
+const APP_ARGS = /^\s*-a\s+(?:"([^"]+)"|(\S+))\s*$/, WEB_ARGS = /^\s*-a\s+(?:"([^"]+)"|(\S+))\s+(https?:\/\/\S+)\s*$/i;
+const BROWSERS = ['Safari', 'Google Chrome', 'Firefox', 'Arc', 'Brave Browser', 'Microsoft Edge', 'Opera', 'Vivaldi', 'Orion', 'Zen', 'Zen Browser', 'Chromium'];
+const keyType = new WeakMap(); // shortcut -> type picked in the editor, kept while its fields are still empty
+function kindOf(s) {
+  if (keyType.has(s)) return keyType.get(s);
+  const c = (s.cmd || '').trim(), a = (s.args || '').trim();
+  if (c === 'builtin:keys') return MEDIA[a] ? 'media' : 'keys';
+  if (c === 'builtin:mute') return 'media';
+  if (c === 'builtin:text' || c === 'builtin:macro' || c === 'builtin:cycle') return c.slice(8);
+  if (SYSTEM()[c]) return 'system';
+  if (/^https?:\/\//i.test(c)) return 'web';
+  if (c === 'open' && osName === 'macos') { if (WEB_ARGS.test(a)) return 'web'; if (APP_ARGS.test(a)) return 'app'; }
+  if (c === OPENER() && a && !a.startsWith('-')) return 'open';
+  return 'run';
+}
+let appsList = null; // promise of the installed apps [{ id, name }], asked for once
+const installedApps = () => (appsList ??= fetch('/api/apps').then((r) => (r.ok ? r.json() : null)).then((j) => j?.apps || []).catch(() => []));
+const appIconUrl = (id) => `/api/apps/icon?id=${encodeURIComponent(id)}`;
+const quoteArg = (v) => (/\s/.test(v) && !/^".*"$/.test(v) ? `"${v}"` : v);
+function setKind(s, k) {
+  keyType.set(s, k);
+  pickedIcon.delete(s);
+  if (k !== 'macro') delete s.steps;
+  if (k !== 'cycle') delete s.cycle; else { s.cycle ??= []; s.toggle = false; }
+  if (k !== 'run') delete s.value; // only a key that starts a program or opens an address takes a value
+  s.args = null; s.cwd = null;
+  s.cmd = { web: '', app: 'open', open: OPENER(), keys: 'builtin:keys', text: 'builtin:text', macro: 'builtin:macro', cycle: 'builtin:cycle', run: '' }[k] ?? '';
+  if (k === 'media') setMedia(s, 'playpause');
+  if (k === 'system') setSystem(s, 'builtin:lock');
+  forgetDeckPic(s.id);
+  changed(); renderDeckKeysOnly(); renderEditor();
+}
+function setMedia(s, m) {
+  s.cmd = m === 'mute' ? 'builtin:mute' : 'builtin:keys';
+  s.args = m === 'mute' ? null : m;
+  [s.icon, s.label] = [MEDIA[m][0], tc(MEDIA[m][1])];
+}
+function setSystem(s, c) {
+  s.cmd = c; s.args = null;
+  [s.icon, s.label] = [SYSTEM()[c][0], tc(SYSTEM()[c][1])];
+}
+/** Pill buttons for a short list of choices; `pick` runs on a click. */
+const choiceRow = (items, on, pick) => h('div', { class: 'choices' }, ...items.map(([v, em, label]) =>
+  h('button', { type: 'button', class: v === on ? 'on' : '', 'aria-pressed': String(v === on), onclick: () => pick(v) }, rich(em), label)));
+/** The installed apps with their logos: a search box and a list; a click makes the key open that app. */
+function appPicker(s) {
+  const now = (APP_ARGS.exec(s.args || '') || []).slice(1).find(Boolean) || '';
+  const head = h('div', { class: 'app-now' }, now ? '' : h('span', { class: 'hint' }, tc('No application chosen yet')));
+  const search = h('input', { type: 'search', placeholder: tc('Search apps…'), 'aria-label': tc('Search apps…') });
+  const list = h('div', { class: 'app-list', role: 'listbox', 'aria-label': tc('Open application') });
+  const box = h('div', { class: 'app-pick' }, head, search, list);
+  installedApps().then((apps) => {
+    const cur = apps.find((a) => a.name === now);
+    if (now) head.replaceChildren(...(cur ? [h('img', { src: appIconUrl(cur.id), alt: '' })] : []), h('span', {}, now));
+    const fill = () => {
+      const q = search.value.trim().toLowerCase();
+      const shown = apps.filter((a) => !q || a.name.toLowerCase().includes(q));
+      list.replaceChildren(...(shown.length ? shown.map((a) => h('button', { type: 'button', role: 'option', class: a.name === now ? 'on' : '', 'aria-selected': String(a.name === now),
+        onclick: () => {
+          s.cmd = 'open'; s.args = `-a ${quoteArg(a.name)}`; s.label = a.name;
+          pickedIcon.set(s, appIconUrl(a.id)); // shown at once; once saved, the agent finds the same logo itself
+          const i = cfg.shortcuts.indexOf(s), k = $('deck').querySelectorAll('.key:not(.add)')[i];
+          if (k) paintDeckIcon(k.querySelector('.ki'), s);
+          changed(); renderDeckKeysOnly(); renderEditor();
+        } }, h('img', { src: appIconUrl(a.id), alt: '', loading: 'lazy' }), h('span', {}, a.name))) : [h('span', { class: 'hint', style: { padding: '8px' } }, tc('No apps found'))]));
+    };
+    search.oninput = fill;
+    fill();
+  });
+  return box;
+}
 function actionFields(s, upd, text, cmdIn, preset) {
   const kind = kindOf(s);
   const area = (value, ph, rows, oninput) => h('textarea', { rows, class: kind === 'macro' ? 'technical-input' : '', placeholder: ph, spellcheck: 'false', oninput }, value);
   const fields = [h('div', { class: 'field' }, h('label', {}, t('s.k.whatItDoes')),
-    h('select', { onchange: (e) => {
-      const k = e.target.value;
-      s.cmd = k === 'run' ? '' : 'builtin:' + k;
-      if (k !== 'macro') delete s.steps;
-      if (k !== 'cycle') delete s.cycle; else s.cycle ??= [];
-      if (k !== 'run') delete s.value; // only a key that starts a program or opens an address takes a value
-      if (k === 'cycle') s.toggle = false;
-      s.args = null; s.cwd = null;
-      changed(); renderEditor();
-    } }, ...Object.entries(KINDS()).map(([k, l]) => h('option', { value: k, selected: k === kind }, l))))];
-  if (kind === 'run') {
+    h('div', { class: 'kinds', role: 'group', 'aria-label': t('s.k.whatItDoes') }, ...KINDS().map(([k, ic, label]) =>
+      h('button', { type: 'button', class: k === kind ? 'on' : '', 'aria-pressed': String(k === kind), onclick: () => { if (k !== kind) setKind(s, k); } }, icon(ic), label))))];
+  if (kind === 'web') {
+    const m = WEB_ARGS.exec(s.args || '');
+    let url = m ? m[3] : (/^https?:\/\//i.test(s.cmd || '') ? s.cmd : ''), browser = m ? (m[1] || m[2]) : '';
+    const save = () => {
+      if (browser) { s.cmd = 'open'; s.args = url ? `-a ${quoteArg(browser)} ${url}` : null; } else { s.cmd = url; s.args = null; }
+      changed();
+    };
+    const urlIn = h('input', { type: 'url', class: 'technical-input', value: url, placeholder: 'https://example.com', oninput: (e) => { url = e.target.value.trim(); save(); },
+      onchange: (e) => {
+        if (url && !/^https?:\/\//i.test(url)) { url = 'https://' + url; e.target.value = url; save(); }
+        try { if (!s.label || s.label === t('s.k.newShortcut')) { s.label = new URL(url).hostname.replace(/^www\./, ''); renderDeckKeysOnly(); renderEditor(); } } catch (_) {}
+      } });
+    fields.push(h('div', { class: 'field' }, h('label', {}, tc('Address')), urlIn));
+    if (osName === 'macos') {
+      const sel = h('select', { 'aria-label': tc('Open in'), onchange: (e) => { browser = e.target.value; save(); } }, h('option', { value: '' }, tc('Default browser')),
+        ...(browser ? [h('option', { value: browser, selected: true }, browser)] : []));
+      installedApps().then((apps) => { for (const a of apps) if (BROWSERS.includes(a.name) && a.name !== browser) sel.append(h('option', { value: a.name }, a.name)); });
+      fields.push(h('div', { class: 'field' }, h('label', {}, tc('Open in')), sel));
+    }
+  } else if (kind === 'app') {
+    fields.push(h('div', { class: 'field' }, h('label', {}, tc('Open application')), appPicker(s)));
+  } else if (kind === 'open') {
+    fields.push(h('div', { class: 'field' }, h('label', {}, tc('File or folder')),
+      h('input', { type: 'text', class: 'technical-input', value: (s.args || '').replace(/^"(.*)"$/, '$1'), placeholder: osName === 'windows' ? 'C:\\Users\\…' : '~/Documents',
+        oninput: (e) => { s.cmd = OPENER(); s.args = e.target.value.trim() ? quoteArg(e.target.value.trim()) : null; changed(); } })));
+  } else if (kind === 'media') {
+    const on = s.cmd === 'builtin:mute' ? 'mute' : (s.args || '').trim();
+    fields.push(h('div', { class: 'field' }, h('label', {}, tc('Multimedia')),
+      choiceRow(Object.entries(MEDIA).map(([v, [em, k]]) => [v, em, tc(k)]), on, (v) => { setMedia(s, v); changed(); renderDeckKeysOnly(); renderEditor(); })));
+  } else if (kind === 'system') {
+    fields.push(h('div', { class: 'field' }, h('label', {}, tc('System')),
+      choiceRow(Object.entries(SYSTEM()).map(([v, [em, k]]) => [v, em, tc(k)]), s.cmd, (v) => { setSystem(s, v); changed(); renderDeckKeysOnly(); renderEditor(); })));
+    if (s.cmd === 'builtin:wake') fields.push(text('args', tc('MAC address'), 'AA:BB:CC:DD:EE:FF'));
+  } else if (kind === 'run') {
     fields.push(
       h('div', { class: 'field' }, h('label', {}, t('s.k.command')), cmdIn, preset,
         h('span', { class: 'hint' }, osName === 'windows' ? t('s.js.commandHintWindows') : t('s.js.commandHint'))),
@@ -4401,8 +4544,9 @@ function actionFields(s, upd, text, cmdIn, preset) {
       area((s.steps || []).join('\n'), 'keys:ctrl+c\nwait:200\ntext:Hello\nshortcut:terminal', 6, (e) => upd('steps', e.target.value.split('\n').map((x) => x.trim()).filter(Boolean), false)),
       h('span', { class: 'hint' }, t('s.k.macroHint')), h('span', { class: 'hint' }, t('s.k.clipboardWarn'))));
   }
-  if (osName === 'macos' && kind !== 'run' && kind !== 'cycle') fields.push(h('p', { class: 'hint' }, t('s.k.macosPermission')));
-  if (osName === 'linux' && kind !== 'run' && kind !== 'cycle') fields.push(h('p', { class: 'hint' }, t('s.k.linuxNeedsXdotool')));
+  const presses = ['keys', 'text', 'macro'].includes(kind) || (kind === 'media' && s.cmd === 'builtin:keys');
+  if (osName === 'macos' && presses) fields.push(h('p', { class: 'hint' }, t('s.k.macosPermission')));
+  if (osName === 'linux' && presses) fields.push(h('p', { class: 'hint' }, t('s.k.linuxNeedsXdotool')));
 
   const isMute = s.cmd === 'builtin:mute';
   if (kind !== 'cycle') fields.push(h('label', { class: 'check', style: { marginTop: '4px' } },
@@ -4461,7 +4605,7 @@ function renderDeckKeysOnly() {
     if (!k) return;
     k.style.setProperty('--k', s.color || '#6b7280');
     // the emoji is the fallback: a card whose uploaded picture arrived keeps the picture
-    if (!deckPics.get(s.id)?.url) k.querySelector('.ki').replaceChildren(rich(s.icon || '•'));
+    if (!deckPics.get(s.id)?.url && !pickedIcon.has(s)) k.querySelector('.ki').replaceChildren(rich(s.icon || '•'));
     k.querySelector('.kl').textContent = s.label || '(untitled)';
   });
 }
@@ -5119,6 +5263,7 @@ async function loadInfo() {
     const osBefore = osName;
     osName = i.os || 'windows';
     if (osName !== osBefore && $('controlSettings')?.childElementCount) renderControlSettings(); // the listening switch is per system
+    if (osName !== osBefore && cfg?.shortcuts && $('editor').childElementCount) renderEditor(); // the key types, presets and hints are per system
     $('lhmHelp').hidden = osName !== 'windows';
     const lhm = i.sensors?.lhm;
     const lhmStatus = $('lhmStatus');
@@ -5207,7 +5352,7 @@ function fillDefaults() {
   cfg.batteries ??= { corsair: false };
   cfg.pages = fitPages(cfg.pages); cfg.shortcuts ??= []; cfg.rules ??= []; cfg.display ??= {}; cfg.display.wallpaper ??= { dim: 45, blur: 0 }; cfg.night = { enabled: true, start: '00:30', end: '07:30', brightness: 0.02, torch: 'off', torchMin: 5, ...cfg.night }; cfg.weather ??= {}; cfg.weather.unit ??= 'celsius'; cfg.weather.model ??= ''; cfg.photos ??= { source: 'folder', folder: '', subfolders: true, immichUrl: '', immichKey: '', immichAlbum: '', immichAlbumName: '' }; cfg.lan ??= { enabled: false, port: 8766 }; cfg.updates ??= { auto: true, repo: 'yucesoymert/sparedeck' }; cfg.claude ??= { phoneApprovals: true, timeoutSec: 90, onlyWhenAway: false, shareSessionTitles: false, shareConversation: false, replyOnStop: false, watchWsl: false }; cfg.claude.extraCredentialDirs ??= []; cfg.opencode ??= { phoneApprovals: false, timeoutSec: 90, onlyWhenAway: false, alwaysCountdownSec: 10, watchWsl: false, shareSessionTitles: false, sessions: false };
   cfg.codexBar ??= { providers: ['claude', 'codex', 'antigravity', 'grok'], rotate: true, pageSize: 2, rotateInterval: 8 };
-  for (const [k, v] of Object.entries({ language: 'auto', hour12: false, idleReturnSec: 10800, switchCountdownSec: 3, touchGraceSec: 20, minDwellSec: 15, holdMaxMin: 30, keepAwake: true, openOnConnect: true,
+  for (const [k, v] of Object.entries({ language: 'auto', hour12: false, idleReturnSec: 0, switchCountdownSec: 3, touchGraceSec: 20, minDwellSec: 15, holdMaxMin: 30, keepAwake: true, openOnConnect: true,
     showSeconds: true, weekStart: 'monday', vibrate: true, finishToast: true, finishSound: false, approvalSound: false, finishSoundVolume: 70, volumeKeys: true, artTint: true, nightWhenUnreachable: false, unreachableNightDelayMin: 5, proximityWake: true, orientation: 'landscape', tabletRows: false, theme: 'default', accent: '#2dd4bf' })) cfg.display[k] ??= v;
   cfg.charge ??= { enabled: false, min: 50, max: 80, method: 'ha' };
   cfg.steam ??= { enabled: false };

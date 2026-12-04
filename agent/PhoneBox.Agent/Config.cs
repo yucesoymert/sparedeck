@@ -285,7 +285,7 @@ public sealed class DisplayConfig
     [JsonConverter(typeof(Hour12JsonConverter))]
     public string Hour12 { get; set; } = "false";
     /// <summary>Return to the first page after this many idle seconds; 0 = never.</summary>
-    public int IdleReturnSec { get; set; } = 10800;
+    public int IdleReturnSec { get; set; } = 0; // SpareDeck: a page stays until you leave it; a time can be set in Settings
     /// <summary>Vibrate when a session finishes or needs input.</summary>
     public bool Vibrate { get; set; } = true;
     /// <summary>Show a message when a session finishes. The "needs input" message always shows.</summary>

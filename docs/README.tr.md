@@ -191,16 +191,6 @@ python tools/demo-server.py
 
 <http://127.0.0.1:8790/panel/> veya <http://127.0.0.1:8790/settings/> adresini açın.
 
-## Star History
-
-<a href="https://www.star-history.com/#yucesoymert/sparedeck&Date">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=yucesoymert/sparedeck&type=Date&theme=dark">
-    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=yucesoymert/sparedeck&type=Date">
-    <img alt="yucesoymert/sparedeck yıldız geçmişi" src="https://api.star-history.com/svg?repos=yucesoymert/sparedeck&type=Date">
-  </picture>
-</a>
-
 ## Lisans
 
 [MIT](../LICENSE)

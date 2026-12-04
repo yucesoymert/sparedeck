@@ -197,16 +197,6 @@ Mở <http://127.0.0.1:8790/panel/> hoặc <http://127.0.0.1:8790/settings/>.
 Xem [các lệnh phát triển](DEVELOPMENT.md#development) để chạy agent, dựng APK và kiểm thử thay đổi.
 Rất hoan nghênh đóng góp; hãy bắt đầu với [CONTRIBUTING.md](../CONTRIBUTING.md).
 
-## Lịch sử ngôi sao
-
-<a href="https://www.star-history.com/#yucesoymert/sparedeck&Date">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=yucesoymert/sparedeck&type=Date&theme=dark">
-    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=yucesoymert/sparedeck&type=Date">
-    <img alt="Lịch sử ngôi sao của yucesoymert/sparedeck" src="https://api.star-history.com/svg?repos=yucesoymert/sparedeck&type=Date">
-  </picture>
-</a>
-
 ## Giấy phép
 
 [MIT](../LICENSE)

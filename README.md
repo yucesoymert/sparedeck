@@ -253,16 +253,6 @@ Open <http://127.0.0.1:8790/panel/> or <http://127.0.0.1:8790/settings/>.
 See [development commands](docs/DEVELOPMENT.md#development) for running the agent, building the APK and testing changes.
 Contributions are welcome; start with [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## Star History
-
-<a href="https://www.star-history.com/#yucesoymert/sparedeck&Date">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=yucesoymert/sparedeck&type=Date&theme=dark">
-    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=yucesoymert/sparedeck&type=Date">
-    <img alt="Star history of yucesoymert/sparedeck" src="https://api.star-history.com/svg?repos=yucesoymert/sparedeck&type=Date">
-  </picture>
-</a>
-
 ## License
 
 [MIT](LICENSE)

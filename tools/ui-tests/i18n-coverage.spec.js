@@ -30,7 +30,7 @@ const DEMO_NAMES = [
   'Radio internet', 'Mixer OBS', 'Screen Off', 'Run tests', 'Web dev server', 'API dev server',
   'Mute in meeting', 'Raise hand',
   // placeholder paths shown as example values inside inputs
-  'C:\\Users\\you\\Pictures\\Frame', 'C:\\ffmpeg\\bin\\ffmpeg.exe',
+  'C:\\Users\\you\\Pictures\\Frame', 'C:\\Users\\you\\Pictures\\Pixel', 'C:\\ffmpeg\\bin\\ffmpeg.exe',
 ];
 
 // Any run of two English words with no Vietnamese diacritics. Ids, codes, units, urls and single words (product names

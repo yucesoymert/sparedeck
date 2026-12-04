@@ -1,11 +1,12 @@
-import { API, PANEL_HEADERS, api, curPage, h, pages, t } from '../main.js';
+import { API, PANEL_HEADERS, PREVIEW, api, cfg, curPage, h, pages, t } from '../main.js';
 import { W } from '../registry.js';
 
 // ---------------------------------------------------------------- photo frame
 // The agent lists photo ids from a folder on the PC and sends one (scaled-down) photo at a time. Photos are fetched as
 // blobs rather than <img src>, so every request carries the panel's headers, at most one is in flight, and each image's
 // memory is released after the crossfade. The slideshow only advances while its page is showing and the night screen is off.
-W.photos = {
+// The Pixel art widget is the same slideshow over its own folder (/api/pixel); a small picture is enlarged pixel for pixel.
+const frame = (path, pixel) => ({
   needs: ['tick'],
   create(box, { o, page }) {
     const every = Math.max(5, Math.min(3600, +o.interval || 30)) * 1000;
@@ -32,12 +33,15 @@ W.photos = {
     const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
     const reorder = () => { order = o.shuffle === false ? [...ids] : shuffle([...ids]); pos = 0; };
 
+    // the settings page's live preview shows the Pixel art folder as typed there, before it is saved
+    const where = pixel && PREVIEW && cfg.pixel?.folder ? { folder: cfg.pixel.folder, subfolders: String(cfg.pixel.subfolders !== false) } : {};
+    const query = (extra) => { const q = new URLSearchParams({ ...extra, ...where }).toString(); return q ? `?${q}` : ''; };
     const loadList = async () => {
       listAt = Date.now();
       try {
-        const r = await api('/photos', 'GET', 10_000);
+        const r = await api(path + query(o.file ? { file: o.file } : {}), 'GET', 10_000);
         if (!alive) return;
-        if (r.scanning) { listAt = Date.now() - 9 * 60_000; say(t('w.loading')); return; } // ask again in a minute
+        if (r.scanning) { listAt = Date.now() - 10 * 60_000 + 5000; say(t('w.loading')); return; } // ask again in 5 seconds
         const list = Array.isArray(r.ids) ? r.ids : [];
         const same = list.length === ids.length && list.every((id, i) => id === ids[i]);
         ids = list;
@@ -45,7 +49,7 @@ W.photos = {
         if (!ids.length) {
           inflight?.abort();
           clear();
-          say(r.error || t('w.photos.setUp'));
+          say(r.error || t(pixel ? 'w.pixel.setUp' : 'w.photos.setUp'));
         }
       } catch (_) {
         listAt = Date.now() - 9 * 60_000; // ask again in a minute
@@ -66,7 +70,7 @@ W.photos = {
       deadline.catch(() => {});
       inflight = ctl;
       try {
-        const r = await Promise.race([fetch(`${API}/photos/${encodeURIComponent(id)}`, { cache: 'no-store', headers: PANEL_HEADERS, signal: ctl.signal }), deadline]);
+        const r = await Promise.race([fetch(`${API}${path}/${encodeURIComponent(id)}${query({})}`, { cache: 'no-store', headers: PANEL_HEADERS, signal: ctl.signal }), deadline]);
         if (!r.ok) throw new Error('HTTP ' + r.status);
         const url = URL.createObjectURL(await Promise.race([r.blob(), deadline]));
         if (!alive || ctl.signal.aborted) { URL.revokeObjectURL(url); return; }
@@ -87,6 +91,8 @@ W.photos = {
           if (!ok) nextAt = Date.now() + 5000;
           return;
         }
+        // ponytail: enlarged at least twice, a picture is pixel art: its pixels stay square instead of blurring
+        if (pixel) next.classList.toggle('px-sharp', next.naturalWidth * 2 <= box.clientWidth || next.naturalHeight * 2 <= box.clientHeight);
         next.classList.add('on'); prev.classList.remove('on');
         front = 1 - front; say('');
         const old = shown; shown = url;
@@ -102,7 +108,8 @@ W.photos = {
         if (!alive || !visible()) return;
         const now = Date.now();
         if (!listAt || now - listAt > 10 * 60_000) loadList();
-        if (order.length && now >= nextAt) { nextAt = now + every; showNext(); }
+        // one picture (Pixel art's choice) stays up once shown: a GIF plays on, never fetched again
+        if (order.length && now >= nextAt && !(order.length === 1 && shown)) { nextAt = now + every; showNext(); }
       },
       destroy() {
         alive = false;
@@ -111,4 +118,6 @@ W.photos = {
       },
     };
   },
-};
+});
+W.photos = frame('/photos');
+W.pixel = { ...frame('/pixel', true), bare: true };

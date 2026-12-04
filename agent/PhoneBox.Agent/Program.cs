@@ -56,6 +56,7 @@ var activeLanPort = lanCert is not null ? lanCfg.Port : (int?)null;
 var usbCert = lanCert ?? Lan.Certificate(configDir);
 var usb = new UsbLink(UsbLink.FreeLoopbackPort(), Lan.Fingerprint(usbCert));
 
+PhotoFrame.AllowCloudDownloads(); // pictures in an iCloud-synced folder that are only in the cloud
 var builder = WebApplication.CreateBuilder(new WebApplicationOptions
 {
     Args = args,
@@ -172,6 +173,11 @@ builder.Services.AddSingleton(sp => new HostFailure(() => sp.GetServices<IHosted
 builder.Services.AddHostedService(sp => sp.GetRequiredService<HostFailure>());
 
 var app = builder.Build();
+// the Pixel art widget's pictures: a second Photo frame over its own folder, so its art never mixes with the photos
+var pixelArt = new PhotoFrame(app.Services.GetRequiredService<ConfigStore>(), app.Services.GetRequiredService<ILogger<PhotoFrame>>())
+{
+    Settings = c => c.Pixel, Widget = "pixel", CacheDir = Path.Combine(AppPaths.LocalDir, "pixel-cache"),
+};
 // #710: a local port another program holds, or one Windows reserves, stopped the agent as it started, silently, and the
 // background services' cancellations buried the reason in the log. Checked before anything starts, so the reason is the only line.
 var portProblem = Lan.PortProblem(Port, IPAddress.Loopback);
@@ -445,6 +451,35 @@ app.MapGet("/panel/{*file}", (string? file, HttpRequest req) =>
 });
 app.MapGet("/favicon.ico", () => AppPaths.Resource("phonebox.ico") is { } s ? Results.Stream(s, "image/x-icon") : Results.NotFound());
 
+/// <summary>A same-origin fetch from the desktop settings page: not the phone's USB proxy (no Fetch Metadata), not another site.</summary>
+bool DesktopSettingsFetch(HttpRequest req) => req.HttpContext.Connection.LocalPort == Port
+    && req.Headers["Sec-Fetch-Site"] == "same-origin"
+    && req.Headers["Sec-Fetch-Mode"] == "cors"
+    && req.Headers["Sec-Fetch-Dest"] == "empty";
+
+// The Pixel art widget's picture choices: the files of its folder, by their path inside it (desktop settings page only).
+// ?folder= and ?subfolders=: the folder typed on the page, before it is saved.
+app.MapGet("/api/settings/pixel-files", async (HttpRequest req, string? folder, bool? subfolders) =>
+{
+    if (!DesktopSettingsFetch(req)) return Results.StatusCode(StatusCodes.Status403Forbidden);
+    var (files, error) = await Task.Run(() => pixelArt.Files(folder, subfolders)); // a scan blocks
+    return Results.Json(new { files, error });
+});
+app.MapGet("/api/settings/pixel-file", async (HttpRequest req, string? name, string? folder, bool? subfolders, CancellationToken ct) =>
+{
+    if (!DesktopSettingsFetch(req)) return Results.StatusCode(StatusCodes.Status403Forbidden);
+    var (bytes, type, error) = await Task.Run(() => pixelArt.Picture(name, folder, subfolders, ct), ct);
+    return bytes is null ? Results.Json(new { error }, statusCode: 404) : Results.File(bytes, type!);
+});
+
+// Settings › General › "Choose…" beside a folder path: a folder dialog on this computer, for the desktop settings page only.
+app.MapPost("/api/settings/pick-folder", async (HttpRequest req, string? start) =>
+{
+    if (!DesktopSettingsFetch(req)) return Results.StatusCode(StatusCodes.Status403Forbidden);
+    var (path, error) = await Task.Run(() => FolderPicker.Pick(start));
+    return Results.Json(new { path, error });
+});
+
 // The version lets the settings page save only over what it loaded (X-Config-Version, see ConfigStore.Save).
 app.MapGet("/api/settings", (HttpRequest req, ConfigStore cfg, HttpResponse res) =>
 {
@@ -453,10 +488,7 @@ app.MapGet("/api/settings", (HttpRequest req, ConfigStore cfg, HttpResponse res)
     // Only a same-origin browser fetch from the desktop settings page gets credentials. The phone's native USB proxy
     // does not send Fetch Metadata headers; redact for every other request on the local port, including callers that
     // omit the phone headers or try to supply them themselves.
-    var desktopSettingsFetch = req.HttpContext.Connection.LocalPort == Port
-        && req.Headers["Sec-Fetch-Site"] == "same-origin"
-        && req.Headers["Sec-Fetch-Mode"] == "cors"
-        && req.Headers["Sec-Fetch-Dest"] == "empty";
+    var desktopSettingsFetch = DesktopSettingsFetch(req);
     if (req.HttpContext.Connection.LocalPort == Port && !desktopSettingsFetch && settings["steam"] is JsonObject steam) steam.Remove("apiKey");
     // the MQTT password is write-only for everyone, the desktop settings page included: it gets "passwordSet" instead
     MqttConfig.Redact(settings);
@@ -513,6 +545,7 @@ app.MapPut("/api/settings", async (HttpRequest req, ConfigStore cfg, ControlDeck
     if (err is not null) return Results.BadRequest(new { error = err });
     deck.StopDisabledControls();
     photos.SettingsSaved();
+    pixelArt.SettingsSaved();
     cameras.SettingsSaved();
     deck.ReconcileRadios(waitForGate: true);
     icons.Cleanup(() => cfg.Get().Shortcuts.Select(s => s.Id)); // drop uploads for shortcuts that got deleted
@@ -726,6 +759,22 @@ app.MapGet("/api/photos", (PhotoFrame photos) =>
 app.MapGet("/api/photos/{id}", async (string id, PhotoFrame photos, HttpResponse res, CancellationToken ct) =>
 {
     var (bytes, type, error) = await photos.Get(id, ct);
+    if (bytes is null) return Results.Json(new { error }, statusCode: 404);
+    res.Headers.CacheControl = "private, max-age=86400";
+    return Results.File(bytes, type!);
+});
+// Pixel art widget: the same as the photos, from its own folder.
+// ?folder= and ?subfolders=: the settings page's live preview of a folder not saved yet; never from the phone
+app.MapGet("/api/pixel", async (HttpRequest req, string? file, string? folder, bool? subfolders) =>
+{
+    if (folder is not null && !DesktopSettingsFetch(req)) return Results.StatusCode(StatusCodes.Status403Forbidden);
+    var (ids, error, scanning) = await Task.Run(() => pixelArt.List(file, folder, subfolders)); // a preview's folder is scanned here
+    return Results.Json(new { ids, error, scanning });
+});
+app.MapGet("/api/pixel/{id}", async (HttpRequest req, string id, string? folder, bool? subfolders, HttpResponse res, CancellationToken ct) =>
+{
+    if (folder is not null && !DesktopSettingsFetch(req)) return Results.StatusCode(StatusCodes.Status403Forbidden);
+    var (bytes, type, error) = await pixelArt.Get(id, ct, folder, subfolders);
     if (bytes is null) return Results.Json(new { error }, statusCode: 404);
     res.Headers.CacheControl = "private, max-age=86400";
     return Results.File(bytes, type!);

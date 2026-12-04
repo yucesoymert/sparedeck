@@ -119,6 +119,7 @@
   // like AgentConfig.Widgets(enabledPagesOnly: true): what may control the computer comes from enabled pages only
   const shownWidgets = (c) => widgets({ ...c, pages: (c.pages || []).filter((p) => p.enabled !== false) });
   // like PhotoFrame.Shown: a photos widget on an enabled page, or a page with a photo background turned on
+  const pixelOn = (c) => shownWidgets(c).some((w) => w.type === 'pixel');
   const photosOn = (c) => shownWidgets(c).some((w) => w.type === 'photos') || (c.pages || []).some((p) => p.enabled !== false && p.photoBg?.enabled);
   // a saved config without a Discord section keeps the simulated connection; an explicit enabled: false turns it off
   const dcOn = (c) => c.discord?.enabled !== false;
@@ -483,6 +484,23 @@
     Array.from({ length: 13 }, (_, i) => `<line x1="150" y1="170" x2="${-300 + i * 75}" y2="300"/>`).join('') + '</g></svg>');
 
   // ---- router
+  const DEMO_PIXEL_FILES = ['night.png', 'dusk.png']; // the names the settings page offers for DEMO_PIXEL, in order
+  const DEMO_PIXEL = [['px1', '#0b1640', '#26408b', '#f4e9b8'], ['px2', '#2a0f3d', '#8a2f5e', '#ffd166']];
+  /** A 32 × 32 night: sky shading down to the horizon, stars, a moon and two ridges of hills, as an SVG of squares. */
+  const pixelScene = (top, low, moon) => {
+    const N = 32, px = [];
+    const mix = (a, b, k) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - k) + parseInt(b.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('');
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const far = 22 + Math.round(3 * Math.sin(x / 4)), near = 26 + Math.round(2 * Math.sin(x / 3 + 2));
+      let c = mix(top, low, Math.floor(y / 4) / 7);
+      if ((x * 7 + y * 13) % 41 === 0 && y < 18) c = '#ffffff';
+      if ((x - 23) ** 2 + (y - 7) ** 2 <= 12) c = moon;
+      if (y >= far) c = '#1b2a4a';
+      if (y >= near) c = '#0d1526';
+      px.push(`<rect x="${x}" y="${y}" width="1" height="1" fill="${c}"/>`);
+    }
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${N}" height="${N}" viewBox="0 0 ${N} ${N}" shape-rendering="crispEdges">${px.join('')}</svg>`;
+  };
   const DEMO_PHOTOS = [['ph1', '#f97316', '#7c3aed'], ['ph2', '#0ea5e9', '#22c55e'], ['ph3', '#ec4899', '#facc15'], ['ph4', '#14b8a6', '#1e3a8a']];
   // headlines as the agent sends them: no links, the phone opens one by its id
   const DEMO_FEEDS = () => [
@@ -678,6 +696,13 @@
 
   async function handle(method, path, q, body, headers) {
     if (path === '/api/settings/shortcut-icon' && method === 'POST') { iconUploads.set(q.get('id'), { blob: new Blob([body], { type: headers.get('Content-Type') || '' }), rev: Date.now() }); return json({}); }
+    // the folder dialog opens on the computer the agent runs on; the demo answers as if a folder was chosen
+    if (path === '/api/settings/pixel-files') return json({ files: DEMO_PIXEL_FILES });
+    if (path === '/api/settings/pixel-file') {
+      const i = DEMO_PIXEL_FILES.indexOf(q.get('name'));
+      return i < 0 ? json({ error: 'Unknown photo' }, 404) : new Response(pixelScene(...DEMO_PIXEL[i].slice(1)), { status: 200, headers: { 'Content-Type': 'image/svg+xml' } });
+    }
+    if (path === '/api/settings/pick-folder' && method === 'POST') return json({ path: '/Users/you/Pictures/Pixel', error: null });
     if (path === '/api/settings/shortcut-icon' && method === 'DELETE') { iconUploads.delete(q.get('id')); return json({}); }
     if (path === '/api/shortcuts/icon' && iconUploads.has(q.get('id'))) return new Response(iconUploads.get(q.get('id')).blob);
     if (path === '/api/controls/obs') return json(deckObsState());
@@ -1065,6 +1090,13 @@
       if (!p || !photosOn(await config())) return json({ error: 'Unknown photo' }, 404);
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000"><defs><linearGradient id="g" x2="1" y2="1"><stop offset="0" stop-color="${p[1]}"/><stop offset="1" stop-color="${p[2]}"/></linearGradient></defs><rect width="1600" height="1000" fill="url(#g)"/><circle cx="1220" cy="260" r="120" fill="#fff8" /><path d="M0 820 L420 520 L760 760 L1100 480 L1600 860 V1000 H0Z" fill="#0006"/></svg>`;
       return new Response(svg, { status: 200, headers: { 'Content-Type': 'image/svg+xml' } });
+    }
+    // pixel art: the same, from its own folder; small night scenes drawn here, one square per pixel
+    if (path === '/api/pixel') { const c = await config(); return json(pixelOn(c) ? { ids: DEMO_PIXEL.filter((p, i) => !q.get('file') || DEMO_PIXEL_FILES[i] === q.get('file')).map((p) => p[0]), error: null, scanning: false } : { ids: [], error: 'Add a Photo frame widget to a page to show photos', scanning: false }); }
+    if (path.startsWith('/api/pixel/')) {
+      const p = DEMO_PIXEL.find((x) => x[0] === decodeURIComponent(path.slice(11)));
+      if (!p || !pixelOn(await config())) return json({ error: 'Unknown photo' }, 404);
+      return new Response(pixelScene(...p.slice(1)), { status: 200, headers: { 'Content-Type': 'image/svg+xml' } });
     }
     // spectrum bars: like the agent, frames only for a widget on an enabled page; a made-up beat with a bass kick here
     if (path === '/api/spectrum') {

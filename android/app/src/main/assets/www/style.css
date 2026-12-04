@@ -2499,7 +2499,7 @@ body:is([data-theme="white"], [data-theme="porcelain"], [data-theme="mac"]) .rad
 body:is([data-theme="white"], [data-theme="porcelain"], [data-theme="mac"]) .radio-card.is-playing::after { background: var(--text); box-shadow: none; }
 body:is([data-theme="white"], [data-theme="porcelain"], [data-theme="mac"]) .radio-card .radio-name { color: var(--text); }
 body:is([data-theme="white"], [data-theme="porcelain"], [data-theme="mac"]) .deck-offline::after { color: var(--muted); }
-body:is([data-theme="white"], [data-theme="porcelain"], [data-theme="mac"]) :is(.page-all, .page-pause, .stack-pause, .cal .we, .q-foot .q-err,
+body:is([data-theme="white"], [data-theme="porcelain"], [data-theme="mac"]) :is(.page-all, .page-pause, .stack-pause, .cal .we:not(.today), .q-foot .q-err,
   .gh-err, .dc-warn, .ha-tile.on .ha-state,
   .ru-note, .gd-temp, .sl-status) { color: var(--muted); }
 body:is([data-theme="white"], [data-theme="porcelain"], [data-theme="mac"]) :is(.ap-detail, .cmd-o, .dcf-mt, .obs-pill.on b, .obs-pill.on .obs-time,

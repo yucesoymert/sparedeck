@@ -78,11 +78,11 @@ The first page is a quiet screen for when you are not looking at numbers: an LED
 <tr><td><img src="docs/screenshots/sparedeck/calm-digital.png" alt="Digital clock"><br><sub>Digital clock</sub></td><td><img src="docs/screenshots/sparedeck/calm-wave.png" alt="Dot wave"><br><sub>Dot wave</sub></td></tr>
 </table>
 
-### Stream Deck page
+### Deck page
 
-A page of keys like a Stream Deck: an app shows its own logo, nothing around it, and system keys (volume, mute, screen off, lock) are black tiles with white icons. A key can open any app, link, folder or file, type a key combination or run a command; add and arrange them under **Settings › Shortcuts** on the computer.
+The Deck is a page of keys: an app shows its own logo, nothing around it, and system keys (volume, mute, screen off, lock) are black tiles with white icons. A key can open any app, link, folder or file, type a key combination or run a command; add and arrange them under **Settings › Deck** on the computer.
 
-<p align="center"><img src="docs/screenshots/sparedeck/deck.png" width="780" alt="The Stream Deck page: app logos and black system keys"></p>
+<p align="center"><img src="docs/screenshots/sparedeck/deck.png" width="780" alt="The Deck page: app logos and black system keys"></p>
 
 ## What you can do
 

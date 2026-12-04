@@ -1261,7 +1261,7 @@ W.shortcuts = {
       return {};
     }
     const cols = Math.min(8, Math.max(1, o.columns || 4));
-    // an uploaded picture fills its key, as on a Stream Deck (options.cover: false keeps it a centred icon); a key with an
+    // an uploaded picture fills its key, as on a hardware deck (options.cover: false keeps it a centred icon); a key with an
     // icon is an app tile, the icon alone (its name stays its aria-label); only a key without any icon shows its name
     const grid = h('div', 'deck-grid', ...list.map((s) => keyButton(s, { cover: o.cover !== false, label: !s.icon && s.iconRev == null })));
     const rows = Math.ceil(list.length / cols);

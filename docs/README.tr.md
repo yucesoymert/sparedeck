@@ -76,11 +76,11 @@ Her kartı giydiren altı tema; telefonun kendi **Ayarlar** ekranından ya da ma
 <tr><td><img src="screenshots/sparedeck/calm-digital.png" alt="Dijital saat"><br><sub>Dijital saat</sub></td><td><img src="screenshots/sparedeck/calm-wave.png" alt="Nokta dalga"><br><sub>Nokta dalga</sub></td></tr>
 </table>
 
-### Stream Deck sayfası
+### Deck sayfası
 
-Stream Deck gibi bir tuş sayfası: uygulamalar yalnızca kendi logolarıyla, çerçevesiz görünür; sistem tuşları (ses, sessiz, ekranı kapat, kilit) siyah zemin üzerinde beyaz ikonlardır. Bir tuş herhangi bir uygulamayı, bağlantıyı, klasörü ya da dosyayı açabilir, kısayol tuşu gönderebilir veya komut çalıştırabilir; bilgisayardaki **Ayarlar › Kısayollar** bölümünden eklenir ve düzenlenir.
+Deck, bir tuş sayfasıdır: uygulamalar yalnızca kendi logolarıyla, çerçevesiz görünür; sistem tuşları (ses, sessiz, ekranı kapat, kilit) siyah zemin üzerinde beyaz ikonlardır. Bir tuş herhangi bir uygulamayı, bağlantıyı, klasörü ya da dosyayı açabilir, kısayol tuşu gönderebilir veya komut çalıştırabilir; bilgisayardaki **Ayarlar › Deck** bölümünden eklenir ve düzenlenir.
 
-<p align="center"><img src="screenshots/sparedeck/deck.png" width="780" alt="Stream Deck sayfası: uygulama logoları ve siyah sistem tuşları"></p>
+<p align="center"><img src="screenshots/sparedeck/deck.png" width="780" alt="Deck sayfası: uygulama logoları ve siyah sistem tuşları"></p>
 
 ## Neler yapabilirsiniz?
 

@@ -186,3 +186,14 @@ test('a cycle key follows the icon size of the key it shows', async ({ page }) =
   await expect(key).not.toHaveClass(/k-isz-/);
   await expect(key.locator('.k-icon')).not.toHaveClass(/k-icon-up/);
 });
+
+// The icon's revision is in its address: the WebView keeps a picture it has shown for the page's life (no-store or not),
+// so a key pointed at another program (Terminal -> Ghostty) would keep the old logo until the app restarts.
+test('a key asks for its icon by revision, so a changed icon is fetched again', async ({ page }) => {
+  const asked = [];
+  page.on('request', (r) => { if (r.url().includes('/shortcuts/icon')) asked.push(new URL(r.url()).searchParams.get('rev')); });
+  const keys = await openPage(page, [{ id: 't', label: 'Ghostty', icon: '⌨️', color: '#6b7280', cmd: 'open', iconRev: 42 }],
+    [{ id: 'g', type: 'shortcuts', x: 0, y: 0, w: 12, h: 3, options: { ids: ['t'] } }]);
+  await expect(keys.first().locator('.k-icon img')).toBeVisible();
+  expect(asked).toContain('42');
+});

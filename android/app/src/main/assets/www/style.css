@@ -884,7 +884,7 @@ html.beat-3 .sess.busy .st, html.beat-4 .sess.shell .st, html.beat-2 .sess.waiti
   position: relative; min-width: 0; min-height: 0; width: 100%; height: 100%;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
   border-radius: 16px;
-  /* the key in its full colour, like a lit Stream Deck key: a little darker towards the corner, never see-through */
+  /* the key in its full colour, like a lit key on a hardware deck: a little darker towards the corner, never see-through */
   background: linear-gradient(160deg, var(--k), color-mix(in srgb, var(--k) 70%, #000));
   border: 0;
   transition: transform .1s, filter .2s; overflow: hidden;
@@ -955,7 +955,7 @@ html.beat-3 .sess.busy .st, html.beat-4 .sess.shell .st, html.beat-2 .sess.waiti
 .key.toggle::before { content: ""; position: absolute; top: 9px; right: 9px; width: 9px; height: 9px; border-radius: 50%; background: rgba(255, 255, 255, .16); transition: background .2s, box-shadow .2s; }
 .key.toggle.on::before { background: #4ade80; box-shadow: 0 0 9px #4ade80; }
 .key.toggle.on { filter: brightness(1.18) saturate(1.2); }
-/* Shortcut grid, like a dock or a Stream Deck. A key with the program's own logo (the agent sends it at 256 px) is that
+/* Shortcut grid (the Deck), like a dock. A key with the program's own logo (the agent sends it at 256 px) is that
    logo alone, no tile or frame: the logo has its own shape. Every other key (mute, screen off, lock, an emoji) is a
    black rounded tile with its icon in white, all in one style; the key's colour is not used here. The key is as tall
    as a grid row, or as wide as a column when that is less; WebViews without container units keep it filling its cell.
@@ -973,7 +973,7 @@ html.beat-3 .sess.busy .st, html.beat-4 .sess.shell .st, html.beat-2 .sess.waiti
 .deck-grid .key:not(.k-cover):has(.k-icon-img) { background: none; box-shadow: none; }
 .deck-grid .key:not(.k-isz-m, .k-isz-l, .k-isz-max) .k-icon { color: #fff; font-size: 32px; font-size: 48cqmin; line-height: 1; }
 .deck-grid .key:not(.k-isz-m, .k-isz-l, .k-isz-max) .k-icon .ico { margin: 0; }
-/* solid glyphs, as on a Stream Deck: the speaker, the lock's body and the moon are filled, their lines stay lines */
+/* solid glyphs, as on a hardware key: the speaker, the lock's body and the moon are filled, their lines stay lines */
 .deck-grid .key .k-icon .ico:is([data-icon^="volume"], [data-icon^="lock"]) path:first-child,
 .deck-grid .key .k-icon .ico[data-icon="moon"] path { fill: currentColor; }
 /* mute: the slash is drawn twice (main.js), the first copy wide in the tile's colour, so a gap parts it from the speaker */

@@ -33,6 +33,53 @@ public sealed class PhotoFrameTests : IDisposable
     }
 
     [Fact]
+    public void ThePixelArtFrameReadsItsOwnFolderOnlyForItsOwnWidget()
+    {
+        var pixel = Path.Combine(_dir, "pixel");
+        Directory.CreateDirectory(pixel);
+        File.WriteAllBytes(Path.Combine(Photos, "photo.jpg"), Jpeg);
+        File.WriteAllBytes(Path.Combine(pixel, "a.png"), Png);
+        File.WriteAllBytes(Path.Combine(pixel, "b.png"), Png);
+        var path = Path.Combine(_dir, "config.json");
+        AgentConfig Write(string type, string source = "folder")
+        {
+            File.WriteAllText(path, $$"""
+                {"photos":{"folder":{{JsonSerializer.Serialize(Photos)}}},
+                 "pixel":{"folder":{{JsonSerializer.Serialize(pixel)}},"source":"{{source}}","immichUrl":"http://x","immichKey":"k","immichAlbum":"a"},
+                 "pages":[{"id":"p","title":"P","widgets":[{"id":"w","type":"{{type}}","x":0,"y":0,"w":12,"h":6}]}]}
+                """);
+            return new ConfigStore(path).Get();
+        }
+        PhotoFrame Pixel() => new(new ConfigStore(path), NullLogger<PhotoFrame>.Instance)
+            { Settings = c => c.Pixel, Widget = "pixel", CacheDir = Path.Combine(_dir, "pixel-cache") };
+
+        // a folder only: Immich settings sent for it are dropped on load
+        var cfg = Write("pixel", source: "immich");
+        Assert.Equal((PhotoFrameConfig.SourceFolder, "", ""), (cfg.Pixel.Source, cfg.Pixel.ImmichUrl, cfg.Pixel.ImmichKey));
+        var frame = Pixel();
+        frame.ScanNow();
+        Assert.Equal(2, frame.List().Ids.Count); // its folder, not the photos'
+        Assert.Equal(["a.png", "b.png"], frame.Files().Files.Order().ToArray()); // the widget's choices
+        // a folder typed on the settings page, not saved yet: its pictures, and a preview of one
+        Assert.Equal(["photo.jpg"], frame.Files(Photos).Files);
+        Assert.NotNull(frame.Picture("photo.jpg", Photos, null, CancellationToken.None).GetAwaiter().GetResult().Bytes);
+        Assert.Null(frame.Picture("a.png", Photos, null, CancellationToken.None).GetAwaiter().GetResult().Bytes); // not in that folder
+        Assert.NotNull(frame.Files(Path.Combine(_dir, "missing")).Error);
+        // the live preview of that folder: its picture listed and sent, though no saved page shows it
+        var preview = frame.List("photo.jpg", Photos, null).Ids;
+        Assert.Single(preview);
+        Assert.NotNull(frame.Get(preview[0], CancellationToken.None, Photos).GetAwaiter().GetResult().Bytes);
+        Assert.Null(frame.Get(preview[0], CancellationToken.None).GetAwaiter().GetResult().Bytes); // not in the saved folder
+        Assert.Equal(frame.List().Ids.Where((_, i) => i == 1), frame.List("b.png").Ids); // one picture, shown over and over
+        Assert.Equal((0, "That picture is no longer in the folder"), (frame.List("gone.gif").Ids.Count, frame.List("gone.gif").Error));
+
+        Write("photos"); // only a Photo frame on the page: the pixel folder is neither scanned nor served
+        frame = Pixel();
+        Assert.False(frame.Shown());
+        Assert.Empty(frame.List().Ids);
+    }
+
+    [Fact]
     public void BroadOrMissingFoldersAreRefused()
     {
         var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);

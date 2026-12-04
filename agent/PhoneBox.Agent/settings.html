@@ -52,6 +52,16 @@ h2 { font-size: 20px; margin: 0 0 4px; }
 .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); padding: 16px 18px; margin-bottom: 14px; }
 .card h3 { margin: 0 0 12px; font-size: 15px; }
 .row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+/* a folder path and its Choose… button (the system's folder dialog, FolderPicker.cs) */
+.pick { display: flex; gap: 8px; align-items: center; }
+.pick input { flex: 1; min-width: 0; }
+/* the Pixel art widget's Image choice: the folder's pictures as tiles, drawn pixel for pixel; the chosen one outlined */
+.px-pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; max-height: 340px; overflow-y: auto; padding: 2px; }
+.px-tile { display: flex; flex-direction: column; gap: 4px; padding: 4px; border-radius: 10px; border: 2px solid transparent; background: var(--bg2, #0003); cursor: pointer; min-width: 0; }
+.px-tile:hover { border-color: #fff3; }
+.px-tile[aria-selected="true"] { border-color: var(--accent, #4f8dff); }
+.px-tile img, .px-tile .px-all { width: 100%; aspect-ratio: 1; object-fit: contain; image-rendering: pixelated; background: #000; border-radius: 6px; display: grid; place-items: center; font-style: normal; font-size: 18px; color: #fff9; }
+.px-tile span { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: .75; }
 .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; min-width: 0; }
 .field label { font-size: 12.5px; color: var(--muted); font-weight: 600; }
 /* a widget's options in groups: an option with a "section" starts a new one under a small heading */
@@ -102,6 +112,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--accent); }
 .seg button { border: 0; background: var(--panel); padding: 6px 13px; cursor: pointer; font: inherit; font-size: 13px; color: var(--text); }
 .seg button.on { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
 #pageEditor.live .layout-hint { display: none; }
+#pageEditor.live .ed-cols { margin-top: 14px; } /* the hint's room, kept between the preview and the cards */
 .preview { position: relative; aspect-ratio: 780 / 360; overflow: hidden; border-radius: 10px; background: #000; }
 .preview iframe { position: absolute; left: 0; top: 0; width: 780px; height: 360px; border: 0; transform-origin: 0 0; }
 .phone { width: 100%; max-width: 860px; padding: 14px 18px; border-radius: 28px; background: #06080b; border: 1px solid #22262e; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
@@ -527,6 +538,9 @@ summary:focus-visible { outline-offset: 0; border-radius: 6px; }
 .toast::before { content: "✓"; display: inline-grid; place-items: center; flex: none; width: 18px; height: 18px; border-radius: 50%; font-size: 11px; font-weight: 700;
   background: var(--accent); color: var(--accent-ink); }
 .toast.err::before { content: "!"; background: #fff; color: var(--danger); }
+/* a success reads like the status badges: green text on a soft green */
+.toast:not(.err) { background: var(--ok-bg); color: var(--ok-ink); border: 1px solid color-mix(in srgb, var(--ok-ink) 22%, transparent); }
+.toast:not(.err)::before { background: var(--ok-ink); color: var(--ok-bg); }
 
 
 /* ---------------------------------------------------------------- feel, round 2: clearer selection, calmer chrome */
@@ -590,8 +604,6 @@ body.solo #general > h2, body.solo #general > .lead { display: none; }
 /* page toolbar: the one useful state (home page) stays outlined, the housekeeping buttons go quiet until hovered */
 #peHead .card > .row + .row .btn.sm { border-color: transparent; background: transparent; color: var(--muted); }
 #peHead .card > .row + .row .btn.sm:hover:not(:disabled) { color: var(--text); background: var(--panel-2); border-color: var(--line); }
-#peHead .card > .row + .row .btn.sm.danger { color: var(--danger); }
-#peHead .card > .row + .row .btn.sm.danger:hover:not(:disabled) { background: color-mix(in srgb, var(--danger) 10%, transparent); border-color: color-mix(in srgb, var(--danger) 35%, transparent); }
 #peHead .card > .row + .row .btn.sm:has(.ico.m) { border-color: var(--line); color: var(--text); }
 
 /* Save, the one thing waiting for the user: a single pulse the moment there is something to save */
@@ -678,7 +690,10 @@ header { position: sticky; top: 0; z-index: 10; gap: 8px; padding: 16px 0 14px; 
 .btn:hover:not(:disabled) { background: color-mix(in srgb, var(--field), var(--text) 7%); }
 .btn.primary { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
 .btn.primary:hover:not(:disabled) { background: color-mix(in srgb, var(--accent), var(--muted) 22%); }
-.btn.danger { color: var(--danger); }
+/* Remove and Delete: white on red, so they are never taken for an ordinary button */
+.btn.danger, #peHead .card > .row + .row .btn.sm.danger { background: var(--danger); color: #fff; }
+.btn.danger:hover:not(:disabled), #peHead .card > .row + .row .btn.sm.danger:hover:not(:disabled) { background: color-mix(in srgb, var(--danger), #000 18%); }
+.btn.danger:disabled { opacity: .45; cursor: default; }
 header .btn:not(.primary):not(.upd-top) { background: transparent; color: var(--muted); }
 header .btn:not(.primary):not(.upd-top):hover:not(:disabled) { background: var(--field); color: var(--text); }
 header #save { padding-inline: 16px; }
@@ -886,7 +901,7 @@ header #save { padding-inline: 16px; }
         <div id="photosFolderBox">
           <p class="hint" style="margin:0 0 12px" data-i18n="s.photos.hint">For the Photo frame widget: a folder of photos on this computer. A synced OneDrive, Dropbox or iCloud folder works too; photos that are only in the cloud are skipped. Large photos are scaled down here before they go to the phone, and the path stays on this computer.</p>
           <div class="field"><label data-i18n="s.photos.folder">Photo folder (full path)</label>
-            <input type="text" data-bind="photos.folder" placeholder="C:\Users\you\Pictures\Frame" spellcheck="false" autocomplete="off"></div>
+            <div class="pick"><input type="text" data-bind="photos.folder" placeholder="C:\Users\you\Pictures\Frame" spellcheck="false" autocomplete="off"><button type="button" class="btn sm" data-pick="photos.folder" data-i18n="s.pickFolder">Choose…</button></div></div>
           <label class="check"><input type="checkbox" data-bind="photos.subfolders"> <span data-i18n="s.photos.subfolders">Include subfolders</span></label>
         </div>
         <div id="photosImmichBox" hidden>
@@ -899,6 +914,14 @@ header #save { padding-inline: 16px; }
             <select id="photosImmichAlbum"></select></div>
           <div class="row"><button class="btn sm" id="photosImmichLoad" data-i18n="s.photos.immichLoad">Load albums</button><span class="hint" id="photosImmichState"></span></div>
         </div>
+      </div>
+
+      <div class="card" data-area="data">
+        <h3 data-i18n="s.pixel.title">Pixel art</h3>
+        <p class="hint" style="margin:0 0 12px" data-i18n="s.pixel.hint">For the Pixel art widget: a folder of pixel art (PNG or GIF, a GIF moves) on this computer, kept apart from the photo frame's. It can also be chosen in the widget's options. The path stays on this computer.</p>
+        <div class="field"><label data-i18n="s.pixel.folder">Pixel art folder (full path)</label>
+          <div class="pick"><input type="text" data-bind="pixel.folder" placeholder="C:\Users\you\Pictures\Pixel" spellcheck="false" autocomplete="off"><button type="button" class="btn sm" data-pick="pixel.folder" data-i18n="s.pickFolder">Choose…</button></div></div>
+        <label class="check"><input type="checkbox" data-bind="pixel.subfolders"> <span data-i18n="s.photos.subfolders">Include subfolders</span></label>
       </div>
 
       <div class="card" data-area="data">
@@ -1698,6 +1721,18 @@ function toast(msg, err = false) {
   t.setAttribute('role', err ? 'alert' : 'status');
   toast.t = setTimeout(() => (t.className = 'toast' + (err ? ' err' : '')), err ? 6000 : 2800);
 }
+// "Choose…" beside a folder path: the agent shows the system's folder dialog; the path goes into the field as if typed
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-pick]');
+  if (!b) return;
+  const input = b.parentElement.querySelector('input');
+  b.disabled = true;
+  try {
+    const r = await (await fetch('/api/settings/pick-folder?start=' + encodeURIComponent(input.value.trim()), { method: 'POST' })).json();
+    if (r.path) { input.value = r.path; input.dispatchEvent(new Event('input')); }
+    else if (r.error) toast(r.error, true);
+  } finally { b.disabled = false; } // an agent that doesn't answer leaves the field to be typed in
+});
 const getPath = (o, p) => p.split('.').reduce((a, k) => (a == null ? a : a[k]), o);
 function setPath(o, p, v) {
   const ks = p.split('.');
@@ -2900,6 +2935,57 @@ function optionField(w, o, onValChange) {
       };
       load();
       return field(h('div', { class: 'row', style: { gap: '8px' } }, select, h('button', { class: 'btn sm', onclick: load }, t('s.js.refresh'))));
+    }
+    case 'pixel-file': {
+      // the pictures of the Pixel art folder as tiles (a GIF moves), the first one "every picture in turn"; a tile's
+      // picture is fetched when it scrolls into view, as a blob, so the request carries the page's own headers
+      const grid = h('div', { class: 'px-pick', role: 'listbox', 'aria-label': tc(o.label) });
+      const urls = [];
+      const seen = new IntersectionObserver((hits) => {
+        for (const hit of hits) {
+          if (!hit.isIntersecting) continue;
+          seen.unobserve(hit.target);
+          const img = hit.target.querySelector('img');
+          fetch('/api/settings/pixel-file?' + new URLSearchParams({ ...where(), name: img.dataset.name })).then((r) => (r.ok ? r.blob() : null))
+            .then((b) => { if (b) { const u = URL.createObjectURL(b); urls.push(u); img.src = u; } }).catch(() => {});
+        }
+      }, { rootMargin: '200px' });
+      const pick = (value) => {
+        set(o.key, value);
+        for (const b of grid.children) b.setAttribute('aria-selected', String(b.dataset.v === value));
+      };
+      const tile = (value, label, body) => h('button', { type: 'button', class: 'px-tile', role: 'option', title: label, 'data-v': value,
+        'aria-selected': String((v || '') === value), onclick: () => pick(value) }, body, h('span', {}, label));
+      // the folder is the one of Settings › Pixel art, shared by every Pixel art widget; changed here, the tiles show it
+      // before it is saved
+      const where = () => ({ folder: cfg.pixel?.folder || '', subfolders: String(cfg.pixel?.subfolders !== false) });
+      const load = async () => {
+        const r = await fetch('/api/settings/pixel-files?' + new URLSearchParams(where())).then((x) => (x.ok ? x.json() : null)).catch(() => null);
+        const files = r?.files || [];
+        note.textContent = r?.error || '';
+        seen.disconnect();
+        urls.splice(0).forEach((u) => URL.revokeObjectURL(u));
+        grid.replaceChildren(tile('', t('s.pixel.all'), h('i', { class: 'px-all' }, '▶▶')),
+          ...files.map((f) => tile(f, f.split('/').pop(), h('img', { alt: '', 'data-name': f }))),
+          ...(v && !files.includes(v) ? [tile(v, t('s.js.unavailable') + ' ' + v, h('i', { class: 'px-all' }, '?'))] : []));
+        grid.querySelectorAll('img').forEach((img) => seen.observe(img.parentElement));
+      };
+      let typing = 0;
+      const folder = h('input', { type: 'text', value: cfg.pixel?.folder || '', spellcheck: 'false', autocomplete: 'off',
+        'aria-label': t('s.pixel.folder'), placeholder: t('s.pixel.folder'),
+        oninput: (e) => {
+          setPath(cfg, 'pixel.folder', e.target.value);
+          const general = document.querySelector('[data-bind="pixel.folder"]');
+          if (general) general.value = e.target.value;
+          changed();
+          clearTimeout(typing);
+          typing = setTimeout(load, 400);
+        } });
+      const note = h('span', { class: 'hint' });
+      load();
+      return field(h('div', { class: 'pick', style: { marginBottom: '8px' } }, folder,
+          h('button', { type: 'button', class: 'btn sm', 'data-pick': 'pixel.folder' }, t('s.pickFolder'))),
+        grid, note, h('div', { class: 'row', style: { gap: '8px', marginTop: '6px' } }, h('button', { class: 'btn sm', onclick: load }, t('s.js.refresh'))));
     }
     case 'number':
       return field(h('input', { type: 'number', min: o.min, max: o.max, step: o.step, value: v ?? '', style: { maxWidth: '140px' }, onchange: (e) => set(o.key, e.target.value === '' ? o.default : Number(e.target.value)) }));

@@ -67,6 +67,8 @@ public sealed class AgentConfig
     public List<FeedSource> Feeds { get; set; } = [];
     /// <summary>The Photo frame widget's folder; like the feeds, it never goes to the phone.</summary>
     public PhotoFrameConfig Photos { get; set; } = new();
+    /// <summary>The Pixel art widget's folder (a folder only, no Immich); like the photos', it never goes to the phone.</summary>
+    public PhotoFrameConfig Pixel { get; set; } = new();
     /// <summary>IP cameras for the Camera widget; their addresses (with the passwords in them) never go to the phone.</summary>
     public CameraConfig Cameras { get; set; } = new();
     /// <summary>Home Assistant address and long-lived access token (the token never goes to the phone).</summary>
@@ -147,6 +149,8 @@ public sealed class AgentConfig
         // shows the night screen while the rule is active); what a rule matches on stays here
         rules = Rules.Select(r => new { r.Id, r.Name, r.Enabled, r.When, r.Then }),
         charge = new { Charge.Enabled, Charge.Min, Charge.Max, Charge.Reminders, Charge.ReminderAutoDismiss },
+        // not the Pixel art folder itself: a token that changes with it, so the phone shows the new folder's pictures
+        pixel = new { v = PhotoFrame.IdOf(Pixel.Folder, Pixel.Subfolders ? "*" : "") },
         // OpenCode prompts: how long the Allow always button waits before it can be pressed (it saves a pattern)
         opencode = new { OpenCode.AlwaysCountdownSec },
         // the WorkBuddy switches as booleans: the phone's self-check card follows them, and ShowProgress is the
@@ -1325,6 +1329,7 @@ public sealed partial class ConfigStore(string path)
         c.Photos.ImmichKey = Cap(new string((c.Photos.ImmichKey ?? "").Where(ch => !char.IsControl(ch)).ToArray()).Trim(), 256);
         c.Photos.ImmichAlbum = Cap((c.Photos.ImmichAlbum ?? "").Trim(), 64);
         c.Photos.ImmichAlbumName = Cap((c.Photos.ImmichAlbumName ?? "").Trim(), 200);
+        c.Pixel = new() { Folder = Cap((c.Pixel?.Folder ?? "").Trim(), 1024), Subfolders = c.Pixel?.Subfolders ?? true };
         foreach (var f in c.Feeds)
         {
             var n = f.Name?.Trim() ?? "";

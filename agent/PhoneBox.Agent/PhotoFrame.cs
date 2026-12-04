@@ -82,6 +82,13 @@ public sealed partial class PhotoFrame(ConfigStore config, ILogger<PhotoFrame> l
     private readonly SemaphoreSlim _convert = new(1, 1);
     private readonly HashSet<string> _failed = []; // cache keys of photos that couldn't be converted
 
+    /// <summary>
+    /// Which folder setting this frame reads and which widget shows it: the Photo frame by default; the Pixel art widget
+    /// has a second frame of its own (Program.cs), so its folder never mixes with the photos.
+    /// </summary>
+    internal Func<AgentConfig, PhotoFrameConfig> Settings { get; init; } = c => c.Photos;
+    internal string Widget { get; init; } = WidgetType;
+
     /// <summary>Test seam: where scaled copies are kept.</summary>
     internal string CacheDir { get; init; } = System.IO.Path.Combine(AppPaths.LocalDir, "photos-cache");
     /// <summary>Test seam: the clock (Environment.TickCount64).</summary>
@@ -94,7 +101,7 @@ public sealed partial class PhotoFrame(ConfigStore config, ILogger<PhotoFrame> l
     {
         lock (_gate) _library = null;
         // nothing is set up: nothing to scan, the same as List() (which clears the cache and shows nothing)
-        if (Source(config.Get().Photos) is not { } source) { ForgetCache(); return; }
+        if (Source(Settings(config.Get())) is not { } source) { ForgetCache(); return; }
         Current(source, wait: true);
     }
 
@@ -111,18 +118,85 @@ public sealed partial class PhotoFrame(ConfigStore config, ILogger<PhotoFrame> l
     /// An enabled page shows photos through the Photo frame widget or a page's photo background; with neither,
     /// the folder is never scanned and no photo is served.
     /// </summary>
-    public bool Shown() => config.Get().Widgets(enabledPagesOnly: true).Any(w => w.Type == WidgetType)
-        || config.Get().Pages.Any(p => p.Enabled && p.PhotoBg is { Enabled: true });
+    public bool Shown() => config.Get().Widgets(enabledPagesOnly: true).Any(w => w.Type == Widget)
+        || Widget == WidgetType && config.Get().Pages.Any(p => p.Enabled && p.PhotoBg is { Enabled: true });
 
-    /// <summary>The photo ids, or an error the phone can show (never a local path).</summary>
-    public (IReadOnlyList<string> Ids, string? Error, bool Scanning) List()
+    /// <summary>
+    /// The photo ids, or an error the phone can show (never a local path). <paramref name="only"/>: one file of a folder
+    /// source, by its path inside the folder (a widget that shows one picture); it only narrows the scanned list.
+    /// </summary>
+    public (IReadOnlyList<string> Ids, string? Error, bool Scanning) List(string? only = null) => List(only, null, null);
+
+    /// <summary>
+    /// <paramref name="folder"/>: the settings page's preview of a folder chosen but not saved yet (the route lets only
+    /// the settings page pass one), shown whether or not the saved pages have the widget.
+    /// </summary>
+    public (IReadOnlyList<string> Ids, string? Error, bool Scanning) List(string? only, string? folder, bool? subfolders)
     {
-        if (Source(config.Get().Photos) is not { } source) { ForgetCache(); return ([], null, false); }
-        if (!Shown()) { CancelScan(); return ([], "Add a Photo frame widget to a page to show photos", false); }
-        var lib = Current(source, wait: false);
-        if (lib is null) return ([], null, true);
-        return (lib.Photos.Select(p => p.Id).ToList(), lib.Error, false);
+        string root;
+        Library? lib;
+        if (folder is null)
+        {
+            if (Source(Settings(config.Get())) is not { } source) { ForgetCache(); return ([], null, false); }
+            if (!Shown()) { CancelScan(); return ([], "Add a Photo frame widget to a page to show photos", false); }
+            lib = Current(source, wait: false);
+            root = Settings(config.Get()).Folder.Trim();
+        }
+        else (root, _, lib) = Browse(folder, subfolders);
+        if (lib is null) return ([], null, folder is null);
+        if (string.IsNullOrWhiteSpace(only)) return (lib.Photos.Select(p => p.Id).ToList(), lib.Error, false);
+        var cmp = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+        var ids = lib.Photos.Where(p => string.Equals(Inside(root, p), only.Replace('\\', '/'), cmp)).Select(p => p.Id).ToList();
+        return (ids, ids.Count == 0 && lib.Error is null ? "That picture is no longer in the folder" : lib.Error, false);
     }
+
+    /// <summary>
+    /// For the settings page: the pictures of a folder by their path inside it, the widget's choices, and why there are
+    /// none. <paramref name="folder"/>: the folder typed on the page, maybe not saved yet (null: the saved one). Scans now
+    /// if needed, whether or not a page shows the widget yet (it may not be saved either).
+    /// </summary>
+    public (IReadOnlyList<string> Files, string? Error) Files(string? folder = null, bool? subfolders = null)
+    {
+        var (root, _, lib) = Browse(folder, subfolders);
+        return lib is null ? ([], null) : (lib.Photos.Select(p => Inside(root, p)).ToList(), lib.Error);
+    }
+
+    // ponytail: a few previews at a time. The settings page asks for every tile at once, and the agent (256 open files
+    // under launchd) ran out of file handles opening them all.
+    private readonly SemaphoreSlim _previews = new(3, 3);
+
+    /// <summary>For the settings page's previews: one picture of <see cref="Files"/> by its path inside the folder.</summary>
+    public async Task<(byte[]? Bytes, string? Type, string? Error)> Picture(string? name, string? folder, bool? subfolders, CancellationToken ct)
+    {
+        var (root, source, lib) = Browse(folder, subfolders);
+        if (source is null || lib?.Photos.FirstOrDefault(p => Inside(root, p) == name) is not { } photo) return (null, null, "Unknown photo");
+        await _previews.WaitAsync(ct);
+        try { return await source.Fetch(photo, ct); }
+        finally { _previews.Release(); }
+    }
+
+    // the last folder browsed that is not the saved one, kept a minute so the previews of one list don't scan it again
+    private (string Key, Library Lib)? _browsed;
+
+    /// <summary>The saved folder's source and library, or those of a folder typed on the settings page, scanned for it.</summary>
+    private (string Root, IPhotoSource? Source, Library? Lib) Browse(string? folder, bool? subfolders)
+    {
+        var saved = Settings(config.Get());
+        var root = string.IsNullOrWhiteSpace(folder) ? saved.Folder.Trim() : folder.Trim();
+        var sub = subfolders ?? saved.Subfolders;
+        if (root == saved.Folder.Trim() && sub == saved.Subfolders)
+            return Source(saved) is FolderSource mine ? (root, mine, Current(mine, wait: true)) : (root, null, null);
+        var other = new FolderSource(this, log, root, sub);
+        lock (_gate) if (_browsed is { } b && b.Key == other.Key && Now() - b.Lib.ScannedAt < 60_000) return (root, other, b.Lib);
+        var lib = other.Scan(CancellationToken.None) with { ScannedAt = Now() };
+        lock (_gate) _browsed = (other.Key, lib);
+        return (root, other, lib);
+    }
+
+    /// <summary>A folder photo's path inside its folder, with forward slashes.</summary>
+    private static string Inside(string root, Photo p) =>
+        System.IO.Path.GetRelativePath(System.IO.Path.GetFullPath(root), p.Path).Replace('\\', '/');
+    private string Inside(Photo p) => Inside(Settings(config.Get()).Folder.Trim(), p);
 
     /// <summary>The library for this source; scans in the background when it is missing or older than five minutes.</summary>
     private Library? Current(IPhotoSource source, bool wait)
@@ -235,6 +309,17 @@ public sealed partial class PhotoFrame(ConfigStore config, ILogger<PhotoFrame> l
     internal const FileAttributes RecallOnDataAccess = (FileAttributes)0x00400000;
     internal static bool CloudOnly(FileAttributes a) => (a & (FileAttributes.Offline | RecallOnOpen | RecallOnDataAccess)) != 0;
 
+    // macOS: a file of an iCloud-synced folder (Documents, Desktop) that "Optimize Mac Storage" left in the cloud is
+    // "dataless"; a background agent reading it gets "Resource deadlock avoided" (EDEADLK) unless the process allows the
+    // download. Allowed for the whole agent: a scan reads no file, so only a picture shown (or previewed) is downloaded.
+    // ponytail: Windows' cloud-only files are skipped instead (CloudOnly); bring the two together if that ever matters.
+    [System.Runtime.InteropServices.DllImport("libc")] private static extern int setiopolicy_np(int type, int scope, int policy);
+    internal static void AllowCloudDownloads()
+    {
+        const int MaterializeDatalessFiles = 3, Process = 0, On = 2; // IOPOL_* in <sys/resource.h>
+        if (OperatingSystem.IsMacOS()) setiopolicy_np(MaterializeDatalessFiles, Process, On);
+    }
+
     internal static string IdOf(string root, string relativePath)
     {
         var data = Encoding.UTF8.GetBytes(System.IO.Path.TrimEndingDirectorySeparator(root) + "\n" + relativePath.Replace('\\', '/'));
@@ -274,7 +359,7 @@ public sealed partial class PhotoFrame(ConfigStore config, ILogger<PhotoFrame> l
     /// <summary>After the settings are saved: a cleared source takes its scaled copies with it, widget or not.</summary>
     public void SettingsSaved()
     {
-        if (Source(config.Get().Photos) is not { } source) { ForgetCache(); return; }
+        if (Source(Settings(config.Get())) is not { } source) { ForgetCache(); return; }
         var key = source.Key;
         // every option of the source counts as much as the source: a recursive scan in flight must not publish after it was turned off
         var shown = Shown();
@@ -290,10 +375,16 @@ public sealed partial class PhotoFrame(ConfigStore config, ILogger<PhotoFrame> l
     private void CancelScan() { lock (_gate) _scanStop?.Cancel(); }
 
     /// <summary>One photo, scaled down when it is large; null with a reason when it can't be served.</summary>
-    public async Task<(byte[]? Bytes, string? Type, string? Error)> Get(string? id, CancellationToken ct)
+    public async Task<(byte[]? Bytes, string? Type, string? Error)> Get(string? id, CancellationToken ct, string? folder = null, bool? subfolders = null)
     {
+        if (folder is not null) // the settings page's preview of a folder not saved yet, as in List
+        {
+            var (_, browsed, found) = Browse(folder, subfolders);
+            if (browsed is null || found?.Photos.FirstOrDefault(p => p.Id == id) is not { } one) return (null, null, "Unknown photo");
+            return await browsed.Fetch(one, ct);
+        }
         if (!Shown()) { CancelScan(); return (null, null, "Add a Photo frame widget to a page to show photos"); }
-        if (string.IsNullOrEmpty(id) || Source(config.Get().Photos) is not { } source) return (null, null, "Unknown photo");
+        if (string.IsNullOrEmpty(id) || Source(Settings(config.Get())) is not { } source) return (null, null, "Unknown photo");
         var lib = Current(source, wait: false);
         if (lib?.Photos.FirstOrDefault(p => p.Id == id) is not { } photo) return (null, null, "Unknown photo");
         return await source.Fetch(photo, ct);
@@ -328,7 +419,8 @@ public sealed partial class PhotoFrame(ConfigStore config, ILogger<PhotoFrame> l
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or ArgumentException
                                            or OutOfMemoryException or System.Runtime.InteropServices.ExternalException)
             {
-                log.LogDebug("photo {Id}: {Msg}", photo.Id, ex.Message);
+                // ponytail: in the log, not only debug: a preview that failed only under the running agent left no trace
+                log.LogInformation("photo {Id} can't be shown: {Type}: {Msg}", photo.Id, ex.GetType().Name, ex.Message);
                 return (null, null, "That photo can't be shown");
             }
         }

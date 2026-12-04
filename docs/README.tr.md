@@ -84,6 +84,16 @@ Deck, bir tuş sayfasıdır: uygulamalar yalnızca kendi logolarıyla, çerçeve
 
 <p align="center"><img src="screenshots/sparedeck/deck.png" width="780" alt="Deck sayfası: uygulama logoları ve siyah sistem tuşları"></p>
 
+### Masaüstü ayarları
+
+Bilgisayardaki ayarlar sayfası da yenilendi: grafit bir kenar çubuğu, beyaz bir çalışma alanı ve her uygulamanın kendi ikonuyla fiziksel tuşlar gibi çizilen Deck. Bir tuşun türü listeden seçilir: web sitesi, uygulama, dosya veya klasör, kısayol tuşu, metin, multimedya, sistem, makro, döngü ya da komut. **Uygulama aç**, Mac'te yüklü uygulamaları ikonlarıyla listeler; tek tıkla tuşun adını, komutunu ve logosunu doldurur. Açık ve koyu görünüm sistemi izler.
+
+<table>
+<tr><td><img src="screenshots/sparedeck/settings-deck.png" alt="Ayarlar › Deck, açık"><br><sub>Açık</sub></td><td><img src="screenshots/sparedeck/settings-deck-dark.png" alt="Ayarlar › Deck, koyu"><br><sub>Koyu</sub></td></tr>
+</table>
+
+<p align="center"><img src="screenshots/sparedeck/settings-app-picker.png" width="780" alt="Tuş düzenleyici: tuş türleri ve yüklü uygulamalar ikonlarıyla"></p>
+
 ## Neler yapabilirsiniz?
 
 | Kullanım alanı | Telefonda görünenler |

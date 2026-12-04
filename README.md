@@ -86,6 +86,16 @@ The Deck is a page of keys: an app shows its own logo, nothing around it, and sy
 
 <p align="center"><img src="docs/screenshots/sparedeck/deck.png" width="780" alt="The Deck page: app logos and black system keys"></p>
 
+### Desktop settings
+
+The settings page on the computer is rebuilt as well: a graphite sidebar, a white workspace, and the Deck drawn as physical keys with each app's own icon. A key's type is picked from a list (website, app, file or folder, hotkey, text, media, system, macro, cycle or command). **Open application** lists the apps installed on the Mac with their icons and fills in the key's name, command and logo in one click. Light and dark follow the system.
+
+<table>
+<tr><td><img src="docs/screenshots/sparedeck/settings-deck.png" alt="Settings › Deck, light"><br><sub>Light</sub></td><td><img src="docs/screenshots/sparedeck/settings-deck-dark.png" alt="Settings › Deck, dark"><br><sub>Dark</sub></td></tr>
+</table>
+
+<p align="center"><img src="docs/screenshots/sparedeck/settings-app-picker.png" width="780" alt="The key editor: key types and the installed apps with their icons"></p>
+
 ## What you can do
 
 | Use it for | What appears on the phone |

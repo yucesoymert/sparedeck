@@ -1,10 +1,10 @@
-// Draws the SpareDeck app icon (the Android launcher icon's monitor, bars and dot on a rounded dark tile, the shape macOS
+// Draws the SpareDeck app icon (the Android launcher icon's sideways phone and six keys on a rounded dark tile, the shape macOS
 // expects: an 824 px tile centred in a 1024 px canvas) and writes packaging/macos/PhoneBox.icns. A Mac is needed for
 // iconutil; the .icns is committed, so builds do not run this. Re-run it only when the artwork changes:
 //
 //   swift tools/make-macos-icon.swift            # from the repository root
 //
-// The geometry is android/app/src/main/res/drawable/ic_launcher_fg.xml (viewport 18..90, its safe zone) and the
+// The geometry is android/app/src/main/res/drawable/ic_launcher_fg.xml (its whole 108 viewport, unscaled) and the
 // background colour is ic_bg in android/app/src/main/res/values/themes.xml.
 import AppKit
 import ImageIO
@@ -29,27 +29,20 @@ func render(pixels: Int) -> CGImage {
     ctx.addPath(CGPath(roundedRect: CGRect(x: 100, y: 100, width: 824, height: 824), cornerWidth: 185, cornerHeight: 185, transform: nil))
     ctx.fillPath()
 
-    // the launcher icon's artwork: its 72 x 72 safe zone (18..90) fills the tile
+    // the launcher icon's artwork: its 108 x 108 viewport fills the tile
     ctx.translateBy(x: 100, y: 100)
-    ctx.scaleBy(x: 824.0 / 72, y: 824.0 / 72)
-    ctx.translateBy(x: -18, y: -18)
+    ctx.scaleBy(x: 824.0 / 108, y: 824.0 / 108)
 
     ctx.setStrokeColor(hex(0xE8ECF1))
     ctx.setLineWidth(3)
-    ctx.addPath(CGPath(roundedRect: CGRect(x: 30, y: 36, width: 48, height: 32), cornerWidth: 5, cornerHeight: 5, transform: nil))
+    ctx.addPath(CGPath(roundedRect: CGRect(x: 23.5, y: 34.5, width: 61, height: 39), cornerWidth: 7, cornerHeight: 7, transform: nil))
     ctx.strokePath()
 
-    for (color, rect) in [(0x2DD4BF, CGRect(x: 38, y: 55, width: 5, height: 6)),
-                          (0x76B900, CGRect(x: 46, y: 48, width: 5, height: 13)),
-                          (0xA78BFA, CGRect(x: 54, y: 52, width: 5, height: 9))] as [(UInt32, CGRect)] {
-        ctx.setFillColor(hex(color))
-        ctx.fill(rect)
+    for (x, y) in [(35, 41), (49, 41), (63, 41), (35, 57), (49, 57), (63, 57)] as [(CGFloat, CGFloat)] {
+        ctx.setFillColor(hex(x == 63 && y == 41 ? 0x2DD4BF : 0xE8ECF1))
+        ctx.addPath(CGPath(roundedRect: CGRect(x: x, y: y, width: 10, height: 10), cornerWidth: 2.5, cornerHeight: 2.5, transform: nil))
+        ctx.fillPath()
     }
-    ctx.setFillColor(hex(0xF59E0B))
-    ctx.fillEllipse(in: CGRect(x: 64, y: 43, width: 8, height: 8))
-    ctx.setFillColor(hex(0xE8ECF1))
-    ctx.fill(CGRect(x: 51, y: 68, width: 6, height: 5))
-    ctx.fill(CGRect(x: 43, y: 73, width: 22, height: 3))
     return ctx.makeImage()!
 }
 

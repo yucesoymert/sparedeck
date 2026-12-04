@@ -20,22 +20,18 @@ function New-IconPng([int]$size) {
     $g = [System.Drawing.Graphics]::FromImage($bmp)
     $g.SmoothingMode = 'AntiAlias'
     $g.Clear([System.Drawing.Color]::Transparent)
-    $s = $size / 256.0
+    $s = $size / 108.0  # the launcher icon's 108 viewport fills the tile
 
     # background
-    $g.FillPath((New-Brush '#0F1318'), (New-RoundRect 0 0 ($size - 1) ($size - 1) (56 * $s)))
-    # screen frame
-    $pen = New-Object System.Drawing.Pen ([System.Drawing.ColorTranslator]::FromHtml('#E8ECF1')), ([Math]::Max(1.5, 11 * $s))
-    $g.DrawPath($pen, (New-RoundRect (44 * $s) (62 * $s) (168 * $s) (116 * $s) (16 * $s)))
-    # bars
-    $g.FillRectangle((New-Brush '#2DD4BF'), 70 * $s, 136 * $s, 20 * $s, 24 * $s)
-    $g.FillRectangle((New-Brush '#76B900'), 100 * $s, 108 * $s, 20 * $s, 52 * $s)
-    $g.FillRectangle((New-Brush '#A78BFA'), 130 * $s, 124 * $s, 20 * $s, 36 * $s)
-    # clock dot
-    $g.FillEllipse((New-Brush '#F59E0B'), 164 * $s, 92 * $s, 28 * $s, 28 * $s)
-    # stand
-    $g.FillRectangle((New-Brush '#E8ECF1'), 118 * $s, 178 * $s, 20 * $s, 18 * $s)
-    $g.FillRectangle((New-Brush '#E8ECF1'), 88 * $s, 196 * $s, 80 * $s, 12 * $s)
+    $g.FillPath((New-Brush '#0F1318'), (New-RoundRect 0 0 ($size - 1) ($size - 1) (24 * $s)))
+    # phone on its side
+    $pen = New-Object System.Drawing.Pen ([System.Drawing.ColorTranslator]::FromHtml('#E8ECF1')), ([Math]::Max(1.5, 3 * $s))
+    $g.DrawPath($pen, (New-RoundRect (23.5 * $s) (34.5 * $s) (61 * $s) (39 * $s) (7 * $s)))
+    # six keys, the top right one teal
+    foreach ($k in @(35, 41), @(49, 41), @(63, 41), @(35, 57), @(49, 57), @(63, 57)) {
+        $hex = if ($k[0] -eq 63 -and $k[1] -eq 41) { '#2DD4BF' } else { '#E8ECF1' }
+        $g.FillPath((New-Brush $hex), (New-RoundRect ($k[0] * $s) ($k[1] * $s) (10 * $s) (10 * $s) (2.5 * $s)))
+    }
 
     $g.Dispose()
     $ms = New-Object System.IO.MemoryStream

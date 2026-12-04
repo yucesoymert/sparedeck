@@ -3364,8 +3364,10 @@ export function isNight(now) {
 }
 
 // a page with the LED board (a clock widget with options.led) is a screen to look at: no night screen over it and no
-// idle dim; AOD, turned on by hand, still shows
-const saverFree = () => !aodOn && !!pages[curPage]?.widgets?.some((w) => w?.type === 'clock' && w.options?.led);
+// idle dim; AOD, turned on by hand, still shows. So is a Tab cast while a tab is cast to it (a picture is up: the widget
+// shows one only on the open page and drops it when the cast ends, and then the night screen comes as usual).
+const saverFree = () => !aodOn && (!!pages[curPage]?.widgets?.some((w) => w?.type === 'clock' && w.options?.led)
+  || !!document.querySelector('.w-tabcast .cam-img.on'));
 
 export function setNight(on) {
   if (on && saverFree()) on = false;

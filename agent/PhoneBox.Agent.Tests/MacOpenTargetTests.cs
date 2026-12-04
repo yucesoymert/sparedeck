@@ -17,6 +17,7 @@ public sealed class MacOpenTargetTests : IDisposable
     [Fact]
     public void ResolvesTheBundleOpenStartsOrNothing()
     {
+        if (OperatingSystem.IsWindows()) return; // macOS-only code (ShortcutIcons asks IsMacOS()): it reads POSIX paths, and C:\… is not one
         string? T(string? args) => ShortcutIcons.MacOpenTarget(args, [_dir]);
         Assert.Equal(Path.Combine(_dir, "Terminal.app"), T("-a Terminal"));
         Assert.Equal(Path.Combine(_dir, "Visual Studio Code.app"), T("-a \"Visual Studio Code\""));

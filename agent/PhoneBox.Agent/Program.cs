@@ -141,6 +141,7 @@ AddMonitor<OpenCodeApprovals>(builder.Services);
 AddMonitor<FeedMonitor>(builder.Services);
 builder.Services.AddSingleton<PhotoFrame>();
 builder.Services.AddSingleton<CameraFeeds>();
+builder.Services.AddSingleton(_ => new TabCast());
 AddMonitor<GitHubMonitor>(builder.Services);
 AddMonitor<PingMonitor>(builder.Services);
 AddMonitor<AdbReverse>(builder.Services);
@@ -789,6 +790,27 @@ app.MapGet("/api/camera", (string? widget, string? fresh, HttpRequest req, HttpR
     res.Headers["X-Content-Type-Options"] = "nosniff";
     if (status == 204) return Results.NoContent(); // no newer picture than the one this widget has
     return jpeg is null ? Results.Json(new { state }, statusCode: status) : Results.Bytes(jpeg, "image/jpeg");
+});
+// Tab cast: the SpareDeck extension sends a tab's picture here (local port only, see RequestGate); the phone asks for the
+// latest like the Camera widget does.
+app.MapPost("/api/tabcast", async (HttpContext ctx, TabCast cast, CancellationToken ct) =>
+{
+    if (ctx.Connection.LocalPort != Port) return Results.StatusCode(403); // the phone shows frames, it never sends them
+    if (ctx.Request.ContentLength is not (> 0 and <= TabCast.MaxBytes)) return Results.StatusCode(413);
+    using var body = new MemoryStream();
+    await ctx.Request.Body.CopyToAsync(body, ct);
+    return body.Length <= TabCast.MaxBytes && cast.Put(body.ToArray()) ? Results.NoContent() : Results.BadRequest();
+});
+app.MapGet("/api/tabcast", (string? widget, string? fresh, HttpRequest req, HttpResponse res, TabCast cast) =>
+{
+    var (status, jpeg) = cast.Frame(req.Headers["X-PhoneBox-Device"] + "/" + widget, fresh is "true" or "1");
+    res.Headers["X-Content-Type-Options"] = "nosniff";
+    return status switch
+    {
+        204 => Results.NoContent(),
+        200 => Results.Bytes(jpeg!, "image/jpeg"),
+        _ => Results.Json(new { state = "idle" }, statusCode: 404),
+    };
 });
 app.MapPost("/api/feeds/open", (string? id, FeedMonitor feeds) =>
     feeds.Open(id) is { } error ? Results.BadRequest(new { error }) : Results.Ok(new { ok = true }));

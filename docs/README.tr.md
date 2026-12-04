@@ -80,13 +80,27 @@ Her kartı giydiren altı tema; telefonun kendi **Ayarlar** ekranından ya da ma
 
 ### Deck sayfası
 
-Deck, bir tuş sayfasıdır: uygulamalar yalnızca kendi logolarıyla, çerçevesiz görünür; sistem tuşları (ses, sessiz, ekranı kapat, kilit) siyah zemin üzerinde beyaz ikonlardır. Bir tuş herhangi bir uygulamayı, bağlantıyı, klasörü ya da dosyayı açabilir, kısayol tuşu gönderebilir veya komut çalıştırabilir; bilgisayardaki **Ayarlar › Deck** bölümünden eklenir ve düzenlenir.
+Deck, düz siyah ekranda bir tuş sayfasıdır: uygulamalar yalnızca kendi logolarıyla, çerçevesiz görünür; sistem tuşları (ses, sessiz, ekranı kapat, kilit) siyah zemin üzerinde beyaz ikonlardır. Bir tuş herhangi bir uygulamayı, bağlantıyı, klasörü ya da dosyayı açabilir, kısayol tuşu gönderebilir veya komut çalıştırabilir; ikonu yerine kendi resminizi ya da bir GIF'i de gösterebilir. İstediğiniz kadar Deck sayfası açabilirsiniz, her birinin kendi ızgarası olur (3×2'den 6×4'e); tuşların üzerinde yukarı ya da aşağı kaydırarak birinden diğerine geçilir. Bilgisayardaki **Ayarlar › Deck** bölümünden eklenir ve düzenlenir.
 
 <p align="center"><img src="screenshots/sparedeck/deck.png" width="780" alt="Deck sayfası: uygulama logoları ve siyah sistem tuşları"></p>
 
+### Sekme yayını (Tab cast)
+
+Bir tarayıcı sekmesini, sekme arka plandayken ya da pencere küçültülmüşken telefonda gösterin: bir video, bir canlı yayın, bir pano. Chrome'da (ya da Edge, Brave, Arc'ta) **SpareDeck Tab Cast** eklentisine bir tıklama yayını başlatır, bir tıklama daha durdurur. Görüntü saniyede 30 kareye kadar gelir, ses bilgisayarda çalmaya devam eder ve yayın açıkken gece ekranı gelmez. YouTube'da bir videoda `F`'ye basarsanız telefonda yalnızca video görünür. Eklenti [extras/tabcast](../extras/tabcast) klasöründedir ve yalnızca bilgisayarınızdaki ajanla konuşur.
+
+<p align="center"><img src="screenshots/sparedeck/tabcast.png" width="780" alt="Arka plandaki bir sekmeden video gösteren Tab cast sayfası"></p>
+
+### Pixel art
+
+Kendi klasörünüzdeki pixel art ve GIF'lerden oluşan, siyah ekranda bir sayfa. Küçük resimler keskin piksellerle büyütülür, GIF'ler hareket etmeye devam eder; klasör sistemin klasör seçme penceresiyle seçilir. iCloud'un yalnızca çevrimiçi tuttuğu resimler gösterilirken indirilir.
+
+### Daha sakin bir telefon
+
+Sayfa noktaları yalnızca sayfa değişirken görünür; tuş, pixel art ya da sekme yayını sayfaları her temada düz siyahtır, temanın çerçevesi olmadan.
+
 ### Masaüstü ayarları
 
-Bilgisayardaki ayarlar sayfası da yenilendi: grafit bir kenar çubuğu, beyaz bir çalışma alanı ve her uygulamanın kendi ikonuyla fiziksel tuşlar gibi çizilen Deck. Bir tuşun türü listeden seçilir: web sitesi, uygulama, dosya veya klasör, kısayol tuşu, metin, multimedya, sistem, makro, döngü ya da komut. **Uygulama aç**, Mac'te yüklü uygulamaları ikonlarıyla listeler; tek tıkla tuşun adını, komutunu ve logosunu doldurur. Açık ve koyu görünüm sistemi izler.
+Bilgisayardaki ayarlar sayfası da yenilendi: grafit bir kenar çubuğu, beyaz bir çalışma alanı ve her uygulamanın kendi ikonuyla fiziksel tuşlar gibi çizilen Deck. Her Deck sayfasının kendi sekmesi vardır: ızgarasını seçin, tuşların yerini sürükleyerek değiştirin, bir tuşa sağ tıklayıp ikonunu, rengini ya da resmini değiştirin. Bir tuşun türü listeden seçilir: web sitesi, uygulama, dosya veya klasör, kısayol tuşu, metin, multimedya, sistem, makro, döngü ya da komut. **Uygulama aç**, Mac'te yüklü uygulamaları ikonlarıyla listeler; tek tıkla tuşun adını, komutunu ve logosunu doldurur. Açık ve koyu görünüm sistemi izler.
 
 <table>
 <tr><td><img src="screenshots/sparedeck/settings-deck.png" alt="Ayarlar › Deck, açık"><br><sub>Açık</sub></td><td><img src="screenshots/sparedeck/settings-deck-dark.png" alt="Ayarlar › Deck, koyu"><br><sub>Koyu</sub></td></tr>

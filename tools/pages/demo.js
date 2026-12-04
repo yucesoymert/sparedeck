@@ -1128,6 +1128,21 @@
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360"><rect width="640" height="360" fill="#1f2937"/><rect y="250" width="640" height="110" fill="#374151"/><rect x="${x.toFixed(0)}" y="0" width="6" height="360" fill="#22d3ee" opacity=".5"/><text x="16" y="34" fill="#fff" font-family="monospace" font-size="22">CAM 1  ${d.toTimeString().slice(0, 8)}</text></svg>`;
       return new Response(svg, { status: 200, headers: { 'Content-Type': 'image/svg+xml', 'Cache-Control': 'no-store' } });
     }
+    // Tab cast: a frame of a made-up video (a sunset over hills, clouds drifting, a player bar) unless localStorage
+    // 'pb-demo-tabcast' is '0' (the tests end a cast with it)
+    if (path === '/api/tabcast') {
+      if (localStorage.getItem('pb-demo-tabcast') === '0') return json({ state: 'idle' }, 404);
+      const t = Date.now() / 1000, cloud = (t * 12) % 760 - 120, done = (t % 230) / 230;
+      const time = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360"><defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e1b4b"/><stop offset=".55" stop-color="#9d4edd"/><stop offset="1" stop-color="#fb923c"/></linearGradient></defs>`
+        + `<rect width="640" height="360" fill="url(#s)"/><circle cx="420" cy="238" r="58" fill="#fde68a"/>`
+        + `<g fill="#fff" opacity=".35"><ellipse cx="${cloud.toFixed(0)}" cy="92" rx="70" ry="14"/><ellipse cx="${(cloud + 260) % 760 - 120}" cy="140" rx="48" ry="10"/></g>`
+        + `<path d="M0 270 L90 210 L170 250 L260 190 L360 255 L450 215 L540 250 L640 200 V360 H0Z" fill="#4c1d95"/>`
+        + `<path d="M0 305 L120 260 L230 300 L340 268 L460 310 L560 280 L640 300 V360 H0Z" fill="#2e1065"/>`
+        + `<rect x="20" y="338" width="600" height="4" rx="2" fill="#fff" opacity=".3"/><rect x="20" y="338" width="${(600 * done).toFixed(0)}" height="4" rx="2" fill="#f43f5e"/>`
+        + `<text x="20" y="328" fill="#fff" font-family="system-ui,sans-serif" font-size="13" opacity=".85">${time(230 * done)} / 3:50</text></svg>`;
+      return new Response(svg, { status: 200, headers: { 'Content-Type': 'image/svg+xml', 'Cache-Control': 'no-store' } });
+    }
     if (path === '/api/dictate' && method === 'POST') {
       if (panelWidget(await config(), q.get('widget'), 'dictate')?.options?.control !== true)
         return json({ error: 'typing is off: turn on "Type the text on the computer" in the dictation widget\'s settings' }, 403);

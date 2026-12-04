@@ -53,7 +53,7 @@ Windows, Linux and macOS. No root, SpareDeck account or cloud service required.<
 <sub>Example layouts with demo data.</sub></p>
 
 SpareDeck pairs a full-screen **Android app** with a small **desktop agent**. Build your panel in a browser-based
-visual editor: **148 widgets**, **30 templates**, multiple pages and a live preview. Connect several phones with
+visual editor: **149 widgets**, **30 templates**, multiple pages and a live preview. Connect several phones with
 their own layouts, or switch one phone between paired computers.
 
 ## What's different from PhoneBox
@@ -82,13 +82,27 @@ The first page is a quiet screen for when you are not looking at numbers: an LED
 
 ### Deck page
 
-The Deck is a page of keys: an app shows its own logo, nothing around it, and system keys (volume, mute, screen off, lock) are black tiles with white icons. A key can open any app, link, folder or file, type a key combination or run a command; add and arrange them under **Settings › Deck** on the computer.
+The Deck is a page of keys on a plain black screen: an app shows its own logo, nothing around it, and system keys (volume, mute, screen off, lock) are black tiles with white icons. A key can open any app, link, folder or file, type a key combination or run a command, and can show a picture or a GIF of your own instead of its icon. Make as many Deck pages as you like, each with its own grid (3×2 up to 6×4), and swipe up or down on the keys to go from one to the next. Add and arrange them under **Settings › Deck** on the computer.
 
 <p align="center"><img src="docs/screenshots/sparedeck/deck.png" width="780" alt="The Deck page: app logos and black system keys"></p>
 
+### Tab cast
+
+Show a browser tab on the phone while the tab sits in the background or the window is minimized: a video, a stream, a dashboard. One click on the **SpareDeck Tab Cast** extension in Chrome (or Edge, Brave, Arc) starts it, another stops it. The picture comes at up to 30 frames a second, the sound keeps playing on the computer, and the night screen waits while a cast is on. Press `F` on a YouTube video and only the video fills the phone. The extension is in [extras/tabcast](extras/tabcast) and talks only to the agent on your computer.
+
+<p align="center"><img src="docs/screenshots/sparedeck/tabcast.png" width="780" alt="The Tab cast page showing a video from a background tab"></p>
+
+### Pixel art
+
+A page of pixel art and GIFs from a folder of your own, on a black screen. Small pictures are enlarged with sharp pixels, a GIF keeps moving, and the folder is chosen with the system's folder dialog. Pictures that iCloud keeps only online are downloaded when shown.
+
+### Quieter phone
+
+The page dots show only while the page changes, and a page of keys, pixel art or a tab cast is plain black in every theme, without the theme's frame.
+
 ### Desktop settings
 
-The settings page on the computer is rebuilt as well: a graphite sidebar, a white workspace, and the Deck drawn as physical keys with each app's own icon. A key's type is picked from a list (website, app, file or folder, hotkey, text, media, system, macro, cycle or command). **Open application** lists the apps installed on the Mac with their icons and fills in the key's name, command and logo in one click. Light and dark follow the system.
+The settings page on the computer is rebuilt as well: a graphite sidebar, a white workspace, and the Deck drawn as physical keys with each app's own icon. Each Deck page has its own tab: pick its grid, drag keys to swap them, and right-click a key to change its icon, colour or picture. A key's type is picked from a list (website, app, file or folder, hotkey, text, media, system, macro, cycle or command). **Open application** lists the apps installed on the Mac with their icons and fills in the key's name, command and logo in one click. Light and dark follow the system.
 
 <table>
 <tr><td><img src="docs/screenshots/sparedeck/settings-deck.png" alt="Settings › Deck, light"><br><sub>Light</sub></td><td><img src="docs/screenshots/sparedeck/settings-deck-dark.png" alt="Settings › Deck, dark"><br><sub>Dark</sub></td></tr>

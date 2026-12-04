@@ -1,0 +1,31 @@
+{
+  "manifest_version": 3,
+  "name": "SpareDeck Tab Cast",
+  "version": "0.1.0",
+  "description": "Shows a tab's picture on the SpareDeck phone, even while the tab is in the background. Its sound stays on this computer.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAlmpZVliLCEdG300SQwc4ETtOHPuSOX8G2wrNYqcxeRl8gYn1ltvD+0BkJ3ELjMcZ3JJAB+qcdfRnfi4HUxldT+nn+hBGytMLRTKarleinlX6wenPI0oQOecx+ICpFiR8nzE2CNjYHaAY1CajZYoA6vpUMoTP3nK01Im+GoE6VVpgJmyyiK/+fAZivBPpuTZqu+wwcX6vVmBK8A01hLG2c05Du88+0w2vyaSPKm1qa4yj3pjb3SHnISUS9EM696pSbLx5RTRTNzfKBe0rN09roNxeP9obIZuTWAFMkhPegK5+DYhaCbRQrqk7v7N3CZBCPq4wbYquX1G6B8qSZfXS3wIDAQAB",
+  "permissions": [
+    "tabCapture",
+    "offscreen"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1:8765/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Cast this tab to SpareDeck (click again to stop)",
+    "default_icon": {
+      "16": "icons/16.png",
+      "32": "icons/32.png",
+      "48": "icons/48.png"
+    }
+  },
+  "icons": {
+    "16": "icons/16.png",
+    "32": "icons/32.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  }
+}

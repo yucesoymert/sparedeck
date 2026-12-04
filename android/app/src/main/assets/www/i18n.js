@@ -15781,6 +15781,38 @@
     pixelKeys.forEach((key, index) => { strings[key] = [title, ...rest][index]; });
     if (lang !== 'en') CATALOG[lang] = { ...CATALOG[lang], 'Pixel art': title, [PIXEL_DESC]: rest[3] };
   }
+  // Tab cast widget (widgets/camera.js, TabCast.cs): [name, waiting text, catalog desc]
+  const TABCAST_DESC = 'A browser tab’s picture, even while the tab is in the background: click the SpareDeck Tab Cast extension on the tab in Chrome. The sound stays on the computer. On a page of its own it fills the screen.';
+  const tabCast = {
+    en: ['Tab cast', 'Click SpareDeck Tab Cast in Chrome on the tab to show'],
+    tr: ['Sekme yayını', 'Göstermek istediğin sekmede Chrome’daki SpareDeck Tab Cast’e tıkla', 'Bir tarayıcı sekmesinin görüntüsü, sekme arka plandayken de: Chrome’da o sekmede SpareDeck Tab Cast eklentisine tıkla. Ses bilgisayarda kalır. Kendi sayfasında tüm ekranı kaplar.'],
+    de: ['Tab-Übertragung', 'Klicke in Chrome auf dem gewünschten Tab auf SpareDeck Tab Cast', 'Das Bild eines Browser-Tabs, auch wenn der Tab im Hintergrund ist: Klicke in Chrome auf dem Tab auf die Erweiterung SpareDeck Tab Cast. Der Ton bleibt am Computer. Auf einer eigenen Seite füllt es den Bildschirm.'],
+    fr: ['Diffusion d’onglet', 'Cliquez sur SpareDeck Tab Cast dans Chrome, sur l’onglet à afficher', 'L’image d’un onglet du navigateur, même en arrière-plan : cliquez sur l’extension SpareDeck Tab Cast dans Chrome, sur cet onglet. Le son reste sur l’ordinateur. Seul sur sa page, il remplit l’écran.'],
+    es: ['Transmisión de pestaña', 'Haz clic en SpareDeck Tab Cast en Chrome, en la pestaña que quieras mostrar', 'La imagen de una pestaña del navegador, aunque esté en segundo plano: haz clic en la extensión SpareDeck Tab Cast en Chrome, en esa pestaña. El sonido se queda en el ordenador. Solo en su página, llena la pantalla.'],
+    it: ['Trasmissione scheda', 'Fai clic su SpareDeck Tab Cast in Chrome, nella scheda da mostrare', 'L’immagine di una scheda del browser, anche quando è in background: fai clic sull’estensione SpareDeck Tab Cast in Chrome, in quella scheda. L’audio resta sul computer. Da solo su una pagina riempie lo schermo.'],
+    pt: ['Transmissão de separador', 'Clique em SpareDeck Tab Cast no Chrome, no separador a mostrar', 'A imagem de um separador do navegador, mesmo em segundo plano: clique na extensão SpareDeck Tab Cast no Chrome, nesse separador. O som fica no computador. Sozinho numa página, ocupa o ecrã.'],
+    'pt-BR': ['Transmissão de aba', 'Clique em SpareDeck Tab Cast no Chrome, na aba que quer mostrar', 'A imagem de uma aba do navegador, mesmo em segundo plano: clique na extensão SpareDeck Tab Cast no Chrome, nessa aba. O som fica no computador. Sozinho em uma página, ocupa a tela.'],
+    ro: ['Transmisie filă', 'Apasă SpareDeck Tab Cast în Chrome, pe fila de afișat', 'Imaginea unei file din browser, chiar și când fila e în fundal: apasă extensia SpareDeck Tab Cast în Chrome, pe acea filă. Sunetul rămâne pe computer. Singur pe o pagină, umple ecranul.'],
+    nl: ['Tabblad casten', 'Klik in Chrome op SpareDeck Tab Cast op het tabblad dat je wilt tonen', 'Het beeld van een browsertabblad, ook als het op de achtergrond staat: klik in Chrome op dat tabblad op de extensie SpareDeck Tab Cast. Het geluid blijft op de computer. Alleen op een pagina vult het het scherm.'],
+    pl: ['Przesyłanie karty', 'Kliknij SpareDeck Tab Cast w Chrome na karcie, którą chcesz pokazać', 'Obraz karty przeglądarki, także gdy karta jest w tle: kliknij rozszerzenie SpareDeck Tab Cast w Chrome na tej karcie. Dźwięk zostaje na komputerze. Sam na stronie wypełnia ekran.'],
+    ru: ['Трансляция вкладки', 'Нажмите SpareDeck Tab Cast в Chrome на нужной вкладке', 'Изображение вкладки браузера, даже когда вкладка в фоне: нажмите расширение SpareDeck Tab Cast в Chrome на этой вкладке. Звук остаётся на компьютере. Один на странице занимает весь экран.'],
+    el: ['Μετάδοση καρτέλας', 'Πάτησε το SpareDeck Tab Cast στο Chrome, στην καρτέλα που θες να δείξεις', 'Η εικόνα μιας καρτέλας του προγράμματος περιήγησης, ακόμη κι όταν είναι στο παρασκήνιο: πάτησε την επέκταση SpareDeck Tab Cast στο Chrome, σε εκείνη την καρτέλα. Ο ήχος μένει στον υπολογιστή. Μόνο του σε μια σελίδα γεμίζει την οθόνη.'],
+    vi: ['Truyền tab', 'Bấm SpareDeck Tab Cast trong Chrome trên tab muốn hiển thị', 'Hình ảnh của một tab trình duyệt, kể cả khi tab đang chạy nền: bấm tiện ích SpareDeck Tab Cast trong Chrome trên tab đó. Âm thanh vẫn phát trên máy tính. Đứng riêng trên một trang thì phủ kín màn hình.'],
+    zh: ['标签页投送', '在 Chrome 中要显示的标签页上点击 SpareDeck Tab Cast', '浏览器标签页的画面，即使该标签页在后台：在 Chrome 中该标签页上点击 SpareDeck Tab Cast 扩展程序。声音仍在电脑上播放。单独放在一页时铺满屏幕。'],
+    ja: ['タブキャスト', '表示したいタブで Chrome の SpareDeck Tab Cast をクリック', 'ブラウザーのタブの映像。タブがバックグラウンドにあっても表示できます：Chrome でそのタブの SpareDeck Tab Cast 拡張機能をクリックします。音声はコンピューターに残ります。1 ページに単独で置くと画面いっぱいに広がります。'],
+    ko: ['탭 전송', '보여 줄 탭에서 Chrome의 SpareDeck Tab Cast를 클릭하세요', '브라우저 탭의 화면, 탭이 백그라운드에 있어도 표시됩니다: Chrome에서 그 탭의 SpareDeck Tab Cast 확장 프로그램을 클릭하세요. 소리는 컴퓨터에서 나옵니다. 한 페이지에 단독으로 두면 화면을 가득 채웁니다.'],
+    id: ['Siarkan tab', 'Klik SpareDeck Tab Cast di Chrome pada tab yang ingin ditampilkan', 'Gambar tab browser, bahkan saat tab berada di latar belakang: klik ekstensi SpareDeck Tab Cast di Chrome pada tab itu. Suaranya tetap di komputer. Sendirian di satu halaman, ia memenuhi layar.'],
+    th: ['แคสต์แท็บ', 'คลิก SpareDeck Tab Cast ใน Chrome บนแท็บที่ต้องการแสดง', 'ภาพของแท็บเบราว์เซอร์ แม้แท็บจะอยู่เบื้องหลัง: คลิกส่วนขยาย SpareDeck Tab Cast ใน Chrome บนแท็บนั้น เสียงยังคงอยู่บนคอมพิวเตอร์ เมื่ออยู่หน้าเดียวโดยลำพังจะเต็มจอ'],
+    uk: ['Трансляція вкладки', 'Натисніть SpareDeck Tab Cast у Chrome на потрібній вкладці', 'Зображення вкладки браузера, навіть коли вкладка у фоні: натисніть розширення SpareDeck Tab Cast у Chrome на цій вкладці. Звук лишається на комп’ютері. Сам на сторінці заповнює весь екран.'],
+    hi: ['टैब कास्ट', 'दिखाने वाले टैब पर Chrome में SpareDeck Tab Cast पर क्लिक करें', 'ब्राउज़र टैब की तस्वीर, टैब बैकग्राउंड में हो तब भी: Chrome में उस टैब पर SpareDeck Tab Cast एक्सटेंशन पर क्लिक करें। आवाज़ कंप्यूटर पर ही रहती है। अपने पेज पर अकेले होने पर स्क्रीन भर देता है।'],
+    cs: ['Přenos karty', 'V Chromu klikněte na kartě, kterou chcete zobrazit, na SpareDeck Tab Cast', 'Obraz karty prohlížeče, i když je karta na pozadí: v Chromu na té kartě klikněte na rozšíření SpareDeck Tab Cast. Zvuk zůstává na počítači. Sám na stránce vyplní obrazovku.'],
+    ar: ['بث علامة التبويب', 'انقر SpareDeck Tab Cast في Chrome على علامة التبويب المراد عرضها', 'صورة علامة تبويب في المتصفح، حتى وهي في الخلفية: انقر إضافة SpareDeck Tab Cast في Chrome على علامة التبويب تلك. يبقى الصوت على الكمبيوتر. عندما يكون وحده في صفحة يملأ الشاشة.'],
+    'zh-Hant': ['分頁投放', '在 Chrome 中要顯示的分頁上點按 SpareDeck Tab Cast', '瀏覽器分頁的畫面，即使該分頁在背景：在 Chrome 中該分頁上點按 SpareDeck Tab Cast 擴充功能。聲音仍在電腦上播放。單獨放在一頁時鋪滿螢幕。'],
+  };
+  for (const [lang, [name, idle, desc]] of Object.entries(tabCast)) {
+    (STRINGS[lang] || (STRINGS[lang] = {}))['w.tabcast.idle'] = idle;
+    if (lang !== 'en') CATALOG[lang] = { ...CATALOG[lang], 'Tab cast': name, [TABCAST_DESC]: desc };
+  }
   delete window.PhoneBoxLocaleData;
 
   let pref = 'auto';

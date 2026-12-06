@@ -11,6 +11,14 @@
   Control Deck lists in the widget's header. A tap only chooses the player, through the same choice as the Media
   sources widget, and playback stays as it was; the row hides for a pinned player or with fewer than two players. Only
   Windows lists more than one player today (#1043, #1046, [Mtatle](https://github.com/Mtatle)).
+- Desktop settings: the sidebar now frames the window and the workspace sits inside it as a rounded panel that
+  scrolls on its own. The frame is light gray in the light scheme and graphite in the dark one, so Safari, which
+  tints its tab bar from the page and keeps a dark tint out of a light window, matches it. In Arabic the panel sits
+  on the other side of the sidebar. The sidebar's groups slide open and shut (not with reduced motion).
+- Desktop settings: every dropdown opens the page's own list instead of the browser's: one chevron, a tick on the
+  current choice, group headings, room above when there is none below, and the keyboard (arrows, Home / End, Enter,
+  Escape, typing to jump). The select underneath is unchanged, so its value and change events work as before; touch
+  screens keep the system picker. The language list has a globe and, on **Follow system**, names the language in use.
 
 ## 0.10.8 — 2026-12-02
 

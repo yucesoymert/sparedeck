@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- the sidebar's colour (--graphite) for browsers that tint their toolbar from it; Safari 26+ reads the page background instead -->
+<meta name="theme-color" content="#eceef1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1b1e22" media="(prefers-color-scheme: dark)">
 <title>SpareDeck Settings</title>
 <link rel="icon" href="/favicon.ico">
 <style>
@@ -565,10 +568,15 @@ nav a.on { background: color-mix(in srgb, var(--accent) 13%, var(--panel)); bord
 .idx-title:disabled, .idx-sub:disabled { cursor: default; opacity: 1; }
 @media (pointer: coarse) { .idx-title, .idx-sub { min-height: 44px; } }
 .idx-title::after, .idx-sub::after { content: ''; width: 6px; height: 6px; margin-inline-end: 3px; flex: none;
-  border-right: 1.5px solid; border-bottom: 1.5px solid; transform: rotate(45deg); }
+  border-right: 1.5px solid; border-bottom: 1.5px solid; transform: rotate(45deg); transition: transform .2s ease; }
 .idx-title[aria-expanded="false"]::after, .idx-sub[aria-expanded="false"]::after { transform: rotate(-45deg); }
 [dir="rtl"] .idx-title[aria-expanded="false"]::after, [dir="rtl"] .idx-sub[aria-expanded="false"]::after { transform: rotate(135deg); }
-.idx-links[hidden] { display: none; }
+.idx-links { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .2s ease, visibility 0s; }
+/* closing slides the rows shut and then hides them, so a closed group is out of the tab order and the reading order;
+   the padding gives the links' focus ring room inside the clip */
+.idx-links > .idx-in { min-height: 0; overflow: hidden; padding: 3px; margin: -3px; }
+.idx-links.closed { grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .2s ease, visibility 0s .2s; }
+@media (prefers-reduced-motion: reduce) { .idx-links, .idx-links.closed { transition: none; } }
 .idx-group a { display: flex; align-items: center; gap: 8px; padding: 5px 10px; font-size: 13px; }
 .idx-group a .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .idx-group a .st { flex: none; font-size: 11px; color: var(--muted); max-width: 92px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -635,20 +643,21 @@ body.solo #general > h2, body.solo #general > .lead { display: none; }
 }
 
 /* ---------------------------------------------------------------- SpareDeck desktop look
-   A graphite sidebar inset from the window, a white workspace, and the Deck as the one thing with weight. Panels,
+   A graphite sidebar that frames the window, a white workspace inset in it, and the Deck as the one thing with weight. Panels,
    toolbar buttons and badges carry no border; an outline means keyboard focus or the selected key. The app icons bring
    the colour, so the interface itself stays graphite, gray and white. */
 :root {
   --bg: #ffffff; --panel: #ffffff; --panel-2: #f3f4f6; --line: #e7e9ed; --text: #16181c; --muted: #6b7079;
   --accent: #1e2125; --accent-ink: #ffffff; --shadow: none;
-  --graphite: #1e2125; --graphite-2: #2a2e34; --graphite-3: #3b4047; --on-graphite: #e9ebee; --graphite-muted: #8e949c;
+  /* the frame is light in the light scheme: Safari only tints its tab bar to match a light page there */
+  --graphite: #eceef1; --graphite-2: #e1e4e8; --graphite-3: #d6dae0; --on-graphite: #2a2e34; --graphite-muted: #737983;
   --key: #eceef2; --key-edge: #d4d8df; --field: #f2f3f5; --card: #f6f7f9;
   --ok-bg: #e2f5e8; --ok-ink: #1d6a3b; --warn-bg: #fdecdc; --warn-ink: #a4470e;
   --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, "Segoe UI", system-ui, sans-serif;
 }
 @media (prefers-color-scheme: dark) {
   :root { --bg: #0f1114; --panel: #0f1114; --panel-2: #1a1d22; --line: #262a31; --text: #eceef1; --muted: #8e949c;
-    --accent: #e9ebee; --accent-ink: #111315; --graphite: #1b1e22; --graphite-2: #262a30; --graphite-3: #343940;
+    --accent: #e9ebee; --accent-ink: #111315; --graphite: #1b1e22; --graphite-2: #262a30; --graphite-3: #343940; --on-graphite: #e9ebee; --graphite-muted: #8e949c;
     --key: #1e2127; --key-edge: #08090b; --field: #1b1e23; --card: #15181c;
     --ok-bg: #12301f; --ok-ink: #84d9a4; --warn-bg: #36220f; --warn-ink: #f2a565; }
 }
@@ -656,15 +665,20 @@ body { font: 13.5px/1.5 var(--font); }
 h2 { font-size: 26px; font-weight: 700; letter-spacing: -.02em; margin: 0 0 4px; }
 .lead { color: var(--muted); }
 
-/* the workspace sits right of the sidebar, with a white gutter between them and no divider */
-.layout { display: block; max-width: none; margin: 0; padding-block: 0 56px; padding-inline: calc(16px + 260px + 36px) 36px; }
-.work { max-width: 1160px; }
-#nav { position: fixed; inset-block: 16px; inset-inline-start: 16px; width: 260px; max-height: none; z-index: 20; align-self: stretch; /* not start: a fixed box with start takes its content height */
-  display: flex; flex-direction: column; gap: 0; padding: 18px 12px 14px; border-radius: 22px; overflow-y: auto; overscroll-behavior: contain;
+/* the graphite sidebar fills the window and wraps the workspace: a rounded white panel inset on three sides that
+   scrolls on its own, so the frame stays put. The panel is .work, not .layout: Safari clips the fixed #nav inside a
+   scrolling ancestor */
+body { background: var(--graphite); }
+.layout { display: block; max-width: none; margin: 0; padding: 0; }
+.work { position: fixed; inset-block: 8px; inset-inline: 276px 8px; /* logical: the sidebar is on the right in Arabic */ overflow-y: auto; scrollbar-gutter: stable; border-radius: 14px; background: var(--bg);
+  padding: 0 36px 56px; }
+.work > * { max-width: 1160px; }
+#nav { position: fixed; inset-block: 0; inset-inline-start: 0; width: 276px; max-height: none; z-index: 20; align-self: stretch; /* not start: a fixed box with start takes its content height */
+  display: flex; flex-direction: column; gap: 0; padding: 22px 16px 14px; border-radius: 0; overflow-y: auto; overscroll-behavior: contain;
   background: var(--graphite); color: var(--on-graphite); scrollbar-width: thin; scrollbar-color: var(--graphite-3) transparent; }
 #nav .brand { display: flex; align-items: center; gap: 10px; padding: 0 8px 16px; }
 #nav .brand img { width: 30px; height: 30px; border-radius: 8px; }
-#nav .brand h1 { margin: 0; font-size: 16px; font-weight: 650; letter-spacing: -.01em; color: #fff; }
+#nav .brand h1 { margin: 0; font-size: 16px; font-weight: 650; letter-spacing: -.01em; color: var(--text); }
 #nav .brand .ver { margin-inline-start: auto; font-size: 11.5px; color: var(--graphite-muted); font-variant-numeric: tabular-nums; }
 #nav .idx-filter { margin: 0 0 14px; }
 #nav .idx-filter input { background: var(--graphite-2); border: 0; border-radius: 10px; color: var(--on-graphite); padding-block: 8px; }
@@ -677,12 +691,12 @@ h2 { font-size: 26px; font-weight: 700; letter-spacing: -.02em; margin: 0 0 4px;
 #nav a { gap: 11px; min-height: 32px; padding: 6px 10px; border: 0; border-radius: 9px; color: var(--on-graphite); font-size: 13.5px; font-weight: 450; }
 #nav a .ico { width: 17px; height: 17px; color: var(--graphite-muted); }
 #nav a .st { font-size: 12px; color: var(--graphite-muted); }
-#nav a:hover { background: var(--graphite-2); color: #fff; }
-#nav a.on { background: var(--graphite-3); color: #fff; font-weight: 600; }
-#nav a.on .ico { color: #fff; }
+#nav a:hover { background: var(--graphite-2); color: var(--text); }
+#nav a.on { background: var(--graphite-3); color: var(--text); font-weight: 600; }
+#nav a.on .ico { color: var(--text); }
 #nav .idx-rest { margin-top: 4px; padding-top: 0; border-top: 0; }
 #nav #idxEmpty { color: var(--graphite-muted); }
-#nav :focus-visible { outline-color: #fff; }
+#nav :focus-visible { outline-color: var(--text); }
 
 /* the toolbar: where the phone is on the left, the actions on the right; only Save has weight */
 header { position: sticky; top: 0; z-index: 10; gap: 8px; padding: 16px 0 14px; background: var(--bg); border-bottom: 0; backdrop-filter: none; }
@@ -697,8 +711,12 @@ header { position: sticky; top: 0; z-index: 10; gap: 8px; padding: 16px 0 14px; 
 header .btn:not(.primary):not(.upd-top) { background: transparent; color: var(--muted); }
 header .btn:not(.primary):not(.upd-top):hover:not(:disabled) { background: var(--field); color: var(--text); }
 header #save { padding-inline: 16px; }
-#langSel { border: 0; background: transparent; color: var(--muted); font-size: 13px; padding: 6px 8px; border-radius: 8px; max-width: 170px; }
-#langSel:hover { background: var(--field); color: var(--text); }
+/* the page language: a globe in front says what the list is before it is opened */
+.lang-pick { position: relative; display: inline-flex; align-items: center; color: var(--muted); }
+.lang-pick > .ico { position: absolute; inset-inline-start: 9px; width: 15px; height: 15px; pointer-events: none; }
+#langSel { border: 0; background-color: transparent; color: inherit; font-size: 13px; padding-block: 6px; padding-inline-start: 30px; border-radius: 8px; max-width: 190px; }
+.lang-pick:hover { color: var(--text); }
+.lang-pick:hover #langSel { background-color: var(--field); }
 .icon-btn { border: 0; background: var(--field); }
 
 /* status badges, one treatment: a flat tint, an icon and text in the same hue, darker; no border or shadow */
@@ -712,11 +730,31 @@ header #save { padding-inline: 16px; }
 
 /* settings cards: a tone, not a frame; a field is one step off the surface it sits on */
 .card { background: var(--card); border: 0; box-shadow: none; border-radius: 16px; }
-:is(input[type=text], input[type=url], input[type=search], input[type=number], input[type=time], select, textarea) { background: var(--field); border-color: transparent; }
-.card :is(input[type=text], input[type=url], input[type=search], input[type=number], input[type=time], select, textarea) { background: var(--bg); }
+:is(input[type=text], input[type=url], input[type=search], input[type=number], input[type=time], select, textarea) { background-color: var(--field); border-color: transparent; }
+.card :is(input[type=text], input[type=url], input[type=search], input[type=number], input[type=time], select, textarea) { background-color: var(--bg); }
 .seg { border: 0; background: var(--field); padding: 2px; gap: 2px; }
 .seg button { background: transparent; border-radius: 7px; }
 .seg button.on { background: var(--bg); color: var(--text); box-shadow: 0 1px 2px rgba(17, 20, 26, .12); }
+
+/* dropdowns: one chevron instead of each browser's own arrows; the list they open is .dd-menu (see openDropdown) */
+select:not([multiple]) { appearance: none; -webkit-appearance: none; cursor: pointer; padding-inline-end: 30px; text-overflow: ellipsis;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238e949c' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 10px center; background-size: 14px; }
+select:not([multiple]):dir(rtl) { background-position: left 10px center; }
+select:disabled { cursor: default; opacity: .55; }
+select[aria-expanded=true] { border-color: var(--accent); }
+.dd-menu { position: fixed; z-index: 60; box-sizing: border-box; max-width: min(480px, calc(100vw - 16px)); overflow-y: auto; overscroll-behavior: contain;
+  padding: 5px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; color: var(--text); font-size: 13.5px;
+  box-shadow: 0 14px 34px rgba(17, 20, 26, .16), 0 2px 6px rgba(17, 20, 26, .08); scrollbar-width: thin; }
+.dd-menu [role=option] { position: relative; padding: 7px 12px; padding-inline-start: 30px; border-radius: 8px; cursor: pointer;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dd-menu [role=option].active { background: var(--field); }
+.dd-menu [role=option][aria-selected=true] { font-weight: 600; }
+.dd-menu [role=option][aria-selected=true]::before { content: ""; position: absolute; inset-inline-start: 10px; top: 50%; width: 13px; height: 13px; margin-top: -6.5px;
+  background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / contain no-repeat; }
+.dd-menu [role=option][aria-disabled=true] { opacity: .45; cursor: default; }
+.dd-menu .dd-group { padding: 9px 12px 4px; font-size: 11.5px; font-weight: 600; color: var(--muted); }
 
 /* the key editor: on the workspace under the grid, not in a box */
 .editor { padding-top: 6px; }
@@ -724,6 +762,7 @@ header #save { padding-inline: 16px; }
 .editor .grid2 { gap: 0 32px; }
 
 @media (max-width: 900px) {
+  body { background: var(--bg); }
   .layout { display: flex; flex-direction: column; padding: 0 16px 40px; }
   .work { display: contents; }
   header { order: -1; flex-wrap: wrap; }
@@ -751,7 +790,7 @@ header #save { padding-inline: 16px; }
     <span class="pill" id="phone"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg><span data-i18n="s.phoneStatus">Phone…</span></span>
     <button class="btn sm upd-top" id="updTop" hidden></button>
     <div class="spacer"></div>
-    <select id="langSel" data-i18n-title="lang.label" title="Language" aria-label="Language"></select>
+    <label class="lang-pick"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg><select id="langSel" data-i18n-title="lang.label" title="Language" aria-label="Language"></select></label>
     <span class="dirty" role="status" data-i18n-title="s.unsavedChanges" title="Unsaved changes"><i class="dirty-dot"></i><span data-i18n="s.unsavedChanges">Unsaved changes</span></span>
     <button class="btn primary" id="restartBtn" hidden title="Wi-Fi settings change after a restart" data-i18n="s.restartApply" data-i18n-title="s.restartApplyTitle">Restart to apply</button>
     <button class="btn" id="openPhone" data-i18n="s.openOnPhone">Open on phone</button>
@@ -1483,6 +1522,111 @@ const h = (tag, attrs = {}, ...kids) => {
   for (const k of kids.flat()) if (k != null) e.append(k.nodeType ? k : document.createTextNode(k));
   return e;
 };
+
+// Dropdowns: every <select> stays a <select>, so its value, its change events and the code around it are untouched;
+// only the list it opens is the page's own (.dd-menu), the same in every browser. A touch screen keeps the system
+// picker, which suits a finger better.
+(() => {
+  if (matchMedia('(pointer: coarse)').matches) return;
+  let menu = null, sel = null, items = [], active = -1, typed = '', typedAt = 0;
+  const usable = (t) => t instanceof HTMLSelectElement && !t.multiple && t.size <= 1 && !t.disabled;
+  const close = (refocus) => {
+    if (!menu) return;
+    menu.remove(); menu = null;
+    sel.removeAttribute('aria-expanded'); sel.removeAttribute('aria-controls'); sel.removeAttribute('aria-activedescendant');
+    if (refocus && sel.isConnected) sel.focus({ preventScroll: true });
+    sel = null;
+  };
+  const setActive = (i, scroll = true) => {
+    items[active]?.el.classList.remove('active');
+    active = i;
+    const it = items[i];
+    if (!it) return;
+    it.el.classList.add('active');
+    if (scroll) it.el.scrollIntoView({ block: 'nearest' });
+    sel.setAttribute('aria-activedescendant', it.el.id);
+  };
+  const step = (from, dir) => { for (let i = from + dir; i >= 0 && i < items.length; i += dir) if (!items[i].opt.disabled) return i; return from; };
+  const pick = (it) => {
+    if (!it || it.opt.disabled) return; // a disabled option keeps the list open, as the system one does
+    const s = sel;
+    close(true);
+    if (s.selectedIndex === it.opt.index) return;
+    s.selectedIndex = it.opt.index;
+    s.dispatchEvent(new Event('input', { bubbles: true }));
+    s.dispatchEvent(new Event('change', { bubbles: true }));
+  };
+  const open = (s) => {
+    close();
+    sel = s; items = []; active = -1;
+    menu = h('div', { class: 'dd-menu', role: 'listbox', id: 'ddMenu', 'aria-label': s.getAttribute('aria-label') || s.title || '' });
+    menu.dir = getComputedStyle(s).direction;
+    for (const node of s.children) {
+      const opts = node instanceof HTMLOptGroupElement ? [...node.children] : [node];
+      if (node instanceof HTMLOptGroupElement) menu.append(h('div', { class: 'dd-group', role: 'presentation' }, node.label));
+      for (const opt of opts) {
+        if (!(opt instanceof HTMLOptionElement) || opt.hidden) continue;
+        const it = { opt, el: h('div', { role: 'option', id: 'ddOpt' + items.length, 'aria-selected': String(opt.selected), 'aria-disabled': opt.disabled ? 'true' : null,
+          lang: opt.lang || null, dir: opt.getAttribute('dir'), title: opt.textContent }, opt.textContent) };
+        const i = items.push(it) - 1;
+        it.el.addEventListener('mousemove', () => { if (active !== i && !opt.disabled) setActive(i, false); });
+        it.el.addEventListener('click', () => pick(it));
+        menu.append(it.el);
+      }
+    }
+    menu.addEventListener('mousedown', (e) => e.preventDefault()); // the focus stays on the select
+    document.body.append(menu);
+    // under the select, or above it when there is more room there; as wide as the select at least, kept inside the window
+    const r = s.getBoundingClientRect();
+    menu.style.minWidth = r.width + 'px';
+    const below = innerHeight - r.bottom - 12, above = r.top - 12;
+    const up = menu.offsetHeight > below && above > below;
+    menu.style.maxHeight = Math.max(120, Math.min(360, up ? above : below)) + 'px';
+    const w = menu.offsetWidth, mh = menu.offsetHeight;
+    menu.style.top = Math.max(8, up ? r.top - 4 - mh : r.bottom + 4) + 'px';
+    menu.style.left = Math.max(8, Math.min(menu.dir === 'rtl' ? r.right - w : r.left, innerWidth - w - 8)) + 'px';
+    s.setAttribute('aria-expanded', 'true'); s.setAttribute('aria-controls', 'ddMenu');
+    setActive(Math.max(0, items.findIndex((it) => it.opt.selected)));
+  };
+  addEventListener('mousedown', (e) => {
+    if (menu && menu.contains(e.target)) return;
+    if (e.button === 0 && usable(e.target)) {
+      e.preventDefault(); // no system list
+      const again = sel === e.target;
+      close();
+      if (!again) { e.target.focus({ preventScroll: true }); open(e.target); }
+      return;
+    }
+    close();
+  }, true);
+  addEventListener('keydown', (e) => {
+    if (!menu) {
+      if (usable(e.target) && !e.ctrlKey && !e.metaKey && (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+        e.preventDefault(); open(e.target);
+      }
+      return;
+    }
+    const k = e.key;
+    if (k === 'Tab') { close(); return; }
+    if (k.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey && (k !== ' ' || Date.now() - typedAt < 700)) {
+      // type to jump: the letters typed in quick succession, matched against the start of each option
+      typed = Date.now() - typedAt < 700 ? typed + k.toLowerCase() : k.toLowerCase();
+      typedAt = Date.now();
+      const hit = items.findIndex((it) => !it.opt.disabled && it.opt.textContent.trim().toLowerCase().startsWith(typed));
+      if (hit >= 0) setActive(hit);
+    } else if (k === 'ArrowDown') setActive(step(active, 1));
+    else if (k === 'ArrowUp') setActive(step(active, -1));
+    else if (k === 'Home' || k === 'PageUp') setActive(step(-1, 1));
+    else if (k === 'End' || k === 'PageDown') setActive(step(items.length, -1));
+    else if (k === 'Enter' || k === ' ') pick(items[active]);
+    else if (k === 'Escape') close(true);
+    else return;
+    e.preventDefault(); e.stopPropagation();
+  }, true);
+  addEventListener('scroll', (e) => { if (menu && !menu.contains(e.target)) close(); }, true);
+  addEventListener('resize', () => close());
+  addEventListener('blur', () => close());
+})();
 
 // Interface chrome uses Lucide icons (https://lucide.dev, ISC license) inlined below, so the page
 // works offline and needs no icon font on old WebViews. ISC license text:
@@ -5505,6 +5649,9 @@ function applyLanguageUi(langPref) {
   I18n.populateSelect($('langSel'), true);
   I18n.populateSelect($('displayLangSel'), true);
   if ($('langSel')) $('langSel').value = I18n.getPref();
+  // closed, the header list names the language in use; open, "Follow system" is still the ticked choice (.dd-menu reads the text, not the label)
+  const autoOpt = $('langSel')?.querySelector('option[value="auto"]');
+  if (autoOpt) autoOpt.label = I18n.LANGUAGES.find((l) => l.code === I18n.getLang())?.nativeName || autoOpt.textContent;
   if ($('displayLangSel')) $('displayLangSel').value = I18n.getPref();
   I18n.applyDom();
   renderLhmSetup();
@@ -6185,9 +6332,10 @@ function indexRow(href, slug, title) {
 }
 
 function indexGroup(id, title, more = false) {
-  const items = h('div', { class: 'idx-links', id: 'idx-links-' + id });
+  const items = h('div', { class: 'idx-in' }); // the rows; .idx-links around it slides open and shut
+  const links = h('div', { class: 'idx-links', id: 'idx-links-' + id }, items);
   const toggle = h('button', { type: 'button', class: more ? 'idx-sub' : 'idx-title',
-    id: 'idx-toggle-' + id, 'aria-controls': items.id }, title);
+    id: 'idx-toggle-' + id, 'aria-controls': links.id }, title);
   toggle.addEventListener('click', () => {
     const query = $('idxFilter')?.value || '';
     const open = toggle.getAttribute('aria-expanded') !== 'false';
@@ -6195,7 +6343,7 @@ function indexGroup(id, title, more = false) {
     setIndexCollapsed(id, open);
     filterIndex(query);
   });
-  const group = h('div', { class: more ? 'idx-rest' : 'idx-group' }, toggle, items);
+  const group = h('div', { class: more ? 'idx-rest' : 'idx-group' }, toggle, links);
   group.dataset.area = id;
   return { group, items };
 }
@@ -6302,7 +6450,7 @@ function filterIndex(query) {
     // Keep matches open during search and preserve the manual state for when the filter clears.
     toggle.setAttribute('aria-expanded', String(expanded));
     toggle.disabled = !!needle;
-    group.querySelector('.idx-links').hidden = !expanded;
+    group.querySelector('.idx-links').classList.toggle('closed', !expanded);
     shown += visible;
   });
   const empty = $('idxEmpty');
@@ -6329,7 +6477,7 @@ function route({ keepView = false } = {}) {
   applyFocus(focused ? r : null, keepView);
   markIndex({ reveal: !keepView });
   if (id === 'webhooks') loadPushed();
-  if (focused && !keepView) window.scrollTo(0, 0);
+  if (focused && !keepView) { window.scrollTo(0, 0); document.querySelector('.work').scrollTo(0, 0); } // the panel scrolls on desktop, the page on narrow windows
   fitLeads();
 }
 window.addEventListener('hashchange', () => route());

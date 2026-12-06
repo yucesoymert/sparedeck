@@ -500,13 +500,14 @@ test('a language change keeps the scroll and the field', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto('/settings/#s/connections/mqtt');
   await settled(page);
-  // the field first, then the window: focusing scrolls the field into view, and this test scrolls on purpose
-  await page.evaluate(() => { document.querySelector('#general .card[data-slug="mqtt"] input[data-bind="mqtt.host"]').focus(); window.scrollTo(0, 400); });
-  const before = await page.evaluate(() => ({ y: window.scrollY, field: document.activeElement?.dataset?.bind }));
+  // the workspace panel scrolls on its own at this width, not the window
+  // the field first, then the panel: focusing scrolls the field into view, and this test scrolls on purpose
+  await page.evaluate(() => { document.querySelector('#general .card[data-slug="mqtt"] input[data-bind="mqtt.host"]').focus(); document.querySelector('.work').scrollTo(0, 400); });
+  const before = await page.evaluate(() => ({ y: document.querySelector('.work').scrollTop, field: document.activeElement?.dataset?.bind }));
   expect(before.y).toBeGreaterThan(0);
   await page.locator('#langSel').selectOption('es');
   await expect(page.locator('html')).toHaveAttribute('lang', 'es');
-  const after = await page.evaluate(() => ({ y: window.scrollY, field: document.activeElement?.dataset?.bind }));
+  const after = await page.evaluate(() => ({ y: document.querySelector('.work').scrollTop, field: document.activeElement?.dataset?.bind }));
   // translated text is a different length, so the browser's scroll anchoring may adjust the number a little: what
   // this test rules out is the jump to the top
   expect(after.y, 'a language change must not send the reader back to the top').toBeGreaterThan(before.y - 60);
@@ -519,8 +520,8 @@ test('a save keeps the scroll and the field in one-setting mode', async ({ page 
   await settled(page);
   const field = page.locator('#general .card[data-slug="mqtt"] input[data-bind="mqtt.host"]');
   await field.fill('broker.local'); // a change, so Save is not disabled
-  await page.evaluate(() => { window.scrollTo(0, 400); document.querySelector('#general .card[data-slug="mqtt"] input[data-bind="mqtt.host"]').focus(); });
-  const before = await page.evaluate(() => ({ y: window.scrollY, field: document.activeElement?.dataset?.bind }));
+  await page.evaluate(() => { document.querySelector('.work').scrollTo(0, 400); document.querySelector('#general .card[data-slug="mqtt"] input[data-bind="mqtt.host"]').focus(); });
+  const before = await page.evaluate(() => ({ y: document.querySelector('.work').scrollTop, field: document.activeElement?.dataset?.bind }));
   expect(before.y, 'the test says nothing if the page did not scroll').toBeGreaterThan(0);
   expect(before.field).toBe('mqtt.host');
   await expect(page.locator('#save')).toBeEnabled();
@@ -529,7 +530,7 @@ test('a save keeps the scroll and the field in one-setting mode', async ({ page 
   // the page has read the saved settings back, which is the load() and route() this test is about
   await expect(page.locator('#save')).toBeDisabled();
   await page.waitForTimeout(300);
-  const after = await page.evaluate(() => ({ y: window.scrollY, field: document.activeElement?.dataset?.bind }));
+  const after = await page.evaluate(() => ({ y: document.querySelector('.work').scrollTop, field: document.activeElement?.dataset?.bind }));
   expect(after.y, 'a save must not send the reader back to the top').toBe(before.y);
   expect(after.field, 'a save must not take the pointer out of the field being edited').toBe('mqtt.host');
 });

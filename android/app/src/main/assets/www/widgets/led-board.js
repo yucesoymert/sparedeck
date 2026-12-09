@@ -215,7 +215,24 @@ function ledBoard(el, o) {
 
 // The screens of the first page, in order; a swipe up shows the next (after the last, the first again), down the one before.
 // Add a screen here: a function (element, options) -> { show(on), update?(), destroy?() }.
-const SCENES = { board: ledBoard, wave: dotWave, digital: digitalClock, flights: flightBoard };
+// the On air scene is the On air widget (pc.js) dressed as a studio sign (.scene-onair in style.css): lit while the
+// PC's microphone is in use, OBS records or streams, or the pushed value "onair" is on; its words stay English, as on a real sign
+// the sign's letters: heavy, square, condensed block capitals (no such font on the phone), one path, holes by evenodd
+const ON_AIR = 'M0 2Q0 0 2 0H44Q46 0 46 2V98Q46 100 44 100H2Q0 100 0 98ZM18 19V81H28V19Z' // O
+  + 'M52 0H70L84 54V0H100V100H82L68 46V100H52Z' // N
+  + 'M128 0H154L166 100H148L146 84H136L134 100H116ZM137 66H145L142 24H140Z' // A
+  + 'M172 0H190V100H172Z' // I
+  + 'M196 0H236Q244 0 244 9V41Q244 50 237 53L246 100H228L222 57H214V100H196ZM214 18V40H224Q226 40 226 38V20Q226 18 224 18Z'; // R
+const onAir = (el) => {
+  const w = W.onair.create(el, { o: { text: 'ON AIR' } }), sign = el.querySelector('.oa-sign');
+  sign.innerHTML = `<svg viewBox="0 0 246 100" preserveAspectRatio="none" aria-hidden="true"><path fill-rule="evenodd" d="${ON_AIR}"/></svg>`;
+  sign.setAttribute('role', 'img'); sign.setAttribute('aria-label', 'ON AIR'); // its words stay English, as on a real sign
+  // a tap swaps the cream panel for black (kept on this phone, store 'oa-dark'); a swipe's click is swallowed by the stack
+  el.classList.toggle('dark', store.get('oa-dark', false) === true);
+  el.addEventListener('click', () => store.set('oa-dark', el.classList.toggle('dark')));
+  return { show(on) { if (on) w.update(); }, update: w.update };
+};
+const SCENES = { board: ledBoard, wave: dotWave, digital: digitalClock, flights: flightBoard, onair: onAir };
 let sceneAt = 0; // kept across layout rebuilds, so a settings save doesn't jump back to the first screen
 
 const clock = W.clock.create;
@@ -257,7 +274,7 @@ W.clock.create = (box, ctx) => {
   stack.addEventListener('pointercancel', () => { down = null; }); // the pager took it: a page turn
   stack.addEventListener('click', (e) => { if (swiped) { e.stopPropagation(); swiped = false; } }, true); // a swipe is not a tap
   return {
-    needs: ['tick', 'weather'],
+    needs: ['tick', 'weather', 'state', 'push'],
     update() { scenes[sceneAt].update?.(); },
     destroy() { scenes.forEach((s) => s.destroy?.()); },
   };

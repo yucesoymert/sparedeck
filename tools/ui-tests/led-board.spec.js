@@ -118,6 +118,17 @@ test('a swipe up shows the dot wave, and it draws', async ({ page }) => {
     let lit = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) lit++;
     return lit;
   })).toBeGreaterThan(1000);
+  // a tap steps the colours (blue → flame → purple → blue), keeps it on the phone, and stays on the scene
+  const wave = page.locator('canvas.dot-wave');
+  await expect(wave).toHaveAttribute('data-palette', 'blue');
+  await wave.click();
+  await expect(wave).toHaveAttribute('data-palette', 'flame');
+  expect(await page.evaluate(() => localStorage.getItem('dw-ramp'))).toContain('flame');
+  await wave.click();
+  await expect(wave).toHaveAttribute('data-palette', 'purple');
+  await wave.click();
+  await expect(wave).toHaveAttribute('data-palette', 'blue');
+  await expect(track).toHaveAttribute('style', /translateY\(-100%\)/);
   await page.mouse.move(400, 120); await page.mouse.down(); await page.mouse.move(400, 260, { steps: 6 }); await page.mouse.up();
   await expect(track).toHaveAttribute('style', /translateY\(0%\)/); // a swipe down goes back
   // two swipes up: the black digital clock, the PC link green while it is connected

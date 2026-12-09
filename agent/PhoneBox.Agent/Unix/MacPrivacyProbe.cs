@@ -77,8 +77,17 @@ internal static class MacPrivacyProbe
             if (pid == self) continue;
             apps.Add(AppName(pid, Text(id, ProcessBundleId)));
         }
-        return apps.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        return Apps(apps);
     }
+
+    /// <summary>The system's own listeners, which keep the microphone open all the time ("Hey Siri") and get no orange
+    /// dot: they don't make the microphone "in use".</summary>
+    // ponytail: a list of names, as seen on a Mac; add one when another always-on daemon turns up
+    private static readonly HashSet<string> AlwaysListening = new(StringComparer.OrdinalIgnoreCase) { "corespeechd" };
+
+    /// <summary>The capturing apps worth naming: each once, without the system's own listeners.</summary>
+    internal static List<string> Apps(IEnumerable<string> names) =>
+        names.Where(n => !AlwaysListening.Contains(n)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
 
     private static List<string> Camera()
     {

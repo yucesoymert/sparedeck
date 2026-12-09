@@ -96,7 +96,7 @@ Six themes that dress every card, picked on the phone's own **Settings** screen 
 
 ### Calm screens
 
-The first page is a quiet screen for when you are not looking at numbers: an LED board with the sky, time and weather, a split-flap departures board, a big digital clock and a dot-wave landscape. Swipe up or down to switch.
+The first page is a quiet screen for when you are not looking at numbers: an LED board with the sky, time and weather, a split-flap departures board, a big digital clock and a dot-wave landscape (tap it for blue, flame or purple). Swipe up or down to switch.
 
 <table>
 <tr><td><img src="docs/screenshots/sparedeck/calm-board.png" width="440" alt="LED board"><br><sub>LED board</sub></td><td><img src="docs/screenshots/sparedeck/calm-flights.png" width="440" alt="Split-flap board"><br><sub>Split-flap board</sub></td></tr>

@@ -3,11 +3,19 @@
 // a brightness field is sampled at every dot and an ordered (Bayer) dither decides which dots light, so smooth
 // gradients come out as dot patterns; each cell takes one colour of a dark-blue-to-white ramp by its mean brightness.
 // The technique and the shape of its wave follow the footer of cobanov.dev; this is our own implementation of it.
+// A tap steps the colours (blue, flame, purple); a swipe doesn't, the stack swallows its click (led-board.js).
+import { store } from '../main.js';
 
 const GAP = 3, DOT = 1.8;                    // CSS px between dots, and a dot's size
 const CW = 2 * GAP, CH = 4 * GAP + 1;         // a cell: 2 dots wide, 4 tall, a pixel between cell rows
-const RAMP = ['#1d3fb8', '#2556d6', '#3271e6', '#4c90ee', '#7fb3f2', '#b9d6f5', '#e8f1f7']
-  .map((h) => { const n = parseInt(h.slice(1), 16); return 0xff000000 | (n & 0xff) << 16 | (n >> 8 & 0xff) << 8 | n >> 16; }); // as ABGR
+// dark to bright, one ramp per palette
+export const RAMPS = {
+  blue: ['#1d3fb8', '#2556d6', '#3271e6', '#4c90ee', '#7fb3f2', '#b9d6f5', '#e8f1f7'],
+  flame: ['#7a0d06', '#b3190b', '#e0360f', '#f5611a', '#ff8f1f', '#ffc341', '#fff0c4'],
+  purple: ['#3b1478', '#5320a3', '#6d32c8', '#8b52e2', '#ab7ded', '#cfaef6', '#f0e6fb'],
+};
+const ABGR = Object.fromEntries(Object.entries(RAMPS).map(([k, r]) => [k, r.map((h) => { const n = parseInt(h.slice(1), 16); return 0xff000000 | (n & 0xff) << 16 | (n >> 8 & 0xff) << 8 | n >> 16; })]));
+const NAMES = Object.keys(RAMPS);
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16);
 const FPS = 30;
 
@@ -18,6 +26,10 @@ export function dotWave(el) {
   // the top fades into the background, so the glow seems to come up from below the screen
   canvas.style.cssText = 'display:block;width:100%;height:100%;-webkit-mask-image:linear-gradient(transparent,#000 45%);mask-image:linear-gradient(transparent,#000 45%)';
   el.append(canvas);
+  // ponytail: the palette is kept on this phone only (store 'dw-ramp'), like the digital clock's colour
+  let RAMP;
+  const paint = (name) => { if (!RAMPS[name]) name = NAMES[0]; RAMP = ABGR[name]; canvas.dataset.palette = name; };
+  paint(store.get('dw-ramp', NAMES[0]));
   const g = canvas.getContext('2d');
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   let W = 0, H = 0, dpr = 1, nx = 0, ny = 0, field, xs, ys, wave, img, pix, size = 1, bubbles = [];
@@ -114,6 +126,7 @@ export function dotWave(el) {
   const at = (e) => { const r = canvas.getBoundingClientRect(); touch.tx = e.clientX - r.left; touch.ty = e.clientY - r.top; };
   canvas.addEventListener('pointerdown', (e) => { at(e); if (touch.k < 0.01) { touch.x = touch.tx; touch.y = touch.ty; } touch.target = 1; run(); });
   canvas.addEventListener('pointermove', (e) => { if (touch.target) at(e); });
+  canvas.addEventListener('click', () => { const next = NAMES[(NAMES.indexOf(canvas.dataset.palette) + 1) % NAMES.length]; store.set('dw-ramp', next); paint(next); run(); });
   ['pointerup', 'pointercancel', 'pointerleave'].forEach((t) => canvas.addEventListener(t, () => { touch.target = 0; run(); }));
 
   return {

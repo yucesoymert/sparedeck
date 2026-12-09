@@ -177,3 +177,40 @@ test('a third swipe up shows the flight board, and its flaps settle on the fligh
   await expect(page.locator('.flight-board .fb-c.go')).toHaveCount(0);
   await expect(page.locator('.flight-board .fb-top .fb-grp')).toHaveText(/^\d\d:\d\d$/);
 });
+
+// On air: the last scene (a swipe down from the first wraps to it), a cream sign lit from behind with red block letters
+test('a swipe down shows the On air sign, lit from behind, brighter while on air', async ({ page }) => {
+  await page.addInitScript(() => {
+    const config = JSON.stringify({
+      display: { language: 'tr' }, night: { enabled: false }, rules: [], shortcuts: [],
+      pages: [{ id: 'calm', title: 'Calm', widgets: [{ id: 'b', type: 'clock', x: 0, y: 0, w: 12, h: 6, options: { led: true } }] }],
+    });
+    localStorage.setItem('cfg', config);
+    localStorage.setItem('pb-demo-config', config);
+  });
+  await page.goto('/panel/');
+  await page.addStyleTag({ content: '* { transition: none !important; }' });
+  await page.mouse.move(400, 120); await page.mouse.down(); await page.mouse.move(400, 260, { steps: 6 }); await page.mouse.up();
+  await expect(page.locator('.scene-track')).toHaveAttribute('style', /translateY\(-400%\)/);
+  const scene = page.locator('.scene-onair'), sign = scene.locator('.oa-sign');
+  await expect(sign).toHaveAttribute('aria-label', 'ON AIR'); // the sign's own words, not translated
+  await expect(sign.locator('svg path')).toHaveCount(1); // the letters, drawn
+  await expect(scene).toHaveCSS('background-image', /radial-gradient/); // cream, lit from behind
+  // the demo's OBS is live, so the sign is on: brighter (when it lights is the On air widget's own logic)
+  await expect(scene).toHaveClass(/\bon\b/);
+  await expect(sign).toHaveCSS('color', 'rgb(210, 42, 26)');
+  await expect(scene).toHaveCSS('background-image', /rgb\(255, 255, 255\)/);
+  // off air: still lit from behind, a little dimmer; read at once, as the demo's next state turns it back on
+  const off = await scene.evaluate((el) => { el.classList.remove('on'); return [getComputedStyle(el.querySelector('.oa-sign')).color, getComputedStyle(el).backgroundImage]; });
+  expect(off[0]).toBe('rgb(196, 48, 31)');
+  expect(off[1]).toContain('rgb(255, 250, 238)');
+  // a tap turns the background black and back, kept on the phone, and stays on the scene
+  await scene.click();
+  await expect(scene).toHaveCSS('background-image', 'none');
+  await expect(scene).toHaveCSS('background-color', 'rgb(0, 0, 0)');
+  expect(await page.evaluate(() => localStorage.getItem('oa-dark'))).toBe('true');
+  await scene.click();
+  await expect(scene).toHaveCSS('background-image', /radial-gradient/);
+  expect(await page.evaluate(() => localStorage.getItem('oa-dark'))).toBe('false');
+  await expect(page.locator('.scene-track')).toHaveAttribute('style', /translateY\(-400%\)/);
+});

@@ -103,6 +103,14 @@ The first page is a quiet screen for when you are not looking at numbers: an LED
 <tr><td><img src="docs/screenshots/sparedeck/calm-digital.png" width="440" alt="Digital clock"><br><sub>Digital clock</sub></td><td><img src="docs/screenshots/sparedeck/calm-wave.png" width="440" alt="Dot wave"><br><sub>Dot wave</sub></td></tr>
 </table>
 
+### Car screen
+
+The Now playing widget has a second style, **Car screen**: a music page laid out like a car's display. The music apps' icons are on the left with the time; the song, large buttons, the position bar and the cover are on the right, over the cover's blurred colours. It looks the same in every theme. Give it a page of its own and set **Style** to Car screen.
+
+On a Mac, Spotify and Apple Music both stay on the left (each can be turned off in the widget's settings): tap one to play it and pause the other. The button at the top right opens the playing app's playlists; tap one to see its songs and pick where to start, or play all of it. Apple Music's own lists show by themselves; for Spotify, paste playlist links in the widget's settings, no account connection needed. Any other app that plays shows its icon there too.
+
+<p align="center"><img src="docs/screenshots/sparedeck/car-screen.png" width="780" alt="The Car screen style: app icon on the left, the song and its cover on the right"></p>
+
 ### Deck pages
 
 The Deck is a page of keys on a plain black screen: an app shows its own logo, nothing around it, and system keys (volume, mute, screen off, lock) are black tiles with white icons.

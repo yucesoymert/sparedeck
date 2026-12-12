@@ -542,6 +542,7 @@ body.night #navCard, body.night #navChip { display: none; }
 }
 .art-wrap img { position: absolute; top: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .5s; }
 .art-wrap img.on { opacity: 1; }
+.art-wrap img.on + .art-ph { visibility: hidden; } /* the note is drawn after the cover, so it showed through on top of it */
 .art-ph { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: grid; place-items: center; font-size: 34px; color: rgba(255, 255, 255, .5); }
 .m-text { min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 3px; }
 .m-app { display: flex; align-items: center; gap: 5px; font-size: clamp(9px, 4.5cqh, 13px); letter-spacing: .12em; text-transform: uppercase; color: rgb(var(--ambient)); font-weight: 600; }
@@ -619,6 +620,75 @@ body.offline .w-media.phone-song .offline-msg { display: none; }
 @container (max-width: 250px) { .w-media .vol-val { display: none; } }
 @container (max-width: 224px) { .w-media .vol { display: none; } }
 @container (min-height: 230px) and (min-width: 420px) { .w-media .ic.play { width: 62px; height: 62px; } .w-media .ic { width: 52px; height: 52px; } }
+
+/* Style: Car screen (carScreen in widgets/basic.js). Its own look in every theme, so the rules start at #pager, which
+   wins over the themes' card, cover and button rules. */
+#pager .w-media.car { --text: #fff; --muted: rgba(255, 255, 255, .72); --widget-font-scale: 1; padding: 0; border: 0; border-radius: 26px; box-shadow: none; background: linear-gradient(120deg, #2b2d33, #121317);
+  color: #fff; font-family: Roboto, "Segoe UI", system-ui, sans-serif; text-shadow: none; letter-spacing: normal; }
+#pager .car .car-in { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: grid; direction: ltr; align-items: center;
+  grid-template: 1fr auto auto / 24cqh minmax(0, 1fr) auto; column-gap: 6cqh; padding-right: 7cqh; }
+.car .car-bg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .8s; will-change: opacity; }
+.car .car-bg.on { opacity: 1; }
+.car .car-dock { position: relative; grid-area: 1 / 1 / -1 / 2; align-self: stretch; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 6cqh 0 5cqh;
+  background: rgba(0, 0, 0, .22); border-right: 1px solid rgba(255, 255, 255, .16); }
+.car .car-time { font-size: 6.4cqh; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.car .car-apps { display: flex; flex-direction: column; gap: 5cqh; }
+.car .car-app { position: relative; padding: 0; width: 17cqh; height: 17cqh; border-radius: 23%; display: grid; place-items: center; color: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, .3); transition: transform .12s; }
+.car button.car-app:active { transform: scale(.9); }
+.car .car-app.on:not(:only-child)::before { content: ""; position: absolute; left: -2.6cqh; top: 50%; width: 1.4cqh; height: 1.4cqh; margin-top: -.7cqh; border-radius: 50%; background: #fff; } /* the app that plays */
+.car .car-app svg { width: 74%; height: 74%; }
+.car .car-app img { width: 100%; height: 100%; object-fit: contain; }
+.car .car-home { width: 48px; height: 48px; display: grid; place-items: center; }
+.car .car-home svg { width: 8.5cqh; height: 8.5cqh; fill: none; stroke: #fff; stroke-width: 2.2; }
+.car .car-lists-btn, .car .car-back { flex: none; width: 10cqh; height: 10cqh; min-width: 28px; min-height: 28px; padding: 0; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, .14); color: #fff; }
+.car .car-lists-btn[hidden], .car .car-lists[hidden] { display: none; }
+.car .car-lists-btn { position: absolute; top: 5cqh; right: 7cqh; z-index: 1; }
+.car .car-back { position: relative; }
+.car :is(.car-lists-btn, .car-back)::after { content: ""; position: absolute; top: -10px; right: -10px; bottom: -10px; left: -10px; } /* small to look at, a full finger wide to tap */
+.car :is(.car-lists-btn, .car-back) svg { width: 5.6cqh; height: 5.6cqh; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.car .car-lists { position: absolute; top: 0; right: 0; bottom: 0; left: 24cqh; z-index: 2; display: flex; flex-direction: column; background: #16171b; }
+.car .car-lists-h { display: flex; align-items: center; gap: 4cqh; padding: 5cqh 7cqh 4cqh 5cqh; font-size: 7.5cqh; }
+.car .car-lists-h b { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.car .car-all svg { fill: currentColor; }
+.car .car-rows { flex: 1; min-height: 0; overflow-y: auto; touch-action: pan-x pan-y; padding: 0 5cqh 4cqh; scrollbar-width: none; }
+.car .car-row { display: flex; align-items: center; gap: 4cqh; width: 100%; padding: 2cqh; border-radius: 12px; font-size: 7cqh; text-align: left; color: #fff; }
+.car .car-row:active { background: rgba(255, 255, 255, .14); }
+.car .car-song { display: block; padding: 2.4cqh 2cqh; }
+.car .car-song > * { display: block; }
+.car .car-song small { font-size: 5.4cqh; color: var(--muted); }
+.car .car-row > span:last-child, .car .car-song > * { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.car .car-cover { position: relative; flex: none; width: 16cqh; height: 16cqh; border-radius: 8px; overflow: hidden; display: grid; place-items: center; background: rgba(255, 255, 255, .14); }
+.car .car-cover img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; }
+.car .car-none { padding: 6cqh 2cqh; font-size: 6.5cqh; color: var(--muted); }
+#pager .car .m-top { display: contents; }
+#pager .car .art-wrap { grid-area: 1 / 3 / 3 / 4; align-self: center; width: 56cqh; height: 56cqh; max-height: none; margin-top: 19cqh; border: 0; border-radius: 10px; box-shadow: 0 6px 22px rgba(0, 0, 0, .4); }
+#pager .car .art-wrap img { filter: none; }
+#pager .car .m-text { position: relative; grid-area: 1 / 2; align-self: end; gap: .6cqh; text-align: center; padding-bottom: 3cqh; }
+#pager .car :is(.m-app, .vol) { display: none; }
+#pager .car .m-title { display: block; font-size: 9.5cqh; font-weight: 700; letter-spacing: 0; white-space: nowrap; text-overflow: ellipsis; }
+#pager .car :is(.m-artist, .m-album) { font-size: 7cqh; line-height: 1.25; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#pager .car .m-album { color: var(--muted); }
+#pager .car .m-controls { position: relative; grid-area: 2 / 2; justify-content: space-evenly; gap: 0; }
+#pager .car .m-controls .ic { width: 21cqh; height: 21cqh; border: 0; border-radius: 50%; background: none; color: #fff; box-shadow: none; }
+#pager .car .m-controls .ic:active { background: rgba(255, 255, 255, .16); }
+#pager .car .m-controls .ic svg { width: 15cqh; height: 15cqh; }
+#pager .car .m-controls .ic.play svg { width: 19cqh; height: 19cqh; }
+#pager .car .m-progress { position: relative; grid-area: 3 / 2 / 4 / 4; display: flex; align-items: center; gap: 3.5cqh; padding: 4cqh 0 8cqh; }
+#pager .car .times { display: contents; }
+#pager .car .times span { font-size: 6cqh; font-weight: 500; letter-spacing: 0; color: #fff; font-variant-numeric: tabular-nums; }
+#pager .car .m-pos { order: -1; }
+#pager .car.no-length .times span { visibility: hidden; }
+#pager .car .bar { flex: 1; height: 24px; }
+#pager .car .bar::before { height: 2.4cqh; border: 0; border-radius: 2cqh; background: rgba(255, 255, 255, .32); }
+#pager .car .fill { height: 2.4cqh; margin: 0; max-width: none; border-radius: 2cqh; background: #fff; }
+#pager .car .fill::after { display: block; width: 8cqh; height: 4.2cqh; top: -.9cqh; right: -4cqh; border-radius: 3cqh; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .35); }
+#pager .car .bar.scrubbing .fill::after { transform: scale(1.25); }
+#pager .car .bar:focus-visible .fill::after { transform: scale(1.25); } /* its own rule, as above */
+#pager .car.idle .fill::after { display: none; }
+#pager .car .m-swap { top: 5cqh; right: 26cqh; left: auto; font-size: 16px; }
+/* a page with the car screen alone: black around it in every theme, no stripe, no scanlines */
+.page:has(.w-media.car):not(:has(.w:not(.car))) { background: #000; padding-top: 8px; padding-bottom: 8px; }
+.page:has(.w-media.car):not(:has(.w:not(.car)))::before, .page:has(.w-media.car):not(:has(.w:not(.car)))::after { display: none; }
 
 /* Preserve physical transport order and isolate measurements from surrounding RTL labels. */
 [dir="rtl"] :where(.m-controls, .t-val, .g-val, .s-main, .s-main .multi b, .gd-big, .m-row > span:last-child, .wx-temp, .fc-v, .wc-t) {

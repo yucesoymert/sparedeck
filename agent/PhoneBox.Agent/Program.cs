@@ -95,6 +95,7 @@ builder.Services.AddSingleton(sp => new IosUsbBridge(
     sp.GetRequiredService<ILogger<IosUsbBridge>>()));
 builder.Services.AddHostedService(sp => sp.GetRequiredService<IosUsbBridge>());
 builder.Services.AddSingleton<SpotifyControl>();
+builder.Services.AddSingleton<MusicApps>();
 builder.Services.AddSingleton<PlexControl>();
 builder.Services.AddSingleton<ControlDeck>();
 builder.Services.AddHostedService(sp => sp.GetRequiredService<ControlDeck>());
@@ -1393,6 +1394,22 @@ app.MapGet("/api/art", (MediaMonitor media) =>
 // A Now playing or Synced lyrics widget on screen asks every few seconds: the agent reads the players every second
 // only while one does (on macOS each reading starts nowplaying-cli, #523)
 app.MapGet("/api/media", (MediaMonitor media, ControlDeck deck) => Results.Json(new { media = deck.EffectiveMedia(media.Snapshot()) }));
+// the Now playing widget's Car screen (MusicApps): an app's playlists and their songs, and playing the app, a list or a song with the rest paused
+app.MapGet("/api/media/playlists", async (string app, MusicApps music, CancellationToken ct) => Results.Json(new { playlists = await music.PlaylistsAsync(app, ct) }));
+app.MapGet("/api/media/tracks", async (string app, string list, MusicApps music, CancellationToken ct) => Results.Json(new { tracks = await music.TracksAsync(app, list, ct) }));
+app.MapPost("/api/media/open", async (string app, string? list, string? track, MusicApps music, MediaMonitor media, ControlDeck deck, CancellationToken ct) =>
+{
+    var ok = await deck.RunWithMediaFocusAsync(async token =>
+    {
+        // a browser or another player; the other music app is paused by MusicApps itself
+        if (media.Snapshot() is { Playing: true } now && !MusicApps.Apps.Contains(now.App)) await media.PauseAsync();
+        if (!await Task.Run(() => music.Play(app, list, track), token)) return false;
+        deck.StopAllRadios();
+        return true;
+    }, ct);
+    StateSignal.Poke();
+    return ok ? Results.Json(new { ok }) : Results.BadRequest();
+});
 app.MapPost("/api/media/{action}", async (string action, long? ms, MediaMonitor media, ControlDeck deck, CancellationToken ct) =>
 {
     var outcome = await deck.RunWithMediaFocusAsync(async token =>

@@ -265,7 +265,7 @@
   // ---- made-up computer
   const audio = { volume: 42, muted: false, canControl: true };
   const TRACKS = [['Midnight Circuit', 'Neon Harbor', 'Low Tide Lights', 214000], ['Paper Lanterns', 'Neon Harbor', 'Low Tide Lights', 187000], ['Slow Orbit', 'Hollow Pines', 'Northern Rooms', 243000]];
-  const player = { track: 0, playing: true, posMs: 61000, at: now() };
+  const player = { app: 'Spotify', track: 0, playing: true, posMs: 61000, at: now() };
   const position = () => { const dur = TRACKS[player.track][3]; return player.playing ? (player.posMs + now() - player.at) % dur : Math.min(player.posMs, dur); };
   function mediaAction(action, ms) {
     const pos = position();
@@ -297,7 +297,7 @@
           return { gpu: gpus[0], gpus };
         })(),
       },
-      media: { app: 'Spotify', title, artist, album, durMs: dur, posMs: position(), playing: player.playing, canSeek: true, artId: player.track + 1 },
+      media: { app: player.app, title, artist, album, durMs: dur, posMs: position(), playing: player.playing, canSeek: true, artId: player.track + 1 },
       audio: { ...audio },
       ping: { host: '1.1.1.1', ms: wave(13, 9, 16), avgMs: 12, lossPct: 0 },
       // the microphone is "in use" for 20 s of every minute, to show the On air widget
@@ -805,6 +805,10 @@
     }
     // a Now playing or Synced lyrics widget on screen asks for a fresh reading (the agent's GET /api/media, #523)
     if (path === '/api/media' && method === 'GET') return json({ media: state(null).media });
+    // its Car screen on a Mac: an app's playlists, and playing an app or one of them
+    if (path === '/api/media/playlists') return json({ playlists: ['Morning drive', 'Night run', 'Focus', 'Kitchen radio', 'Weekend'].map((name, i) => ({ id: 'demo' + i, name, image: null })) });
+    if (path === '/api/media/tracks') return json({ tracks: TRACKS.map((x, i) => ({ id: String(i), title: x[0], artist: x[1] })) });
+    if (path === '/api/media/open' && method === 'POST') { player.app = q.get('app'); if (q.get('track')) { player.track = +q.get('track'); player.posMs = 0; player.at = now(); } else if (q.get('list')) mediaAction('next'); mediaAction('play'); return json({ ok: true }); }
     if (path.startsWith('/api/media/') && method === 'POST') return json({}, mediaAction(path.slice(11), q.has('ms') ? +q.get('ms') : null) ? 200 : 400);
     if (path === '/api/procs/kill' && method === 'POST') {
       // KillResult; refused unless an enabled page has a processes widget that allows it (AgentConfig.AllowKill)

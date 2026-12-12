@@ -62,6 +62,24 @@ SpareDeck is built on [PhoneBox](https://github.com/ersinkoc/phonebox) by Ersin 
 integrations and the layout editor are PhoneBox's work, and the credit for them is his. SpareDeck is a UI/UX-focused
 version of it: it keeps everything PhoneBox does and changes how the phone looks and feels on the desk:
 
+### Deck pages
+
+The Deck is a page of keys on a plain black screen: an app shows its own logo, nothing around it, and system keys (volume, mute, screen off, lock) are black tiles with white icons.
+
+- A key opens an app, a link, a folder or a file, types a key combination or text, controls media, runs a macro or a command.
+- Make as many Deck pages as you like, each with its own grid (3×2, 4×2, 4×3, 5×3, 6×3 or 6×4); swipe up or down on the keys to go from one to the next.
+- A key can show a picture or a GIF of your own (up to 4 MB) instead of its icon.
+
+<p align="center"><img src="docs/screenshots/sparedeck/deck.png" width="780" alt="The Deck page: app logos and black system keys"></p>
+
+### Car screen
+
+The Now playing widget has a second style, **Car screen**: a music page laid out like a car's display. The music apps' icons are on the left with the time; the song, large buttons, the position bar and the cover are on the right, over the cover's blurred colours. It looks the same in every theme. Give it a page of its own and set **Style** to Car screen.
+
+On a Mac, Spotify and Apple Music both stay on the left (each can be turned off in the widget's settings): tap one to play it and pause the other. The button at the top right opens the playing app's playlists; tap one to see its songs and pick where to start, or play all of it. Apple Music's own lists show by themselves; for Spotify, paste playlist links in the widget's settings, no account connection needed. Any other app that plays shows its icon there too.
+
+<p align="center"><img src="docs/screenshots/sparedeck/car-screen.png" width="780" alt="The Car screen style: Spotify and Apple Music on the left, the song and its cover on the right"></p>
+
 ### Tab cast: the phone as a second screen
 
 Put a browser tab on the phone and keep working on the computer: a video, a live stream, a dashboard. The tab can sit in the background or the window can be minimized; Chrome keeps drawing a tab while it is cast, so the picture keeps moving on the phone and the sound keeps playing on the computer.
@@ -74,16 +92,7 @@ Put a browser tab on the phone and keep working on the computer: a video, a live
 
 Install it from [extras/tabcast](extras/tabcast) (Load unpacked in `chrome://extensions`), then add the **Tab cast** widget to a page of its own.
 
-<p align="center"><img src="docs/screenshots/sparedeck/tabcast.png" width="780" alt="The Tab cast page showing a video from a background tab"></p>
-
-### AI usage at a glance
-
-What matters while an agent works, readable from across the desk: how much of each plan's 5-hour and weekly limits is used, when they reset and whether the current pace runs out before then; every Claude Code, Codex, Grok and Cursor session with what it is doing and which one waits for you; and the computer it all runs on. Shown here in Amber CRT.
-
-<table>
-<tr><td><img src="docs/screenshots/sparedeck/ai-amber.png" width="440" alt="AI quotas: Claude and Codex limits with pace"><br><sub>AI quotas: Claude and Codex limits with pace</sub></td><td><img src="docs/screenshots/sparedeck/sessions-amber.png" width="440" alt="Sessions and GitHub reviews"><br><sub>Sessions and GitHub reviews</sub></td></tr>
-<tr><td><img src="docs/screenshots/sparedeck/system-amber.png" width="440" alt="CPU, GPU, memory and network"><br><sub>CPU, GPU, memory and network</sub></td><td><img src="docs/screenshots/sparedeck/dashboard-amber.png" width="440" alt="Dashboard: clock, gauges, music and keys"><br><sub>Dashboard: clock, gauges, music and keys</sub></td></tr>
-</table>
+<p align="center"><img src="docs/screenshots/sparedeck/tabcast.png" width="780" alt="The Tab cast page showing a live stream from a background tab (a drawn demo scene)"></p>
 
 ### Dashboard themes
 
@@ -94,6 +103,15 @@ Six themes that dress every card, picked on the phone's own **Settings** screen 
 <tr><td><img src="docs/screenshots/sparedeck/theme-mac.png" width="300" alt="Classic Mac"><br><sub>Classic Mac</sub></td><td><img src="docs/screenshots/sparedeck/theme-mac-dark.png" width="300" alt="Classic Mac dark"><br><sub>Classic Mac dark</sub></td><td><img src="docs/screenshots/sparedeck/theme-mac-purple.png" width="300" alt="Classic Mac purple"><br><sub>Classic Mac purple</sub></td></tr>
 </table>
 
+### AI usage at a glance
+
+What matters while an agent works, readable from across the desk: how much of each plan's 5-hour and weekly limits is used, when they reset and whether the current pace runs out before then; every Claude Code, Codex, Grok and Cursor session with what it is doing and which one waits for you; and the computer it all runs on. Shown here in Amber CRT.
+
+<table>
+<tr><td><img src="docs/screenshots/sparedeck/ai-amber.png" width="440" alt="AI quotas: Claude and Codex limits with pace"><br><sub>AI quotas: Claude and Codex limits with pace</sub></td><td><img src="docs/screenshots/sparedeck/sessions-amber.png" width="440" alt="Sessions and GitHub reviews"><br><sub>Sessions and GitHub reviews</sub></td></tr>
+<tr><td><img src="docs/screenshots/sparedeck/system-amber.png" width="440" alt="CPU, GPU, memory and network"><br><sub>CPU, GPU, memory and network</sub></td><td><img src="docs/screenshots/sparedeck/dashboard-amber.png" width="440" alt="Dashboard: clock, gauges, music and keys"><br><sub>Dashboard: clock, gauges, music and keys</sub></td></tr>
+</table>
+
 ### Calm screens
 
 The first page is a quiet screen for when you are not looking at numbers: an LED board with the sky, time and weather, a split-flap departures board, a big digital clock, a dot-wave landscape (tap it for blue, flame or purple) and an On air sign that lights while the PC's microphone is in use or OBS is live. Swipe up or down to switch.
@@ -102,16 +120,6 @@ The first page is a quiet screen for when you are not looking at numbers: an LED
 <tr><td><img src="docs/screenshots/sparedeck/calm-board.png" width="440" alt="LED board"><br><sub>LED board</sub></td><td><img src="docs/screenshots/sparedeck/calm-flights.png" width="440" alt="Split-flap board"><br><sub>Split-flap board</sub></td></tr>
 <tr><td><img src="docs/screenshots/sparedeck/calm-digital.png" width="440" alt="Digital clock"><br><sub>Digital clock</sub></td><td><img src="docs/screenshots/sparedeck/calm-wave.png" width="440" alt="Dot wave"><br><sub>Dot wave</sub></td></tr>
 </table>
-
-### Deck pages
-
-The Deck is a page of keys on a plain black screen: an app shows its own logo, nothing around it, and system keys (volume, mute, screen off, lock) are black tiles with white icons.
-
-- A key opens an app, a link, a folder or a file, types a key combination or text, controls media, runs a macro or a command.
-- Make as many Deck pages as you like, each with its own grid (3×2, 4×2, 4×3, 5×3, 6×3 or 6×4); swipe up or down on the keys to go from one to the next.
-- A key can show a picture or a GIF of your own (up to 4 MB) instead of its icon.
-
-<p align="center"><img src="docs/screenshots/sparedeck/deck.png" width="780" alt="The Deck page: app logos and black system keys"></p>
 
 ### Pixel art
 

@@ -15781,6 +15781,64 @@
     pixelKeys.forEach((key, index) => { strings[key] = [title, ...rest][index]; });
     if (lang !== 'en') CATALOG[lang] = { ...CATALOG[lang], 'Pixel art': title, [PIXEL_DESC]: rest[3] };
   }
+  // the Now playing widget's Style choices: [the card, the car screen]
+  const mediaStyle = {
+    tr: ['Kart', 'Araba ekranı (tek başına bir sayfada)'],
+    de: ['Karte', 'Autodisplay (auf einer eigenen Seite)'],
+    fr: ['Carte', 'Écran de voiture (seul sur une page)'],
+    es: ['Tarjeta', 'Pantalla de coche (sola en una página)'],
+    it: ['Scheda', 'Schermo dell’auto (da solo in una pagina)'],
+    pt: ['Cartão', 'Ecrã do carro (sozinho numa página)'],
+    'pt-BR': ['Cartão', 'Tela do carro (sozinha em uma página)'],
+    ro: ['Card', 'Ecran de mașină (singur pe o pagină)'],
+    nl: ['Kaart', 'Autoscherm (op een eigen pagina)'],
+    pl: ['Karta', 'Ekran samochodowy (sam na stronie)'],
+    ru: ['Карточка', 'Экран автомобиля (на отдельной странице)'],
+    el: ['Κάρτα', 'Οθόνη αυτοκινήτου (μόνη της σε μια σελίδα)'],
+    vi: ['Thẻ', 'Màn hình ô tô (trên một trang riêng)'],
+    zh: ['卡片', '车载屏幕（单独放在一页）'],
+    ja: ['カード', '車載画面（1 ページに単独で配置）'],
+    ko: ['카드', '차량 화면(한 페이지에 단독으로)'],
+    id: ['Kartu', 'Layar mobil (di halaman tersendiri)'],
+    th: ['การ์ด', 'หน้าจอรถยนต์ (อยู่หน้าเดียวโดยลำพัง)'],
+    uk: ['Картка', 'Екран автомобіля (на окремій сторінці)'],
+    hi: ['कार्ड', 'कार स्क्रीन (अपने अलग पेज पर)'],
+    cs: ['Karta', 'Obrazovka auta (samostatně na stránce)'],
+    ar: ['بطاقة', 'شاشة السيارة (وحدها في صفحة)'],
+    'zh-Hant': ['卡片', '車用螢幕（單獨放在一頁）'],
+  };
+  for (const [lang, [card, car]] of Object.entries(mediaStyle)) CATALOG[lang] = { Card: card, ...CATALOG[lang], 'Car screen (on a page of its own)': car };
+  // its car screen's options on a Mac: [Spotify's icon, Apple Music's icon, the Spotify playlists, the panel's hint without any, Play all]
+  const carApps = {
+    tr: ['Solda Spotify (macOS)', 'Solda Apple Music (macOS)', 'Spotify listeleri (macOS): her satıra bir bağlantı, Paylaş › Çalma listesi bağlantısını kopyala; bağlantının önüne yazılan ad kendi adının yerine geçer', 'Bu widget’ın ayarlarına Spotify çalma listesi bağlantıları yapıştır', 'Tümünü çal'],
+    de: ['Spotify links (macOS)', 'Apple Music links (macOS)', 'Spotify-Playlists (macOS): ein Link pro Zeile, aus Teilen › Playlist-Link kopieren; ein Name vor dem Link ersetzt den eigenen', 'Füge Spotify-Playlist-Links in den Einstellungen dieses Widgets ein', 'Alle abspielen'],
+    fr: ['Spotify à gauche (macOS)', 'Apple Music à gauche (macOS)', 'Playlists Spotify (macOS) : un lien par ligne, depuis Partager › Copier le lien de la playlist ; un nom avant le lien remplace le sien', 'Collez des liens de playlists Spotify dans les réglages de ce widget', 'Tout lire'],
+    es: ['Spotify a la izquierda (macOS)', 'Apple Music a la izquierda (macOS)', 'Listas de Spotify (macOS): un enlace por línea, desde Compartir › Copiar enlace de la lista; un nombre antes del enlace sustituye al suyo', 'Pega enlaces de listas de Spotify en los ajustes de este widget', 'Reproducir todo'],
+    it: ['Spotify a sinistra (macOS)', 'Apple Music a sinistra (macOS)', 'Playlist di Spotify (macOS): un link per riga, da Condividi › Copia link della playlist; un nome prima del link sostituisce il suo', 'Incolla i link delle playlist di Spotify nelle impostazioni di questo widget', 'Riproduci tutto'],
+    pt: ['Spotify à esquerda (macOS)', 'Apple Music à esquerda (macOS)', 'Playlists do Spotify (macOS): uma ligação por linha, em Partilhar › Copiar ligação da playlist; um nome antes da ligação substitui o dela', 'Cole ligações de playlists do Spotify nas definições deste widget', 'Reproduzir tudo'],
+    'pt-BR': ['Spotify à esquerda (macOS)', 'Apple Music à esquerda (macOS)', 'Playlists do Spotify (macOS): um link por linha, em Compartilhar › Copiar link da playlist; um nome antes do link substitui o dela', 'Cole links de playlists do Spotify nas configurações deste widget', 'Tocar tudo'],
+    ro: ['Spotify în stânga (macOS)', 'Apple Music în stânga (macOS)', 'Playlisturi Spotify (macOS): un link pe linie, din Distribuie › Copiază linkul playlistului; un nume înaintea linkului îl înlocuiește pe al lui', 'Lipește linkuri de playlisturi Spotify în setările acestui widget', 'Redă tot'],
+    nl: ['Spotify links (macOS)', 'Apple Music links (macOS)', 'Spotify-playlists (macOS): één link per regel, via Delen › Link naar playlist kopiëren; een naam vóór de link vervangt de eigen naam', 'Plak Spotify-playlistlinks in de instellingen van deze widget', 'Alles afspelen'],
+    pl: ['Spotify po lewej (macOS)', 'Apple Music po lewej (macOS)', 'Playlisty Spotify (macOS): jeden link w wierszu, z Udostępnij › Kopiuj link do playlisty; nazwa przed linkiem zastępuje jej własną', 'Wklej linki do playlist Spotify w ustawieniach tego widżetu', 'Odtwórz wszystko'],
+    ru: ['Spotify слева (macOS)', 'Apple Music слева (macOS)', 'Плейлисты Spotify (macOS): по одной ссылке в строке, из «Поделиться › Копировать ссылку на плейлист»; имя перед ссылкой заменяет своё', 'Вставьте ссылки на плейлисты Spotify в настройках этого виджета', 'Воспроизвести все'],
+    el: ['Spotify αριστερά (macOS)', 'Apple Music αριστερά (macOS)', 'Λίστες Spotify (macOS): ένας σύνδεσμος ανά γραμμή, από Κοινοποίηση › Αντιγραφή συνδέσμου λίστας· ένα όνομα πριν από τον σύνδεσμο αντικαθιστά το δικό της', 'Επικόλλησε συνδέσμους λιστών Spotify στις ρυθμίσεις αυτού του widget', 'Αναπαραγωγή όλων'],
+    vi: ['Spotify ở bên trái (macOS)', 'Apple Music ở bên trái (macOS)', 'Danh sách phát Spotify (macOS): mỗi dòng một liên kết, từ Chia sẻ › Sao chép liên kết danh sách phát; tên đặt trước liên kết thay cho tên gốc', 'Dán liên kết danh sách phát Spotify vào cài đặt của widget này', 'Phát tất cả'],
+    zh: ['左侧显示 Spotify（macOS）', '左侧显示 Apple Music（macOS）', 'Spotify 歌单（macOS）：每行一个链接，来自“分享 › 复制歌单链接”；链接前的名称会替换原名称', '在此小组件的设置中粘贴 Spotify 歌单链接', '全部播放'],
+    ja: ['左に Spotify（macOS）', '左に Apple Music（macOS）', 'Spotify のプレイリスト（macOS）：1 行に 1 リンク（「シェア › プレイリストのリンクをコピー」）。リンクの前に書いた名前が元の名前の代わりになります', 'このウィジェットの設定に Spotify プレイリストのリンクを貼り付けてください', 'すべて再生'],
+    ko: ['왼쪽에 Spotify(macOS)', '왼쪽에 Apple Music(macOS)', 'Spotify 플레이리스트(macOS): 한 줄에 링크 하나(공유 › 플레이리스트 링크 복사). 링크 앞에 쓴 이름이 원래 이름을 대신합니다', '이 위젯의 설정에 Spotify 플레이리스트 링크를 붙여 넣으세요', '모두 재생'],
+    id: ['Spotify di kiri (macOS)', 'Apple Music di kiri (macOS)', 'Playlist Spotify (macOS): satu tautan per baris, dari Bagikan › Salin tautan playlist; nama sebelum tautan menggantikan nama aslinya', 'Tempel tautan playlist Spotify di pengaturan widget ini', 'Putar semua'],
+    th: ['Spotify ทางซ้าย (macOS)', 'Apple Music ทางซ้าย (macOS)', 'เพลย์ลิสต์ Spotify (macOS): บรรทัดละหนึ่งลิงก์ จาก แชร์ › คัดลอกลิงก์เพลย์ลิสต์ ชื่อที่อยู่หน้าลิงก์จะใช้แทนชื่อเดิม', 'วางลิงก์เพลย์ลิสต์ Spotify ในการตั้งค่าของวิดเจ็ตนี้', 'เล่นทั้งหมด'],
+    uk: ['Spotify ліворуч (macOS)', 'Apple Music ліворуч (macOS)', 'Плейлисти Spotify (macOS): одне посилання на рядок, з «Поділитися › Копіювати посилання на плейлист»; назва перед посиланням замінює власну', 'Вставте посилання на плейлисти Spotify в налаштуваннях цього віджета', 'Відтворити все'],
+    hi: ['बाईं ओर Spotify (macOS)', 'बाईं ओर Apple Music (macOS)', 'Spotify प्लेलिस्ट (macOS): हर पंक्ति में एक लिंक, शेयर करें › प्लेलिस्ट का लिंक कॉपी करें से; लिंक से पहले लिखा नाम उसके अपने नाम की जगह लेता है', 'इस विजेट की सेटिंग में Spotify प्लेलिस्ट के लिंक पेस्ट करें', 'सभी चलाएँ'],
+    cs: ['Spotify vlevo (macOS)', 'Apple Music vlevo (macOS)', 'Playlisty Spotify (macOS): jeden odkaz na řádek, ze Sdílet › Kopírovat odkaz na playlist; název před odkazem nahradí jeho vlastní', 'Vložte odkazy na playlisty Spotify v nastavení tohoto widgetu', 'Přehrát vše'],
+    ar: ['Spotify على اليسار (macOS)', 'Apple Music على اليسار (macOS)', 'قوائم تشغيل Spotify (macOS): رابط واحد في كل سطر، من مشاركة › نسخ رابط قائمة التشغيل؛ الاسم المكتوب قبل الرابط يحل محل اسمها', 'الصق روابط قوائم تشغيل Spotify في إعدادات هذه الأداة', 'تشغيل الكل'],
+    'zh-Hant': ['左側顯示 Spotify（macOS）', '左側顯示 Apple Music（macOS）', 'Spotify 播放清單（macOS）：每行一個連結，來自「分享 › 複製播放清單連結」；連結前的名稱會取代原名稱', '在此小工具的設定中貼上 Spotify 播放清單連結', '全部播放'],
+  };
+  for (const [lang, [spotify, apple, lists, hint, all]] of Object.entries(carApps)) {
+    CATALOG[lang] = { ...CATALOG[lang], 'Spotify on the left (macOS)': spotify, 'Apple Music on the left (macOS)': apple,
+      'Spotify playlists (macOS): one link per line, from Share › Copy link to playlist; a name before the link replaces its own': lists };
+    PANEL[lang] = { ...PANEL[lang], 'Paste Spotify playlist links in this widget’s settings': hint, 'Play all': all };
+  }
   // Tab cast widget (widgets/camera.js, TabCast.cs): [name, waiting text, catalog desc]
   const TABCAST_DESC = 'A browser tab’s picture, even while the tab is in the background: click the SpareDeck Tab Cast extension on the tab in Chrome. The sound stays on the computer. On a page of its own it fills the screen.';
   const tabCast = {

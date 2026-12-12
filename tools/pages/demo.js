@@ -265,7 +265,39 @@
   // ---- made-up computer
   const audio = { volume: 42, muted: false, canControl: true };
   const TRACKS = [['Midnight Circuit', 'Neon Harbor', 'Low Tide Lights', 214000], ['Paper Lanterns', 'Neon Harbor', 'Low Tide Lights', 187000], ['Slow Orbit', 'Hollow Pines', 'Northern Rooms', 243000]];
-  const player = { track: 0, playing: true, posMs: 61000, at: now() };
+  /** The Tab cast demo's picture: northern lights over a lake, drawn here from scratch so that it is nobody's footage. */
+  function castFrame(t) {
+    const rnd = (n) => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };
+    const n1 = (v) => v.toFixed(1);
+    const grad = (id, ...stops) => `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">${stops.map(([o, c, a = 1]) => `<stop offset="${o}" stop-color="${c}" stop-opacity="${a}"/>`).join('')}</linearGradient>`;
+    const stars = Array.from({ length: 90 }, (_, i) => `<circle cx="${n1(rnd(i) * 640)}" cy="${n1(rnd(i + 200) * 170)}" r="${n1(0.4 + rnd(i + 400) * 0.8)}" opacity="${n1(0.35 + 0.6 * Math.abs(Math.sin(t * 0.6 + i)))}"/>`).join('');
+    // a curtain of light: thin columns hanging from a slow wave
+    const curtain = (fill, base, sway, seed, op) => Array.from({ length: 108 }, (_, i) => {
+      const x = i * 6 - 4, foot = base + sway * Math.sin(i / 13 + t / 5 + seed) + sway * 0.25 * Math.sin(i / 7 - t / 7 + seed);
+      const tall = 104 + 22 * Math.sin(i / 12 + seed * 2 + t / 6) + 10 * rnd(i + seed * 100);
+      return `<rect x="${x}" y="${n1(foot - tall)}" width="6.6" height="${n1(tall)}" fill="url(#${fill})" opacity="${(op * (0.5 + 0.5 * Math.abs(Math.sin(i / 10 + seed + t / 8)))).toFixed(2)}"/>`;
+    }).join('');
+    const pines = (from, to, y, size, seed) => Array.from({ length: Math.round((to - from) / (size * 0.42)) }, (_, i) => {
+      const x = from + i * size * 0.42, h = size * (0.65 + 0.6 * rnd(i + seed)), w = h * 0.2;
+      return `M${n1(x - w)} ${y}L${n1(x - w * 0.45)} ${n1(y - h * 0.42)}H${n1(x - w * 0.75)}L${n1(x)} ${n1(y - h)}L${n1(x + w * 0.75)} ${n1(y - h * 0.42)}H${n1(x + w * 0.45)}L${n1(x + w)} ${y}Z`;
+    }).join('');
+    const land = `<path d="M0 214C40 196 62 170 96 160C122 152 138 182 170 190C206 178 232 138 268 128C300 136 318 172 352 184C392 176 420 146 452 142C488 150 512 184 548 190C584 186 610 170 640 164V232H0Z" fill="url(#far)"/>`
+      + `<path d="M268 128C300 136 318 172 352 184C330 180 318 172 306 176C296 164 284 160 276 150C268 156 258 154 246 160C252 148 258 134 268 128ZM452 142C488 150 512 184 548 190C528 188 516 180 500 182C490 172 478 168 466 160C456 164 446 160 432 162C438 152 444 144 452 142Z" fill="#cfe8f5" opacity=".5"/>`
+      + `<path d="M0 222C80 204 150 214 220 216C320 218 420 204 500 210C560 212 600 206 640 202V236H0Z" fill="#0b1e2c"/><path d="${pines(-4, 210, 235, 30, 1)}${pines(210, 430, 235, 15, 60)}${pines(436, 648, 235, 34, 120)}" fill="#05121b"/>`;
+    const ripples = Array.from({ length: 26 }, (_, i) => `<rect x="${n1(rnd(i + 700) * 600 - 20 + 8 * Math.sin(t + i))}" y="${n1(242 + i * 3.6)}" width="${n1(30 + rnd(i + 800) * 90)}" height="1" opacity="${n1(0.1 + rnd(i + 900) * 0.2)}"/>`).join('');
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="1280" height="720"><defs>${grad('sky', [0, '#040a1c'], [0.6, '#0b2440'], [1, '#1b4a5c'])}${grad('green', [0, '#7c5cff', 0], [0.35, '#5b8cff', 0.3], [0.8, '#3df5a6', 0.85], [1, '#3df5a6', 0])}${grad('violet', [0, '#ff5fb8', 0], [0.5, '#a56bff', 0.5], [1, '#3df5a6', 0])}${grad('far', [0, '#34607a'], [1, '#123042'])}${grad('lake', [0, '#1d5560', 0.55], [0.5, '#0a2236', 0.82], [1, '#040b18', 0.97])}${grad('shade', [0, '#000', 0], [1, '#000', 0.75])}`
+      + `<g id="view"><rect width="640" height="236" fill="url(#sky)"/><g fill="#fff">${stars}</g>${curtain('violet', 128, 16, 4, 0.5)}${curtain('green', 158, 20, 1, 0.75)}${land}</g></defs>`
+      + `<use href="#view"/><use href="#view" transform="translate(0 471) scale(1 -1)"/><rect y="235" width="640" height="125" fill="url(#lake)"/><g fill="#9ff5d4">${ripples}</g>`
+      // the cabin on the shore, its window and the light on the water
+      + `<path d="M470 236V219L489 206L508 219V236Z" fill="#0a0f14"/><path d="M466 221L489 204L512 221L509 223L489 208.500L469 223Z" fill="#dcebf2"/><rect x="480" y="221" width="8" height="8" fill="#ffcf70"/><rect x="494" y="221" width="6" height="15" fill="#5b3a1c"/><g fill="#ffcf70">${[0, 1, 2, 3, 4, 5].map((i) => `<rect x="${n1(479 - i + 2 * Math.sin(t * 2 + i))}" y="${240 + i * 6}" width="${10 + i * 2}" height="1.600" opacity="${n1(0.6 - i * 0.08)}"/>`).join('')}</g>`
+      // the player: no service's own look
+      + `<rect y="286" width="640" height="74" fill="url(#shade)"/><g font-family="system-ui,sans-serif" fill="#fff"><rect x="18" y="16" width="44" height="19" rx="5" fill="#e5484d"/><text x="40" y="29.500" font-size="11" font-weight="700" text-anchor="middle">LIVE</text>`
+      + `<text x="18" y="316" font-size="15" font-weight="650">Northern lights over the lake</text><rect x="18" y="326" width="604" height="3" rx="1.500" fill="#3df5a6"/><circle cx="622" cy="327.500" r="5" fill="#3df5a6"/>`
+      + `<path d="M19 338h3.500v12H19zM26 338h3.500v12H26zM42 341.500h3.500l4.500-4v13l-4.500-4H42zM53 340.500q4 3.500 0 7" stroke="#fff" stroke-width=".8" fill-rule="evenodd"/><text x="66" y="348.500" font-size="11" opacity=".85">Live now</text>`
+      + `<path d="M608 342v-4h4M618 338h4v4M622 346v4h-4M612 350h-4v-4" fill="none" stroke="#fff" stroke-width="1.800"/></g></svg>`;
+  }
+
+  const player = { app: 'Spotify', track: 0, playing: true, posMs: 61000, at: now() };
   const position = () => { const dur = TRACKS[player.track][3]; return player.playing ? (player.posMs + now() - player.at) % dur : Math.min(player.posMs, dur); };
   function mediaAction(action, ms) {
     const pos = position();
@@ -297,7 +329,7 @@
           return { gpu: gpus[0], gpus };
         })(),
       },
-      media: { app: 'Spotify', title, artist, album, durMs: dur, posMs: position(), playing: player.playing, canSeek: true, artId: player.track + 1 },
+      media: { app: player.app, title, artist, album, durMs: dur, posMs: position(), playing: player.playing, canSeek: true, artId: player.track + 1 },
       audio: { ...audio },
       ping: { host: '1.1.1.1', ms: wave(13, 9, 16), avgMs: 12, lossPct: 0 },
       // the microphone is "in use" for 20 s of every minute, to show the On air widget
@@ -805,6 +837,10 @@
     }
     // a Now playing or Synced lyrics widget on screen asks for a fresh reading (the agent's GET /api/media, #523)
     if (path === '/api/media' && method === 'GET') return json({ media: state(null).media });
+    // its Car screen on a Mac: an app's playlists, and playing an app or one of them
+    if (path === '/api/media/playlists') return json({ playlists: ['Morning drive', 'Night run', 'Focus', 'Kitchen radio', 'Weekend'].map((name, i) => ({ id: 'demo' + i, name, image: null })) });
+    if (path === '/api/media/tracks') return json({ tracks: TRACKS.map((x, i) => ({ id: String(i), title: x[0], artist: x[1] })) });
+    if (path === '/api/media/open' && method === 'POST') { player.app = q.get('app'); if (q.get('track')) { player.track = +q.get('track'); player.posMs = 0; player.at = now(); } else if (q.get('list')) mediaAction('next'); mediaAction('play'); return json({ ok: true }); }
     if (path.startsWith('/api/media/') && method === 'POST') return json({}, mediaAction(path.slice(11), q.has('ms') ? +q.get('ms') : null) ? 200 : 400);
     if (path === '/api/procs/kill' && method === 'POST') {
       // KillResult; refused unless an enabled page has a processes widget that allows it (AgentConfig.AllowKill)
@@ -1128,20 +1164,10 @@
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360"><rect width="640" height="360" fill="#1f2937"/><rect y="250" width="640" height="110" fill="#374151"/><rect x="${x.toFixed(0)}" y="0" width="6" height="360" fill="#22d3ee" opacity=".5"/><text x="16" y="34" fill="#fff" font-family="monospace" font-size="22">CAM 1  ${d.toTimeString().slice(0, 8)}</text></svg>`;
       return new Response(svg, { status: 200, headers: { 'Content-Type': 'image/svg+xml', 'Cache-Control': 'no-store' } });
     }
-    // Tab cast: a frame of a made-up video (a sunset over hills, clouds drifting, a player bar) unless localStorage
-    // 'pb-demo-tabcast' is '0' (the tests end a cast with it)
+    // Tab cast: a frame of a made-up live stream, unless localStorage 'pb-demo-tabcast' is '0' (the tests end a cast with it)
     if (path === '/api/tabcast') {
       if (localStorage.getItem('pb-demo-tabcast') === '0') return json({ state: 'idle' }, 404);
-      const t = Date.now() / 1000, cloud = (t * 12) % 760 - 120, done = (t % 230) / 230;
-      const time = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360"><defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e1b4b"/><stop offset=".55" stop-color="#9d4edd"/><stop offset="1" stop-color="#fb923c"/></linearGradient></defs>`
-        + `<rect width="640" height="360" fill="url(#s)"/><circle cx="420" cy="238" r="58" fill="#fde68a"/>`
-        + `<g fill="#fff" opacity=".35"><ellipse cx="${cloud.toFixed(0)}" cy="92" rx="70" ry="14"/><ellipse cx="${(cloud + 260) % 760 - 120}" cy="140" rx="48" ry="10"/></g>`
-        + `<path d="M0 270 L90 210 L170 250 L260 190 L360 255 L450 215 L540 250 L640 200 V360 H0Z" fill="#4c1d95"/>`
-        + `<path d="M0 305 L120 260 L230 300 L340 268 L460 310 L560 280 L640 300 V360 H0Z" fill="#2e1065"/>`
-        + `<rect x="20" y="338" width="600" height="4" rx="2" fill="#fff" opacity=".3"/><rect x="20" y="338" width="${(600 * done).toFixed(0)}" height="4" rx="2" fill="#f43f5e"/>`
-        + `<text x="20" y="328" fill="#fff" font-family="system-ui,sans-serif" font-size="13" opacity=".85">${time(230 * done)} / 3:50</text></svg>`;
-      return new Response(svg, { status: 200, headers: { 'Content-Type': 'image/svg+xml', 'Cache-Control': 'no-store' } });
+      return new Response(castFrame(Date.now() / 1000), { status: 200, headers: { 'Content-Type': 'image/svg+xml', 'Cache-Control': 'no-store' } });
     }
     if (path === '/api/dictate' && method === 'POST') {
       if (panelWidget(await config(), q.get('widget'), 'dictate')?.options?.control !== true)

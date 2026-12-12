@@ -1,4 +1,4 @@
-import { $, API, D, LEVEL_COLOR, lightTheme, alarmWake, isWorkBuddyApproval, approvals, lightOf, phoneMediaArt, phoneMediaControl, phoneAudio, phoneMute, phoneVolume, setMediaChoice, swapOn, swapPhone, LOCALE, mediaHtml, METRICS, PANEL_HEADERS, PREVIEW, Q_STYLE, S_ORDER, agentClock, ago, api, averageColor, buildLayout, buzz, cfg, chime, cfgVersion, chart, whiteChartDash, color, cssVar, currentProcessesSort, emit, fillIcon, fmtClock, clockPeriod, fmtDur, fmtHM, fmtMem, fmtReset, fmtTime, fmtValue, gotoProcesses, gpuMem, gpusOf, h, en, haptic, hasProcessesPage, hist, hour12, icon, keyButton, setKeyFace, labelled, levelOf, media, mediaPosMs, metricText, online, openSheet, paceInfo, pad, prRow, pushView, quotaProviders, quotaWanted, r1, swapGb, registerProcessesSorter, renderStatus, ringSvg, setArtColor, configMark, configReadSince, localWriteStored, setMediaState, setVolDragging, shortDur, shortGpu, store, t, tick, toast, volDragging, wxBlock, wxDeg, wxIcon, emo, rich, tp, tpv, quotaText, providersFor, pages, curPage, gotoPageRef } from '../main.js';
+import { $, API, D, LEVEL_COLOR, lightTheme, alarmWake, isWorkBuddyApproval, approvals, lightOf, phoneMediaArt, phoneMediaControl, phoneAudio, phoneMute, phoneVolume, setMediaChoice, swapOn, swapPhone, LOCALE, mediaHtml, METRICS, PANEL_HEADERS, PREVIEW, Q_STYLE, S_ORDER, agentClock, ago, api, averageColor, buildLayout, buzz, cfg, chime, cfgVersion, chart, whiteChartDash, color, cssVar, currentProcessesSort, emit, fillIcon, fmtClock, clockPeriod, fmtDur, fmtHM, fmtMem, fmtReset, fmtTime, fmtValue, gotoProcesses, gpuMem, gpusOf, h, en, haptic, hasProcessesPage, hist, hour12, icon, keyButton, setKeyFace, labelled, levelOf, media, mediaPosMs, metricText, online, openOverview, openSheet, paceInfo, pad, prRow, pushView, quotaProviders, quotaWanted, r1, swapGb, registerProcessesSorter, renderStatus, ringSvg, setArtColor, configMark, configReadSince, localWriteStored, setMediaState, setVolDragging, shortDur, shortGpu, store, t, tick, toast, volDragging, wxBlock, wxDeg, wxIcon, emo, rich, tp, tpv, quotaText, providersFor, pages, curPage, gotoPageRef } from '../main.js';
 import { W } from '../registry.js';
 import { weekStartDay } from './time.js';
 import { invalidateDeckState } from './controls.js';
@@ -153,12 +153,183 @@ function holdDrag(el, { start, move, end, cancel }) {
   return drop; // for destroy(): a press still waiting to arm must not arm on a slider that is gone
 }
 
+// ---- Now playing, Style: Car screen: the same widget drawn as a car's player. On the left a strip with the time, the
+// music apps' icons and a button for all pages; on the right the song, its buttons and the cover, over the cover's colours.
+// On a Mac a tap on an icon plays that app and pauses the other, and a button opens the app's playlists and their songs (MusicApps.cs).
+const CAR_NOTE = '<path d="M17.6 3.6v11.9a2.6 2.3 0 1 1-1.5-2.1V7.9L9.6 9.3v8a2.6 2.3 0 1 1-1.5-2.1V6.1a1 1 0 0 1 .8-1l7.5-1.6a1 1 0 0 1 1.2.1z"/>';
+const CAR_MUSIC = ['linear-gradient(#fb5c74, #fa233b)', `<g fill="#fff">${CAR_NOTE}</g>`];
+const CAR_ICONS = { // app → [tile, glyph]; another app's own icon comes from the agent
+  Music: CAR_MUSIC,
+  'Apple Music': CAR_MUSIC,
+  Spotify: ['#1ed760', '<g fill="none" stroke="#000" stroke-linecap="round" transform="translate(-2.4 -2.4) scale(1.2)"><path d="M5 8.7c4.7-1.3 10-.8 14 1.5" stroke-width="2.3"/><path d="M5.7 12.4c4-1.1 8.3-.6 11.7 1.3" stroke-width="1.9"/><path d="M6.4 15.8c3.3-.8 6.6-.5 9.4 1.1" stroke-width="1.6"/></g>'],
+  'YouTube Music': ['#fff', '<circle cx="12" cy="12" r="9" fill="#f03"/><circle cx="12" cy="12" r="5.2" fill="none" stroke="#fff" stroke-width="1.2"/><path d="m10.3 9.2 4.6 2.8-4.6 2.8z" fill="#fff"/>'],
+  YouTube: ['#fff', '<rect x="2.5" y="5.5" width="19" height="13" rx="4" fill="#f03"/><path d="m10 9 5 3-5 3z" fill="#fff"/>'],
+};
+const APP_LABEL = { Music: 'Apple Music' }; // macOS calls it Music
+const CAR_OTHER = ['#3a3a3f', `<g fill="#fff">${CAR_NOTE}</g>`];
+
+/** Builds the car screen inside a media widget; returns what its update() calls. */
+function carScreen(box, o) {
+  const root = h('div', 'car-in');
+  root.append(...box.childNodes);
+  const bgs = [h('canvas', 'car-bg'), h('canvas', 'car-bg')];
+  for (const c of bgs) { c.width = 64; c.height = 28; }
+  const dock = h('div', 'car-dock');
+  dock.innerHTML = `<span class="car-time"></span><div class="car-apps"></div>
+    <button class="car-home" aria-label="${t('s.nav.pages')}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4.5"/></svg></button>`;
+  const listsBtn = h('button', 'car-lists-btn');
+  listsBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6H20M8.5 12H20M8.5 18H20M4 6h.01M4 12h.01M4 18h.01"/></svg>';
+  listsBtn.setAttribute('aria-label', tp('Playlists'));
+  const lists = h('div', 'car-lists');
+  lists.hidden = true;
+  root.prepend(...bgs, dock);
+  root.append(listsBtn, lists);
+  box.append(root);
+  box.classList.add('car');
+  const q = (s) => root.querySelector(s);
+  q('.m-artist').after(h('div', 'm-album'));
+  q('[data-media="prev"] path').setAttribute('d', 'M12 5.5v13L2 12zM22 5.5v13L12 12z');
+  q('[data-media="next"] path').setAttribute('d', 'M12 5.5v13L22 12zM2 5.5v13L12 12z');
+  q('.car-home').addEventListener('click', () => { haptic(); openOverview(); });
+  let front = 0, shownTime = '', shownSong = null, dockKey = null, playingApp = '', wanted = '', wantedAt = 0, listsFor = 0;
+  const mac = () => D.state?.os === 'macos';
+  const pinned = () => (mac() ? [o.spotify !== false && 'Spotify', o.appleMusic !== false && 'Music'].filter(Boolean) : []);
+  // whose playlists the button opens: the app on screen, or with nothing (or something else) playing the first icon
+  const listApp = () => (mac() && !media?.phone ? ['Spotify', 'Music'].find((a) => a === (wanted || playingApp)) || pinned()[0] : null);
+
+  /** Plays an app, one of its playlists, or a list from one of its songs on; the agent pauses the rest. The icon lights at once, the song follows. */
+  async function open(app, list = '', track = '') {
+    haptic();
+    listsFor++;
+    lists.hidden = true;
+    wanted = app; wantedAt = Date.now();
+    paintDock();
+    try { await api(`/media/open?app=${encodeURIComponent(app)}&list=${encodeURIComponent(list)}&track=${encodeURIComponent(track)}`, 'POST', 20_000); }
+    catch (_) { wanted = ''; paintDock(); toast(t('w.feeds.openFailed'), 'error'); }
+  }
+  /** One page over the player: a title with a back button, and rows once `load` has them. */
+  async function listPage(title, goBack, load, row, empty, extra) {
+    const turn = ++listsFor, back = h('button', 'car-back'), rows = h('div', 'car-rows');
+    haptic();
+    back.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+    back.setAttribute('aria-label', t('w.discord.closeShare'));
+    back.addEventListener('click', goBack);
+    lists.replaceChildren(h('div', 'car-lists-h', back, h('b', null, title), ...(extra ? [extra] : [])), rows);
+    lists.hidden = false;
+    let found = null;
+    try { found = await load(); } catch (_) {}
+    if (turn !== listsFor) return;
+    rows.append(...(found || []).map(row));
+    if (!found?.length) rows.append(h('div', 'car-none', (found && empty) || '—'));
+  }
+  function openLists() {
+    const app = listApp();
+    if (!app) return;
+    listPage(APP_LABEL[app] || app, () => { haptic(); listsFor++; lists.hidden = true; },
+      async () => (await api('/media/playlists?app=' + app, 'GET', 20_000)).playlists,
+      (p) => {
+        const cover = h('span', 'car-cover', '♪');
+        if (p.image) {
+          const img = h('img');
+          img.alt = ''; img.decoding = 'async'; img.referrerPolicy = 'no-referrer';
+          img.addEventListener('error', () => img.remove());
+          img.src = p.image;
+          cover.append(img);
+        }
+        const row = h('button', 'car-row', cover, h('span', null, p.name));
+        row.addEventListener('click', () => openTracks(app, p));
+        return row;
+      }, app === 'Spotify' && tp('Paste Spotify playlist links in this widget’s settings'));
+  }
+  function openTracks(app, list) {
+    const all = h('button', 'car-back car-all');
+    all.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>';
+    all.setAttribute('aria-label', tp('Play all'));
+    all.addEventListener('click', () => open(app, list.id));
+    listPage(list.name, openLists,
+      async () => (await api(`/media/tracks?app=${app}&list=${encodeURIComponent(list.id)}`, 'GET', 20_000)).tracks,
+      (song) => {
+        const row = h('button', 'car-row car-song', h('span', null, song.title), h('small', null, song.artist));
+        row.addEventListener('click', () => open(app, list.id, song.id));
+        return row;
+      }, '', all);
+  }
+  listsBtn.addEventListener('click', openLists);
+
+  function paintDock() {
+    if (wanted && (playingApp === wanted || Date.now() - wantedAt > 15_000)) wanted = '';
+    const now = wanted || playingApp, apps = pinned();
+    const can = new Set(apps);
+    const same = now === 'Apple Music' ? 'Music' : now;
+    if (!apps.includes(same) && (same || !apps.length)) apps.push(same); // what plays is always there, also an app not chosen for the strip
+    listsBtn.hidden = !listApp();
+    const key = JSON.stringify([apps, same, can.size, !!media?.phone]);
+    if (key === dockKey) return;
+    dockKey = key;
+    q('.car-apps').replaceChildren(...apps.map((app) => {
+      const tile = h(can.has(app) ? 'button' : 'span', 'car-app' + (app === same ? ' on' : '')), [bg, glyph] = CAR_ICONS[app] || CAR_OTHER;
+      tile.dataset.app = app;
+      tile.style.background = bg;
+      tile.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${glyph}</svg>`;
+      tile.setAttribute('aria-label', APP_LABEL[app] || app || tp('Media'));
+      if (can.has(app)) {
+        tile.setAttribute('aria-pressed', String(app === same));
+        tile.addEventListener('click', () => { if (wanted !== app && (playingApp !== app || !media?.playing)) open(app); });
+      } else tile.setAttribute('role', 'img');
+      if (app && !media?.phone && !CAR_ICONS[app]) ownIcon(tile, app);
+      return tile;
+    }));
+  }
+  async function ownIcon(tile, app) {
+    try {
+      const { apps } = await api('/apps');
+      const found = apps.find((a) => a.name === app) || apps.find((a) => a.name.endsWith(' ' + app)); // "Google Chrome" plays as "Chrome"
+      if (!found) return;
+      const img = h('img');
+      img.alt = '';
+      img.hidden = true; // the note stays until the picture is here
+      img.addEventListener('load', () => { img.hidden = false; tile.style.background = 'none'; tile.replaceChildren(img); });
+      img.src = `${API}/apps/icon?id=${encodeURIComponent(found.id)}`;
+      tile.append(img);
+    } catch (_) {}
+  }
+  return {
+    /** The cover's colours behind everything: drawn once per cover, tiny and blurred, and stretched by the GPU. A live
+     *  CSS blur of a full screen would be redrawn with every frame, too much for an old phone. */
+    cover(img) {
+      const next = bgs[1 - front], g = next.getContext('2d');
+      if (img) {
+        g.filter = 'blur(7px) saturate(1.5) brightness(.5)';
+        g.drawImage(img, -12, -30, 88, 88); // past the edges, where the blur fades out
+      }
+      next.classList.toggle('on', !!img);
+      bgs[front].classList.remove('on');
+      front = 1 - front;
+    },
+    time() {
+      const d = new Date(agentClock()), s = fmtHM(d);
+      if (s !== shownTime) q('.car-time').textContent = shownTime = s;
+    },
+    remaining(m, pos) { if (m.durMs > 0) q('.m-dur').textContent = '\u2212' + fmtTime(m.durMs - pos); },
+    song(m) {
+      q('.m-artist').textContent = m?.artist || (m ? '' : t('w.pressToResume'));
+      q('.m-album').textContent = m?.album || '';
+      const key = m ? m.title + '\n' + m.artist : '';
+      if (shownSong !== null && key !== shownSong) q('.m-text').animate?.([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'ease-out' });
+      shownSong = key;
+      playingApp = m?.app || '';
+      paintDock();
+    },
+  };
+}
+
 W.media = {
   needs: ['state', 'fast', 'media'], // 'media': the agent reads the players every second while this is on screen
   create(box, { o }) {
     box.innerHTML = mediaHtml();
     box.classList.toggle('media-centered', o.align === 'center');
     const q = (s) => box.querySelector(s);
+    const car = o.style === 'car' ? carScreen(box, o) : null;
     const img = q('.art'), vol = q('.volr');
     const sourceIcon = q('.m-source-icon');
     const sourceIcons = {
@@ -167,8 +338,8 @@ W.media = {
       'Internet Radio': '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.2 6.8 18.5 2a1 1 0 0 1 .7 1.9L10.8 7H20a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h2.2zm1.8 5.2a3 3 0 1 0 0 6 3 3 0 0 0 0-6zm6 1.5v1.8h4v-1.8h-4zm0 3.2v1.8h4v-1.8h-4z" fill="#38bdf8"/></svg>',
     };
     let artId = -1, volTimer = 0, volumeRelease = 0;
-    img.addEventListener('load', () => { img.classList.add('on'); setArtColor(averageColor(img)); });
-    img.addEventListener('error', () => img.classList.remove('on'));
+    img.addEventListener('load', () => { img.classList.add('on'); setArtColor(averageColor(img)); car?.cover(img); });
+    img.addEventListener('error', () => { img.classList.remove('on'); car?.cover(null); });
     box.querySelectorAll('[data-media]').forEach((btn) => btn.addEventListener('click', async () => {
       haptic();
       const action = btn.dataset.media;
@@ -209,6 +380,7 @@ W.media = {
       const pct = (ms / media.durMs) * 100;
       q('.fill').style.width = pct + '%';
       q('.m-pos').textContent = tip.textContent = fmtTime(ms);
+      car?.remaining(media, ms);
       bar.style.setProperty('--tip', pct + '%');
       paintAria(ms);
     };
@@ -305,11 +477,13 @@ W.media = {
       update(kind) {
         if (scrub && scrub.key !== trackKey()) endScrub(false); // the song changed under the finger
         if (kind === 'fast') {
+          car?.time();
           if (!media || scrub) return; // while the bar is held it shows the chosen time, not the song's
           if (media.durMs > 0) {
             const pos = mediaPosMs(media);
             q('.fill').style.width = (pos / media.durMs) * 100 + '%';
             q('.m-pos').textContent = fmtTime(pos);
+            car?.remaining(media, pos);
             if (Math.floor(pos / 1000) !== ariaSec) { ariaSec = Math.floor(pos / 1000); paintAria(pos); } // once a second, not every 250 ms
           } else if (media.app === 'Internet Radio') {
             const pos = mediaPosMs(media);
@@ -343,7 +517,8 @@ W.media = {
           q('.fill').style.width = '0';
           q('.m-pos').textContent = q('.m-dur').textContent = '0:00';
           ariaSec = -1; paintAria(0); bar.setAttribute('aria-disabled', 'true');
-          if (artId !== 0) { artId = 0; img.classList.remove('on'); setArtColor(null); }
+          if (artId !== 0) { artId = 0; img.classList.remove('on'); setArtColor(null); car?.cover(null); }
+          car?.song(null);
           return;
         }
         box.classList.toggle('playing', m.playing);
@@ -351,12 +526,14 @@ W.media = {
         sourceIcon.innerHTML = sourceIcons[m.app] || '';
         q('.m-title').textContent = m.title || tp('Unknown track');
         q('.m-artist').textContent = [m.artist, m.album].filter(Boolean).join(' · ') || '—';
+        car?.song(m);
         if (m.app === 'Internet Radio' && !(m.durMs > 0)) {
           q('.fill').style.width = m.playing ? '100%' : '0';
           q('.m-pos').textContent = fmtTime(m.posMs || 0);
           q('.m-dur').textContent = m.playing ? tp('LIVE') : '0:00';
         } else {
           q('.m-dur').textContent = fmtTime(m.durMs);
+          if (!scrub) car?.remaining(m, mediaPosMs(media));
           if (!(m.durMs > 0)) { q('.fill').style.width = '0'; q('.m-pos').textContent = '0:00'; } // nothing left from the song before
         }
         // the slider's range and value for assistive technology (its maximum defaults to 100 without this)
@@ -374,7 +551,7 @@ W.media = {
           artId = m.artId;
           const phoneArt = m.artId && m.phone ? phoneMediaArt(m.artId) : '';
           if (phoneArt || (m.artId && !m.phone)) img.src = phoneArt || `${API}/art?id=${m.artId}`;
-          else { img.classList.remove('on'); setArtColor(null); }
+          else { img.classList.remove('on'); setArtColor(null); car?.cover(null); }
         }
       },
       destroy() { dropBar(); dropVol(); endScrub(false); cancelVolumeDrag(); },

@@ -47,13 +47,17 @@ public sealed class PrivacyMonitor(ILogger<PrivacyMonitor> log, ConfigStore? con
 
     /// <summary>
     /// What reads the microphone and camera state: an On air widget on an enabled page (or in an enabled Smart Stack
-    /// child) that lights up for them, and an enabled rule on mic-in-use or camera-in-use.
+    /// child) that lights up for them, the LED board's On air scene (the microphone), and an enabled rule on mic-in-use or camera-in-use.
     /// </summary>
     internal static (bool Mic, bool Camera) Wanted(AgentConfig cfg)
     {
         bool mic = false, camera = false;
         foreach (var w in cfg.Widgets(enabledPagesOnly: true))
         {
+            // the LED board's On air scene (a clock with options.led, its scenes list absent or naming "onair")
+            // ponytail: the microphone only, as the camera probe is the expensive one on Linux; add it if calls without a mic matter
+            if (w.Type == "clock" && w.Bool("led") == true && (w.Opt("scenes") is not { ValueKind: System.Text.Json.JsonValueKind.Array } scenes
+                || scenes.EnumerateArray().Any(s => s.ValueKind == System.Text.Json.JsonValueKind.String && s.GetString() == "onair"))) { mic = true; continue; }
             // the Meeting status widget is drawn by the On air code and has no source option: both
             if (w.Type is not ("onair" or "meeting-status")) continue;
             var source = w.Str("source") is { Length: > 0 } set ? set : "both"; // as the phone reads it: empty is both

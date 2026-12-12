@@ -16,4 +16,12 @@ public class MacPrivacyProbeTests
         Assert.DoesNotContain(mic, string.IsNullOrWhiteSpace);
         Assert.DoesNotContain(camera, string.IsNullOrWhiteSpace);
     }
+
+    /// <summary>"Hey Siri" keeps corespeechd capturing all the time; it alone doesn't put the microphone in use.</summary>
+    [Fact]
+    public void TheSystemsOwnListenerIsNotAnAppUsingTheMicrophone()
+    {
+        Assert.Empty(MacPrivacyProbe.Apps(["corespeechd"]));
+        Assert.Equal(["zoom.us"], MacPrivacyProbe.Apps(["corespeechd", "zoom.us", "Zoom.us"]));
+    }
 }

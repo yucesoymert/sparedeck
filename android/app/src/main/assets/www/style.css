@@ -2624,6 +2624,22 @@ body.e-ink :is(.w-onair.on .oa-sign, .dc-mic.on) {
 /* the text colour button, top right on the date's line: a 44 px target around a small swatch of the current colour */
 .digital-clock .dc-ink { position: absolute; top: calc(9cqh + 2.2cqh - 22px); right: calc(8cqw - 14px); width: 44px; height: 44px; padding: 15px; }
 .digital-clock .dc-ink i { display: block; width: 100%; height: 100%; border-radius: 50%; background: var(--ink, #f3efe8); box-shadow: 0 0 0 2px #000, 0 0 0 3px #3a3836; }
+
+/* the On air scene of the LED board page (led-board.js): a cream sign lit from behind, brightest in the middle, with
+   flat red block letters (an SVG) filling it; on air the light behind it comes up and breathes with the beat */
+.scene-onair.w-onair { padding: 0; gap: 0; background: radial-gradient(ellipse 75% 70% at 50% 50%, #fffaee 0%, #f4ebd6 55%, #d8ccb2 100%);
+  box-shadow: inset 0 0 6cqh rgba(80, 55, 25, .35); }
+.scene-onair.on.w-onair { background: radial-gradient(ellipse 80% 75% at 50% 50%, #ffffff 0%, #fff6e2 50%, #e6d9bd 100%); }
+.scene-onair .oa-sign { flex: 1; align-self: stretch; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 0; padding: 0;
+  background: none; color: #c4301f; box-shadow: none; }
+.scene-onair.on .oa-sign, html.beat-4 .scene-onair.on .oa-sign { background: none; color: #d22a1a; box-shadow: none; }
+html.beat-4 .scene-onair.on.w-onair { box-shadow: inset 0 0 3cqh rgba(80, 55, 25, .25); }
+.scene-onair .oa-sign svg { width: 92%; height: 80%; fill: currentColor; }
+.scene-onair .oa-sub { display: none; }
+/* tapped: black behind the letters, which glow while on air */
+.scene-onair.dark.w-onair, .scene-onair.dark.on.w-onair { background: #000; }
+.scene-onair.dark.w-onair, html.beat-4 .scene-onair.dark.on.w-onair { box-shadow: none; }
+.scene-onair.dark.on .oa-sign svg { filter: drop-shadow(0 0 2cqh rgba(255, 45, 25, .55)); }
 /* the flight board scene of the LED board page (widgets/flight-board.js): amber split flaps on black */
 .flight-board { height: 100%; background: radial-gradient(ellipse at 50% 40%, #121212, #030303 75%); display: flex; align-items: center; justify-content: center;
   font-family: "Roboto Condensed", "Arial Narrow", sans-serif-condensed, sans-serif; font-weight: 700; font-size: min(3vw, 5.4vh); font-size: min(3cqw, 5.8cqh); /* vw/vh: engines without container units */

@@ -23,6 +23,9 @@ public sealed class PrivacyWantedTests
     [InlineData("""[{"type":"onair","options":{"source":""}}]""", true, true)]             // empty reads as both, as on the phone                            // drawn by the On air code
     [InlineData("""[{"type":"clock"},{"type":"audio-mixer"}]""", false, false)]
     [InlineData("[]", false, false)]
+    [InlineData("""[{"type":"clock","options":{"led":true}}]""", true, false)]                     // LED board: every scene, On air too
+    [InlineData("""[{"type":"clock","options":{"led":true,"scenes":["board","onair"]}}]""", true, false)]
+    [InlineData("""[{"type":"clock","options":{"led":true,"scenes":["board","wave"]}}]""", false, false)]
     public void OnAirWidgetsAskForWhatTheyLightUpFor(string widgets, bool mic, bool camera) =>
         Assert.Equal((mic, camera), PrivacyMonitor.Wanted(Config(widgets)));
 
